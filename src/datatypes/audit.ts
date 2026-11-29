@@ -20,6 +20,16 @@ export type CodecParams = Schemas["CodecParams"];
 export type EntityCoRef = Schemas["EntityCoRef"];
 /** Detection result: a per-part, modality-tagged list of entities. */
 export type Report = Schemas["Report"];
+/** One text part of a detection report: its entities, tagged `text`. */
+export type TextReportPart = Schemas["TextReportPart"];
+/** One image part of a detection report: its entities, tagged `image`. */
+export type ImageReportPart = Schemas["ImageReportPart"];
+/** One audio part of a detection report: its entities, tagged `audio`. */
+export type AudioReportPart = Schemas["AudioReportPart"];
+/** One tabular part of a detection report: its entities, tagged `tabular`. */
+export type TabularReportPart = Schemas["TabularReportPart"];
+/** One metadata part of a detection report: its entities, tagged `metadata`. */
+export type MetadataReportPart = Schemas["MetadataReportPart"];
 /** Labels a request introduces, and how to detect them. */
 export type Recognition = Schemas["Recognition"];
 /** Which of the available components one request wants to run. */
@@ -218,9 +228,8 @@ export type TextPattern = Schemas["TextPattern"];
 /**
  * A reviewer's decision about an entity: they suppressed, confirmed,
  * relabelled, or relocated it. Its provenance is a person's decision, not a
- * recognizer's, so the trail records what the decision set and *why* (an
- * `Attribution`, when supplied). *Who* made the decision is the event's
- * `source`, not a payload field.
+ * recognizer's, so the trail records what the decision set, *who* made it (the
+ * `by` field), and *why* (an `Attribution`, when supplied).
  */
 export type TextManual = Schemas["TextManual"];
 /** One change to an analyzed document. */
@@ -301,9 +310,8 @@ export type ImagePattern = Schemas["ImagePattern"];
 /**
  * A reviewer's decision about an entity: they suppressed, confirmed,
  * relabelled, or relocated it. Its provenance is a person's decision, not a
- * recognizer's, so the trail records what the decision set and *why* (an
- * `Attribution`, when supplied). *Who* made the decision is the event's
- * `source`, not a payload field.
+ * recognizer's, so the trail records what the decision set, *who* made it (the
+ * `by` field), and *why* (an `Attribution`, when supplied).
  */
 export type ImageManual = Schemas["ImageManual"];
 /** One change to an analyzed document. */
@@ -384,9 +392,8 @@ export type AudioPattern = Schemas["AudioPattern"];
 /**
  * A reviewer's decision about an entity: they suppressed, confirmed,
  * relabelled, or relocated it. Its provenance is a person's decision, not a
- * recognizer's, so the trail records what the decision set and *why* (an
- * `Attribution`, when supplied). *Who* made the decision is the event's
- * `source`, not a payload field.
+ * recognizer's, so the trail records what the decision set, *who* made it (the
+ * `by` field), and *why* (an `Attribution`, when supplied).
  */
 export type AudioManual = Schemas["AudioManual"];
 /** One change to an analyzed document. */
@@ -467,9 +474,8 @@ export type TabularPattern = Schemas["TabularPattern"];
 /**
  * A reviewer's decision about an entity: they suppressed, confirmed,
  * relabelled, or relocated it. Its provenance is a person's decision, not a
- * recognizer's, so the trail records what the decision set and *why* (an
- * `Attribution`, when supplied). *Who* made the decision is the event's
- * `source`, not a payload field.
+ * recognizer's, so the trail records what the decision set, *who* made it (the
+ * `by` field), and *why* (an `Attribution`, when supplied).
  */
 export type TabularManual = Schemas["TabularManual"];
 /** One change to an analyzed document. */
@@ -556,9 +562,8 @@ export type MetadataPattern = Schemas["MetadataPattern"];
 /**
  * A reviewer's decision about an entity: they suppressed, confirmed,
  * relabelled, or relocated it. Its provenance is a person's decision, not a
- * recognizer's, so the trail records what the decision set and *why* (an
- * `Attribution`, when supplied). *Who* made the decision is the event's
- * `source`, not a payload field.
+ * recognizer's, so the trail records what the decision set, *who* made it (the
+ * `by` field), and *why* (an `Attribution`, when supplied).
  */
 export type MetadataManual = Schemas["MetadataManual"];
 /**

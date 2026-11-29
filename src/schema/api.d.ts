@@ -2186,9 +2186,9 @@ export interface paths {
 				/**
 				 * @description Response type for a review: a named discussion on a document with an explicit
 				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
-				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), the
-				 *     `detectionId` it is currently reviewing, and the `redactionId` it approved, if any; its
-				 *     stream is a [`WorkspaceReviewEntry`] timeline.
+				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
+				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
+				 *     any; its stream is a [`WorkspaceReviewEntry`] timeline.
 				 */
 				201: {
 					headers: {
@@ -2288,9 +2288,9 @@ export interface paths {
 				/**
 				 * @description Response type for a review: a named discussion on a document with an explicit
 				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
-				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), the
-				 *     `detectionId` it is currently reviewing, and the `redactionId` it approved, if any; its
-				 *     stream is a [`WorkspaceReviewEntry`] timeline.
+				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
+				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
+				 *     any; its stream is a [`WorkspaceReviewEntry`] timeline.
 				 */
 				200: {
 					headers: {
@@ -2431,9 +2431,9 @@ export interface paths {
 				/**
 				 * @description Response type for a review: a named discussion on a document with an explicit
 				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
-				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), the
-				 *     `detectionId` it is currently reviewing, and the `redactionId` it approved, if any; its
-				 *     stream is a [`WorkspaceReviewEntry`] timeline.
+				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
+				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
+				 *     any; its stream is a [`WorkspaceReviewEntry`] timeline.
 				 */
 				200: {
 					headers: {
@@ -2801,7 +2801,7 @@ export interface paths {
 		};
 		/**
 		 * List a review's timeline
-		 * @description Returns the review's timeline — comments and lifecycle events (opened, renamed, redetected, assigned, unassigned, submitted, changes requested, approved, reopened) interleaved, oldest first, with cursor pagination. Requires ViewReviews.
+		 * @description Returns the review's timeline — comments and lifecycle events (opened, renamed, assigned, unassigned, submitted, changes requested, approved, reopened) interleaved, oldest first, with cursor pagination. Requires ViewReviews.
 		 */
 		get: {
 			parameters: {
@@ -2901,7 +2901,7 @@ export interface paths {
 		};
 		/**
 		 * List a review's events
-		 * @description Returns a review's activity events only (re-detection, assignment, submission, change requests, approvals, reopen), oldest first. Requires ViewReviews.
+		 * @description Returns a review's activity events only (assignment, submission, change requests, approvals, reopen), oldest first. Requires ViewReviews.
 		 */
 		get: {
 			parameters: {
@@ -3022,9 +3022,9 @@ export interface paths {
 				/**
 				 * @description Response type for a review: a named discussion on a document with an explicit
 				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
-				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), the
-				 *     `detectionId` it is currently reviewing, and the `redactionId` it approved, if any; its
-				 *     stream is a [`WorkspaceReviewEntry`] timeline.
+				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
+				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
+				 *     any; its stream is a [`WorkspaceReviewEntry`] timeline.
 				 */
 				200: {
 					headers: {
@@ -3127,9 +3127,9 @@ export interface paths {
 				/**
 				 * @description Response type for a review: a named discussion on a document with an explicit
 				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
-				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), the
-				 *     `detectionId` it is currently reviewing, and the `redactionId` it approved, if any; its
-				 *     stream is a [`WorkspaceReviewEntry`] timeline.
+				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
+				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
+				 *     any; its stream is a [`WorkspaceReviewEntry`] timeline.
 				 */
 				200: {
 					headers: {
@@ -3213,7 +3213,7 @@ export interface paths {
 		put?: never;
 		/**
 		 * Approve a review
-		 * @description Records the caller's approval and, optionally, the approved output redaction. The review reaches `approved` once the workspace's required approvals are in, otherwise `partially_approved`. 409 unless it is awaiting a decision; 403 if the author approves their own review where the workspace forbids it. Requires Review.
+		 * @description Records the caller's approval of one redaction of the review's document (`redactionId`), the exact output they reviewed. The review reaches `approved`, with that redaction as its output, once the workspace's required number of assignees approve the same redaction; until then it is `partially_approved`. A reviewer holds one approval, so approving another redaction moves theirs. 409 unless the review is awaiting a decision; 403 unless the caller is an assignee, or if the author approves their own review where the workspace forbids it; 400 if the redaction is of another document. Requires Review.
 		 */
 		post: {
 			parameters: {
@@ -3227,7 +3227,7 @@ export interface paths {
 				};
 				cookie?: never;
 			};
-			/** @description Request payload to approve a review. */
+			/** @description Request payload to approve a review: the redaction the reviewer endorses. */
 			requestBody: {
 				content: {
 					"application/json": components["schemas"]["ApproveWorkspaceReview"];
@@ -3237,9 +3237,9 @@ export interface paths {
 				/**
 				 * @description Response type for a review: a named discussion on a document with an explicit
 				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
-				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), the
-				 *     `detectionId` it is currently reviewing, and the `redactionId` it approved, if any; its
-				 *     stream is a [`WorkspaceReviewEntry`] timeline.
+				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
+				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
+				 *     any; its stream is a [`WorkspaceReviewEntry`] timeline.
 				 */
 				200: {
 					headers: {
@@ -3249,7 +3249,17 @@ export interface paths {
 						"application/json": components["schemas"]["WorkspaceReview"];
 					};
 				};
-				/** @description Bad Request */
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that [`Error`] renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — [`Error`] is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 *
+				 *     [`Error`]: crate::response::Error
+				 */
 				400: {
 					headers: {
 						[name: string]: unknown;
@@ -3267,7 +3277,17 @@ export interface paths {
 						"application/json": components["schemas"]["ErrorResponse"];
 					};
 				};
-				/** @description Forbidden */
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that [`Error`] renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — [`Error`] is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 *
+				 *     [`Error`]: crate::response::Error
+				 */
 				403: {
 					headers: {
 						[name: string]: unknown;
@@ -3360,9 +3380,9 @@ export interface paths {
 				/**
 				 * @description Response type for a review: a named discussion on a document with an explicit
 				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
-				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), the
-				 *     `detectionId` it is currently reviewing, and the `redactionId` it approved, if any; its
-				 *     stream is a [`WorkspaceReviewEntry`] timeline.
+				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
+				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
+				 *     any; its stream is a [`WorkspaceReviewEntry`] timeline.
 				 */
 				200: {
 					headers: {
@@ -3467,9 +3487,9 @@ export interface paths {
 				/**
 				 * @description Response type for a review: a named discussion on a document with an explicit
 				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
-				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), the
-				 *     `detectionId` it is currently reviewing, and the `redactionId` it approved, if any; its
-				 *     stream is a [`WorkspaceReviewEntry`] timeline.
+				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
+				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
+				 *     any; its stream is a [`WorkspaceReviewEntry`] timeline.
 				 */
 				200: {
 					headers: {
@@ -3519,7 +3539,7 @@ export interface paths {
 		};
 		/**
 		 * Unassign a reviewer
-		 * @description Removes a reviewer from a review. Assignment is metadata and does not change the review's status. Requires AssignReviews.
+		 * @description Removes a reviewer from a review, deleting their approval if they gave one. Losing an approval can only demote: an approved review whose redaction falls below the required number of approvals returns to partially_approved (or in_review when none are left) and drops its output, and a partially_approved review with none left returns to in_review. Requires AssignReviews.
 		 */
 		delete: {
 			parameters: {
@@ -3540,9 +3560,9 @@ export interface paths {
 				/**
 				 * @description Response type for a review: a named discussion on a document with an explicit
 				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
-				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), the
-				 *     `detectionId` it is currently reviewing, and the `redactionId` it approved, if any; its
-				 *     stream is a [`WorkspaceReviewEntry`] timeline.
+				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
+				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
+				 *     any; its stream is a [`WorkspaceReviewEntry`] timeline.
 				 */
 				200: {
 					headers: {
@@ -3590,94 +3610,6 @@ export interface paths {
 				};
 			};
 		};
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/reviews/{reviewId}/detections/{detectionId}": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Point a review at a detection
-		 * @description Points a review at the detection it is currently reviewing (idempotent). Re-detecting a document repoints the review. Moving an `approved` or `partially_approved` review to a different detection clears its approvals and approved redaction and returns it to `in_review`, since they endorsed the previous detection's output. Requires Review.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Opaque identifier of the detection to reference. */
-					detectionId: components["schemas"]["DetectionId"];
-					/** @description Unique identifier of the review. */
-					reviewId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Response type for a review: a named discussion on a document with an explicit
-				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
-				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), the
-				 *     `detectionId` it is currently reviewing, and the `redactionId` it approved, if any; its
-				 *     stream is a [`WorkspaceReviewEntry`] timeline.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceReview"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
 		options?: never;
 		head?: never;
 		patch?: never;
@@ -4228,7 +4160,7 @@ export interface paths {
 			 *     mints a token scoped to exactly it. Ignored by providers whose picker takes a
 			 *     single provider token (Google Drive, Box); omit it for those.
 			 */
-			requestBody: {
+			requestBody?: {
 				content: {
 					"application/json": components["schemas"]["WorkspacePickerTokenRequest"];
 				};
@@ -4279,6 +4211,24 @@ export interface paths {
 				};
 				/** @description Not Found */
 				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
 					headers: {
 						[name: string]: unknown;
 					};
@@ -6589,7 +6539,7 @@ export interface paths {
 		head?: never;
 		/**
 		 * Edit a detection
-		 * @description Sets the detection's accumulated reviewer edits (suppress a false positive, retag a detection, or add one the analysis missed), or clears them when `edits` is omitted. The edits are validated against the detection's analysis before being stored (400 on an unknown target or modality mismatch), persist on the detection, and are layered over its base analysis at redact time so they survive between redactions. Pass the `editSetRev` you last read; a stale value is rejected with 409. Requires RunRedactions.
+		 * @description Sets the detection's accumulated reviewer edits (suppress a false positive, retag a detection, or add one the analysis missed), or clears them when `edits` is omitted. The edits are validated against the detection's analysis before being stored (400 on an unknown target or modality mismatch), persist on the detection, and are layered over its base analysis at redact time so they survive between redactions. Text spans are UTF-8 byte offsets into the decoded text, not character offsets. Pass the `editSetRev` you last read; a stale value is rejected with 409. Requires RunRedactions.
 		 */
 		patch: {
 			parameters: {
@@ -7009,7 +6959,7 @@ export interface paths {
 			 * @description Request payload to redact a detection. The body is optional: omitting it
 			 *     redacts with no key.
 			 */
-			requestBody: {
+			requestBody?: {
 				content: {
 					"application/json": components["schemas"]["RedactWorkspaceDetection"];
 				};
@@ -7090,6 +7040,24 @@ export interface paths {
 						"application/json": components["schemas"]["ErrorResponse"];
 					};
 				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
 			};
 		};
 		delete?: never;
@@ -7107,7 +7075,7 @@ export interface paths {
 		};
 		/**
 		 * Get detection findings
-		 * @description Returns the detection's detected findings (the analyzed document) for review.
+		 * @description Returns the detection's base analysis: what detection found, without reviewer edits. The edits are stored on the detection (`editSet`) and applied at redact time; a redaction's applied result is its review audit.
 		 */
 		get: {
 			parameters: {
@@ -7139,10 +7107,9 @@ export interface paths {
 				 *
 				 *     # Serialization
 				 *
-				 *     [`Serialize`] but deliberately **not** `Deserialize`: a
-				 *     serialized report tags entity groups by modality *name*, so
-				 *     rebuilding one needs the registry [`Engine`] holds. Read an
-				 *     audit back with [`Engine::deserialize_audit`].
+				 *     [`Serialize`] but deliberately **not** `Deserialize`: reading
+				 *     one back checks it against its digest, so it returns through
+				 *     [`Audit::restore`], which takes the digest it had when written.
 				 *
 				 *     # Schema
 				 *
@@ -7153,8 +7120,6 @@ export interface paths {
 				 *     required, so a generated client would reject responses this
 				 *     crate really emits.
 				 *
-				 *     [`Engine`]: crate::Engine
-				 *     [`Engine::deserialize_audit`]: crate::Engine::deserialize_audit
 				 *     [`Report`]: elide::Report
 				 *     [`SchemaSettings::for_serialize`]: schemars::generate::SchemaSettings::for_serialize
 				 */
@@ -7554,7 +7519,7 @@ export interface paths {
 		};
 		/**
 		 * Get redaction review
-		 * @description Returns the redaction's review audit: the detection analysis with the reviewer's edits applied and the per-entity redaction outcome recorded.
+		 * @description Returns the redaction's review audit: the detection's base analysis with the reviewer edits in force at redact time applied, and the per-entity redaction outcome recorded. Unlike the detection's findings, it is fixed once the redaction is made.
 		 */
 		get: {
 			parameters: {
@@ -7586,10 +7551,9 @@ export interface paths {
 				 *
 				 *     # Serialization
 				 *
-				 *     [`Serialize`] but deliberately **not** `Deserialize`: a
-				 *     serialized report tags entity groups by modality *name*, so
-				 *     rebuilding one needs the registry [`Engine`] holds. Read an
-				 *     audit back with [`Engine::deserialize_audit`].
+				 *     [`Serialize`] but deliberately **not** `Deserialize`: reading
+				 *     one back checks it against its digest, so it returns through
+				 *     [`Audit::restore`], which takes the digest it had when written.
 				 *
 				 *     # Schema
 				 *
@@ -7600,8 +7564,6 @@ export interface paths {
 				 *     required, so a generated client would reject responses this
 				 *     crate really emits.
 				 *
-				 *     [`Engine`]: crate::Engine
-				 *     [`Engine::deserialize_audit`]: crate::Engine::deserialize_audit
 				 *     [`Report`]: elide::Report
 				 *     [`SchemaSettings::for_serialize`]: schemars::generate::SchemaSettings::for_serialize
 				 */
@@ -9732,7 +9694,7 @@ export interface paths {
 				cookie?: never;
 			};
 			/** @description Request to respond to a workspace invitation. */
-			requestBody: {
+			requestBody?: {
 				content: {
 					"application/json": components["schemas"]["ReplyWorkspaceInvite"];
 				};
@@ -9804,6 +9766,24 @@ export interface paths {
 				 *     [`Error`]: crate::response::Error
 				 */
 				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
 					headers: {
 						[name: string]: unknown;
 					};
@@ -11093,7 +11073,7 @@ export interface paths {
 		put?: never;
 		/**
 		 * Signup
-		 * @description Creates a new account and starts a browser session: sets an HttpOnly session cookie and a CSRF cookie, returning no body.
+		 * @description Creates a new account and starts a browser session: sets an HttpOnly session cookie and a CSRF cookie, returning no body. Returns 403 when the deployment has sign-up disabled; `/capabilities/auth` reports this as `signupEnabled`.
 		 */
 		post: {
 			parameters: {
@@ -11118,6 +11098,25 @@ export interface paths {
 				};
 				/** @description Bad Request */
 				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that [`Error`] renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — [`Error`] is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 *
+				 *     [`Error`]: crate::response::Error
+				 */
+				403: {
 					headers: {
 						[name: string]: unknown;
 					};
@@ -11280,7 +11279,7 @@ export interface paths {
 		};
 		/**
 		 * List sign-in methods
-		 * @description Returns the deployment's available sign-in methods: whether password sign-in is enabled and which OIDC providers are configured. Unauthenticated, so a login screen can render the right buttons before anyone signs in.
+		 * @description Returns the deployment's available sign-in methods: whether password sign-in is enabled and which OIDC providers are configured, and whether new accounts can be created (`signupEnabled`). Unauthenticated, so a login screen can render the right buttons, and hide sign-up when it is disabled, before anyone signs in.
 		 */
 		get: {
 			parameters: {
@@ -11292,13 +11291,13 @@ export interface paths {
 			requestBody?: never;
 			responses: {
 				/**
-				 * @description The sign-in methods this deployment offers.
+				 * @description The sign-in methods this deployment offers, and whether it accepts sign-ups.
 				 *
 				 *     Lets a client render the login screen without probing: one ordered list of
 				 *     the identity providers a person can sign in with — `password`, plus exactly
 				 *     the OIDC providers (`google`, `microsoft`, ...) whose apps are configured on
-				 *     the server. This is pre-authentication reference data, so the endpoint is
-				 *     unauthenticated.
+				 *     the server — and whether new accounts can be created. This is
+				 *     pre-authentication reference data, so the endpoint is unauthenticated.
 				 */
 				200: {
 					headers: {
@@ -12131,40 +12130,20 @@ export interface components {
 		 *     by the client type they authenticate.
 		 */
 		ApiTokenType: "web" | "api" | "app";
-		/** @description Request payload to approve a review. */
+		/** @description Request payload to approve a review: the redaction the reviewer endorses. */
 		ApproveWorkspaceReview: {
 			/**
-			 * @description The approved redaction to record as the review's output. Omit to approve
-			 *     without (yet) binding an output.
+			 * @description The redaction of the review's document being approved. Once enough
+			 *     reviewers approve the same redaction, it becomes the review's output.
 			 */
-			redactionId?: components["schemas"]["RedactionId"];
+			redactionId: components["schemas"]["RedactionId"];
 		};
 		ArtifactSet: {
 			parts: (
-				| {
-						artifact: components["schemas"]["Tokens"];
-						id: string[];
-						/** @constant */
-						modality: "text";
-				  }
-				| {
-						artifact: components["schemas"]["Layout"];
-						id: string[];
-						/** @constant */
-						modality: "image";
-				  }
-				| {
-						artifact: components["schemas"]["Transcription"];
-						id: string[];
-						/** @constant */
-						modality: "audio";
-				  }
-				| {
-						artifact: components["schemas"]["Tokens"];
-						id: string[];
-						/** @constant */
-						modality: "tabular";
-				  }
+				| components["schemas"]["AudioArtifactPart"]
+				| components["schemas"]["ImageArtifactPart"]
+				| components["schemas"]["TabularArtifactPart"]
+				| components["schemas"]["TextArtifactPart"]
 			)[];
 		};
 		/**
@@ -12275,8 +12254,7 @@ export interface components {
 			reason?: string;
 		};
 		/**
-		 * @description Detail of an annotation: what became known about an entity besides a
-		 *     decision about it.
+		 * @description Detail of an annotation: what became known about an entity, not a decision.
 		 *
 		 *     Each field that is set gives the entity that value; one left unset keeps
 		 *     what the entity had. An annotation decides nothing about redaction: it
@@ -12301,6 +12279,15 @@ export interface components {
 			 *     placed in the full text.
 			 */
 			recognized_range?: components["schemas"]["Range_of_uint"];
+		};
+		AudioArtifactPart: {
+			artifact: components["schemas"]["Transcription"];
+			id: string[];
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			modality: "audio";
 		};
 		/**
 		 * @description One node of an entity's audit DAG: something that happened to the entity.
@@ -12627,8 +12614,9 @@ export interface components {
 			location: components["schemas"]["AudioLocation"];
 		};
 		/**
-		 * @description Several detections of the same finding were fused into this one entity,
-		 *     located at the span that covers them all.
+		 * @description Several detections of the same finding, fused into this one entity.
+		 *
+		 *     It is located at the span that covers them all.
 		 */
 		AudioFused: {
 			/** @description Where the fused entity sits: the union of the detections' locations. */
@@ -12653,9 +12641,10 @@ export interface components {
 			location: components["schemas"]["AudioLocation"];
 		};
 		/**
-		 * @description A reviewer's inclusion: an entity of `label` at `location` that detection
-		 *     missed (a false negative). It starts the entity's trail, never follows a
-		 *     birth, and the entity is redacted like any detected one.
+		 * @description A reviewer's inclusion: an entity at `location` that detection missed.
+		 *
+		 *     A false negative. It starts the entity's trail, never follows a birth, and
+		 *     the entity is redacted like any detected one.
 		 */
 		AudioIncluded: {
 			/** @description Why it was included, when the reviewer said. */
@@ -12685,8 +12674,7 @@ export interface components {
 			speaker_id?: string;
 		};
 		/**
-		 * @description A reviewer's decision about an entity: they suppressed, confirmed,
-		 *     relabelled, or relocated it.
+		 * @description A reviewer's decision to suppress, confirm, relabel, or relocate an entity.
 		 *
 		 *     Its provenance is a person's decision, not a recognizer's, so the trail
 		 *     records who made it, what it set, and *why* (an [`Attribution`], when
@@ -12751,8 +12739,8 @@ export interface components {
 			recognizer: components["schemas"]["ComponentId"];
 		};
 		/**
-		 * @description Detail of a pattern or dictionary recognition: what it found, where, and by
-		 *     which rule.
+		 * @description Detail of a pattern or dictionary recognition: what, where, and by which
+		 *     rule.
 		 *
 		 *     The [`PatternRule`] in `rule` of the `recognizer` matched `label` at
 		 *     `location`.
@@ -12775,8 +12763,10 @@ export interface components {
 			rule: components["schemas"]["PatternRule"];
 		};
 		/**
-		 * @description The redaction *execution*: the entity was hidden by applying the decision
-		 *     a [`Selected`] event records, at a location.
+		 * @description The redaction *execution*: the entity was hidden as a [`Selected`] event
+		 *     decided.
+		 *
+		 *     It records the location the operator wrote.
 		 *
 		 *     It names that selection event by its hash, so which operator ran, why, and
 		 *     how much its output leaks are read from the decision itself, see
@@ -12855,6 +12845,15 @@ export interface components {
 			/** @description The recognizer whose context keyword fired. */
 			recognizer: components["schemas"]["ComponentId"];
 		};
+		AudioReportPart: {
+			entities: components["schemas"]["AudioEntity"][];
+			id: string[];
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			modality: "audio";
+		};
 		/**
 		 * @description Correct what an existing detection *is* or *covers*, then redact
 		 *     it under the policy set as corrected.
@@ -12896,10 +12895,9 @@ export interface components {
 		 *
 		 *     # Serialization
 		 *
-		 *     [`Serialize`] but deliberately **not** `Deserialize`: a
-		 *     serialized report tags entity groups by modality *name*, so
-		 *     rebuilding one needs the registry [`Engine`] holds. Read an
-		 *     audit back with [`Engine::deserialize_audit`].
+		 *     [`Serialize`] but deliberately **not** `Deserialize`: reading
+		 *     one back checks it against its digest, so it returns through
+		 *     [`Audit::restore`], which takes the digest it had when written.
 		 *
 		 *     # Schema
 		 *
@@ -12910,8 +12908,6 @@ export interface components {
 		 *     required, so a generated client would reject responses this
 		 *     crate really emits.
 		 *
-		 *     [`Engine`]: crate::Engine
-		 *     [`Engine::deserialize_audit`]: crate::Engine::deserialize_audit
 		 *     [`Report`]: elide::Report
 		 *     [`SchemaSettings::for_serialize`]: schemars::generate::SchemaSettings::for_serialize
 		 */
@@ -12989,13 +12985,13 @@ export interface components {
 		 */
 		AuditHash: string;
 		/**
-		 * @description The sign-in methods this deployment offers.
+		 * @description The sign-in methods this deployment offers, and whether it accepts sign-ups.
 		 *
 		 *     Lets a client render the login screen without probing: one ordered list of
 		 *     the identity providers a person can sign in with — `password`, plus exactly
 		 *     the OIDC providers (`google`, `microsoft`, ...) whose apps are configured on
-		 *     the server. This is pre-authentication reference data, so the endpoint is
-		 *     unauthenticated.
+		 *     the server — and whether new accounts can be created. This is
+		 *     pre-authentication reference data, so the endpoint is unauthenticated.
 		 */
 		AuthCapabilities: {
 			/**
@@ -13003,6 +12999,12 @@ export interface components {
 			 *     `password` first, then each configured OIDC provider.
 			 */
 			methods: components["schemas"]["IdentityProvider"][];
+			/**
+			 * @description Whether new accounts can be created, by password sign-up or by a first
+			 *     sign-in with an OIDC provider. When `false`, only existing accounts can
+			 *     sign in, so a client should hide its sign-up form.
+			 */
+			signupEnabled: boolean;
 		};
 		/**
 		 * @description Configuration for a provider reached with an API key (`OpenAI`, Anthropic).
@@ -13082,10 +13084,7 @@ export interface components {
 			/** @description Minimum corner (top-left, conventionally). */
 			min: components["schemas"]["PointF64"];
 		};
-		/**
-		 * @description The entity's confidence was rescaled by the factor its recognizer's
-		 *     calibration gives its label.
-		 */
+		/** @description The confidence was rescaled by the recognizer's calibration for the label. */
 		Calibrated: {
 			/**
 			 * Format: double
@@ -13583,11 +13582,6 @@ export interface components {
 		};
 		/** @description Request payload to open a review on a document. */
 		CreateWorkspaceReview: {
-			/**
-			 * @description The detection the review opens against (its subject); omit to open a draft
-			 *     with no detection yet.
-			 */
-			detectionId?: components["schemas"]["DetectionId"];
 			/** @description The review's title (1-255 characters). */
 			displayName: string;
 		};
@@ -13979,8 +13973,8 @@ export interface components {
 		 */
 		Dpi: number;
 		/**
-		 * @description Detection left this entity out of its findings: a layer rejected it, or
-		 *     another entity superseded it.
+		 * @description Detection left this entity out: a layer rejected it, or another superseded
+		 *     it.
 		 *
 		 *     The entity is kept, so the trail says why it is missing, but redaction
 		 *     leaves it alone unless a reviewer confirms it, see
@@ -14268,7 +14262,10 @@ export interface components {
 			/** @description RFC 3339 timestamp of when the check was performed. */
 			timestamp: string;
 		};
-		/** @description Operational status of a service component. */
+		/**
+		 * @description Operational status of a service component, ordered from best to worst, so the
+		 *     worst of several is their `max`.
+		 */
 		HealthStatus: "healthy" | "degraded" | "unhealthy";
 		/** @description One hidden-content item a reviewer decided about. */
 		HiddenChoice: {
@@ -14501,8 +14498,7 @@ export interface components {
 			reason?: string;
 		};
 		/**
-		 * @description Detail of an annotation: what became known about an entity besides a
-		 *     decision about it.
+		 * @description Detail of an annotation: what became known about an entity, not a decision.
 		 *
 		 *     Each field that is set gives the entity that value; one left unset keeps
 		 *     what the entity had. An annotation decides nothing about redaction: it
@@ -14527,6 +14523,15 @@ export interface components {
 			 *     placed in the full text.
 			 */
 			recognized_range?: components["schemas"]["Range_of_uint"];
+		};
+		ImageArtifactPart: {
+			artifact: components["schemas"]["Layout"];
+			id: string[];
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			modality: "image";
 		};
 		/**
 		 * @description One node of an entity's audit DAG: something that happened to the entity.
@@ -14853,8 +14858,9 @@ export interface components {
 			location: components["schemas"]["ImageLocation"];
 		};
 		/**
-		 * @description Several detections of the same finding were fused into this one entity,
-		 *     located at the span that covers them all.
+		 * @description Several detections of the same finding, fused into this one entity.
+		 *
+		 *     It is located at the span that covers them all.
 		 */
 		ImageFused: {
 			/** @description Where the fused entity sits: the union of the detections' locations. */
@@ -14879,9 +14885,10 @@ export interface components {
 			location: components["schemas"]["ImageLocation"];
 		};
 		/**
-		 * @description A reviewer's inclusion: an entity of `label` at `location` that detection
-		 *     missed (a false negative). It starts the entity's trail, never follows a
-		 *     birth, and the entity is redacted like any detected one.
+		 * @description A reviewer's inclusion: an entity at `location` that detection missed.
+		 *
+		 *     A false negative. It starts the entity's trail, never follows a birth, and
+		 *     the entity is redacted like any detected one.
 		 */
 		ImageIncluded: {
 			/** @description Why it was included, when the reviewer said. */
@@ -14916,8 +14923,7 @@ export interface components {
 			polygon?: components["schemas"]["PolygonF64"];
 		};
 		/**
-		 * @description A reviewer's decision about an entity: they suppressed, confirmed,
-		 *     relabelled, or relocated it.
+		 * @description A reviewer's decision to suppress, confirm, relabel, or relocate an entity.
 		 *
 		 *     Its provenance is a person's decision, not a recognizer's, so the trail
 		 *     records who made it, what it set, and *why* (an [`Attribution`], when
@@ -14982,8 +14988,8 @@ export interface components {
 			recognizer: components["schemas"]["ComponentId"];
 		};
 		/**
-		 * @description Detail of a pattern or dictionary recognition: what it found, where, and by
-		 *     which rule.
+		 * @description Detail of a pattern or dictionary recognition: what, where, and by which
+		 *     rule.
 		 *
 		 *     The [`PatternRule`] in `rule` of the `recognizer` matched `label` at
 		 *     `location`.
@@ -15006,8 +15012,10 @@ export interface components {
 			rule: components["schemas"]["PatternRule"];
 		};
 		/**
-		 * @description The redaction *execution*: the entity was hidden by applying the decision
-		 *     a [`Selected`] event records, at a location.
+		 * @description The redaction *execution*: the entity was hidden as a [`Selected`] event
+		 *     decided.
+		 *
+		 *     It records the location the operator wrote.
 		 *
 		 *     It names that selection event by its hash, so which operator ran, why, and
 		 *     how much its output leaks are read from the decision itself, see
@@ -15089,6 +15097,15 @@ export interface components {
 			location?: components["schemas"]["ImageLocation"];
 			/** @description The recognizer whose context keyword fired. */
 			recognizer: components["schemas"]["ComponentId"];
+		};
+		ImageReportPart: {
+			entities: components["schemas"]["ImageEntity"][];
+			id: string[];
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			modality: "image";
 		};
 		/**
 		 * @description Correct what an existing detection *is* or *covers*, then redact
@@ -15578,8 +15595,7 @@ export interface components {
 		/** @description Fields available for sorting workspace members. */
 		MemberSortField: "name" | "date";
 		/**
-		 * @description Detail of an annotation: what became known about an entity besides a
-		 *     decision about it.
+		 * @description Detail of an annotation: what became known about an entity, not a decision.
 		 *
 		 *     Each field that is set gives the entity that value; one left unset keeps
 		 *     what the entity had. An annotation decides nothing about redaction: it
@@ -15910,8 +15926,9 @@ export interface components {
 			location: components["schemas"]["MetadataLocation"];
 		};
 		/**
-		 * @description Several detections of the same finding were fused into this one entity,
-		 *     located at the span that covers them all.
+		 * @description Several detections of the same finding, fused into this one entity.
+		 *
+		 *     It is located at the span that covers them all.
 		 */
 		MetadataFused: {
 			/** @description Where the fused entity sits: the union of the detections' locations. */
@@ -15936,9 +15953,10 @@ export interface components {
 			location: components["schemas"]["MetadataLocation"];
 		};
 		/**
-		 * @description A reviewer's inclusion: an entity of `label` at `location` that detection
-		 *     missed (a false negative). It starts the entity's trail, never follows a
-		 *     birth, and the entity is redacted like any detected one.
+		 * @description A reviewer's inclusion: an entity at `location` that detection missed.
+		 *
+		 *     A false negative. It starts the entity's trail, never follows a birth, and
+		 *     the entity is redacted like any detected one.
 		 */
 		MetadataIncluded: {
 			/** @description Why it was included, when the reviewer said. */
@@ -15974,8 +15992,7 @@ export interface components {
 			span?: components["schemas"]["Range_of_uint"];
 		};
 		/**
-		 * @description A reviewer's decision about an entity: they suppressed, confirmed,
-		 *     relabelled, or relocated it.
+		 * @description A reviewer's decision to suppress, confirm, relabel, or relocate an entity.
 		 *
 		 *     Its provenance is a person's decision, not a recognizer's, so the trail
 		 *     records who made it, what it set, and *why* (an [`Attribution`], when
@@ -16040,8 +16057,8 @@ export interface components {
 			recognizer: components["schemas"]["ComponentId"];
 		};
 		/**
-		 * @description Detail of a pattern or dictionary recognition: what it found, where, and by
-		 *     which rule.
+		 * @description Detail of a pattern or dictionary recognition: what, where, and by which
+		 *     rule.
 		 *
 		 *     The [`PatternRule`] in `rule` of the `recognizer` matched `label` at
 		 *     `location`.
@@ -16064,8 +16081,10 @@ export interface components {
 			rule: components["schemas"]["PatternRule"];
 		};
 		/**
-		 * @description The redaction *execution*: the entity was hidden by applying the decision
-		 *     a [`Selected`] event records, at a location.
+		 * @description The redaction *execution*: the entity was hidden as a [`Selected`] event
+		 *     decided.
+		 *
+		 *     It records the location the operator wrote.
 		 *
 		 *     It names that selection event by its hash, so which operator ran, why, and
 		 *     how much its output leaks are read from the decision itself, see
@@ -16106,6 +16125,15 @@ export interface components {
 			location?: components["schemas"]["MetadataLocation"];
 			/** @description The recognizer whose context keyword fired. */
 			recognizer: components["schemas"]["ComponentId"];
+		};
+		MetadataReportPart: {
+			entities: components["schemas"]["MetadataEntity"][];
+			id: string[];
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			modality: "metadata";
 		};
 		/**
 		 * @description Per-modality operator specs carried by a `redact` rule.
@@ -16527,11 +16555,24 @@ export interface components {
 		 *
 		 *     Serialises as an internally-tagged object under `kind`,
 		 *     matching the house pattern for option-bearing enums
-		 *     (`Predicate`, `TextRedaction`). A caller
-		 *     wire-picks a template as
-		 *     `{"kind": "hipaa_safe_harbor"}` or, for variants with
-		 *     operator options,
-		 *     `{"kind": "pci_dss_pan", "render": "hmac_sha256"}`.
+		 *     (`Predicate`, `TextRedaction`); a variant's options sit beside
+		 *     it, and an option that is itself tagged nests. The schema
+		 *     carries typed examples, so they track the variants.
+		 *
+		 *     `kind` names the posture, not a [`Template::id`]: one posture
+		 *     yields different templates depending on its options.
+		 * @example {
+		 *       "accounts": "standard",
+		 *       "kind": "hipaa_deidentification",
+		 *       "method": "safe_harbor"
+		 *     }
+		 * @example {
+		 *       "kind": "pci_dss",
+		 *       "part": {
+		 *         "part": "pan_render",
+		 *         "render": "hmac_sha256"
+		 *       }
+		 *     }
 		 */
 		PolicyTemplate:
 			| {
@@ -16828,7 +16869,7 @@ export interface components {
 		RedactionId: string;
 		/**
 		 * Format: byte
-		 * @description A 32-byte key, base64-encoded.
+		 * @description A 32-byte key, base64-encoded with padding.
 		 */
 		RedactionKey: string;
 		/**
@@ -16896,36 +16937,11 @@ export interface components {
 			/** Format: uuid */
 			id: string;
 			parts: (
-				| {
-						entities: components["schemas"]["TextEntity"][];
-						id: string[];
-						/** @constant */
-						modality: "text";
-				  }
-				| {
-						entities: components["schemas"]["MetadataEntity"][];
-						id: string[];
-						/** @constant */
-						modality: "metadata";
-				  }
-				| {
-						entities: components["schemas"]["ImageEntity"][];
-						id: string[];
-						/** @constant */
-						modality: "image";
-				  }
-				| {
-						entities: components["schemas"]["AudioEntity"][];
-						id: string[];
-						/** @constant */
-						modality: "audio";
-				  }
-				| {
-						entities: components["schemas"]["TabularEntity"][];
-						id: string[];
-						/** @constant */
-						modality: "tabular";
-				  }
+				| components["schemas"]["AudioReportPart"]
+				| components["schemas"]["ImageReportPart"]
+				| components["schemas"]["MetadataReportPart"]
+				| components["schemas"]["TabularReportPart"]
+				| components["schemas"]["TextReportPart"]
 			)[];
 			stripped?: {
 				count: number;
@@ -17085,13 +17101,12 @@ export interface components {
 		 *
 		 *     Corresponds to the `REVIEW_EVENT_KIND` `PostgreSQL` enum. A review's stream
 		 *     interleaves comments (messages) with these events: the lifecycle (opened,
-		 *     renamed, submitted, changes requested, approved, reopened), re-detection, and
-		 *     assignment changes.
+		 *     renamed, submitted, changes requested, approved, reopened) and assignment
+		 *     changes.
 		 */
 		ReviewEventKind:
 			| "review.opened"
 			| "review.renamed"
-			| "review.redetected"
 			| "review.assigned"
 			| "review.unassigned"
 			| "review.submitted"
@@ -17130,11 +17145,10 @@ export interface components {
 		 *     explicit reviewer decisions, not by assignment: a review opens at `Draft`;
 		 *     `submit` moves it to `InReview`; a reviewer can `request-changes`
 		 *     (`ChangesRequested`, from which `submit` returns it to `InReview`) or
-		 *     `approve`. An approval reaches `Approved` once the workspace's required number
-		 *     of distinct approvals is met, and rests at `PartiallyApproved` in between
-		 *     (only reachable when two or more approvals are required). Reopening an
-		 *     `Approved` review returns it to `InReview`, as does pointing a review that
-		 *     has approvals at a different detection.
+		 *     `approve`. Each approval names one redaction of the document, and only
+		 *     approvals of the same redaction count toward the workspace's required
+		 *     number. Requesting changes and reopening clear every approval. Unassigning
+		 *     an approver deletes their approval, which can only demote the review.
 		 */
 		ReviewStatus:
 			| "draft"
@@ -17379,7 +17393,7 @@ export interface components {
 		 *     an S3 connection cannot carry Azure credentials. Each variant carries a
 		 *     shared optional `root_path` and a nested `credentials` object, giving a wire
 		 *     shape like
-		 *     `{ "provider": "s3", "rootPath": "in/", "credentials": { "bucket": "b", "accessKeyId": "..." } }`.
+		 *     `{ "provider": "s3", "rootPath": "in/", "credentials": { "bucket": "b", "accessKeyId": "...", "secretAccessKey": "..." } }`.
 		 *
 		 *     Secrets are masked in [`Debug`]; serialization exists only to persist the
 		 *     config encrypted at rest, never to return it in API responses.
@@ -17563,8 +17577,7 @@ export interface components {
 			reason?: string;
 		};
 		/**
-		 * @description Detail of an annotation: what became known about an entity besides a
-		 *     decision about it.
+		 * @description Detail of an annotation: what became known about an entity, not a decision.
 		 *
 		 *     Each field that is set gives the entity that value; one left unset keeps
 		 *     what the entity had. An annotation decides nothing about redaction: it
@@ -17589,6 +17602,15 @@ export interface components {
 			 *     placed in the full text.
 			 */
 			recognized_range?: components["schemas"]["Range_of_uint"];
+		};
+		TabularArtifactPart: {
+			artifact: components["schemas"]["Tokens"];
+			id: string[];
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			modality: "tabular";
 		};
 		/**
 		 * @description One node of an entity's audit DAG: something that happened to the entity.
@@ -17915,8 +17937,9 @@ export interface components {
 			location: components["schemas"]["TabularLocation"];
 		};
 		/**
-		 * @description Several detections of the same finding were fused into this one entity,
-		 *     located at the span that covers them all.
+		 * @description Several detections of the same finding, fused into this one entity.
+		 *
+		 *     It is located at the span that covers them all.
 		 */
 		TabularFused: {
 			/** @description Where the fused entity sits: the union of the detections' locations. */
@@ -17941,9 +17964,10 @@ export interface components {
 			location: components["schemas"]["TabularLocation"];
 		};
 		/**
-		 * @description A reviewer's inclusion: an entity of `label` at `location` that detection
-		 *     missed (a false negative). It starts the entity's trail, never follows a
-		 *     birth, and the entity is redacted like any detected one.
+		 * @description A reviewer's inclusion: an entity at `location` that detection missed.
+		 *
+		 *     A false negative. It starts the entity's trail, never follows a birth, and
+		 *     the entity is redacted like any detected one.
 		 */
 		TabularIncluded: {
 			/** @description Why it was included, when the reviewer said. */
@@ -17996,8 +18020,7 @@ export interface components {
 			span?: components["schemas"]["Range_of_uint"];
 		};
 		/**
-		 * @description A reviewer's decision about an entity: they suppressed, confirmed,
-		 *     relabelled, or relocated it.
+		 * @description A reviewer's decision to suppress, confirm, relabel, or relocate an entity.
 		 *
 		 *     Its provenance is a person's decision, not a recognizer's, so the trail
 		 *     records who made it, what it set, and *why* (an [`Attribution`], when
@@ -18062,8 +18085,8 @@ export interface components {
 			recognizer: components["schemas"]["ComponentId"];
 		};
 		/**
-		 * @description Detail of a pattern or dictionary recognition: what it found, where, and by
-		 *     which rule.
+		 * @description Detail of a pattern or dictionary recognition: what, where, and by which
+		 *     rule.
 		 *
 		 *     The [`PatternRule`] in `rule` of the `recognizer` matched `label` at
 		 *     `location`.
@@ -18086,8 +18109,10 @@ export interface components {
 			rule: components["schemas"]["PatternRule"];
 		};
 		/**
-		 * @description The redaction *execution*: the entity was hidden by applying the decision
-		 *     a [`Selected`] event records, at a location.
+		 * @description The redaction *execution*: the entity was hidden as a [`Selected`] event
+		 *     decided.
+		 *
+		 *     It records the location the operator wrote.
 		 *
 		 *     It names that selection event by its hash, so which operator ran, why, and
 		 *     how much its output leaks are read from the decision itself, see
@@ -18148,6 +18173,15 @@ export interface components {
 			location?: components["schemas"]["TabularLocation"];
 			/** @description The recognizer whose context keyword fired. */
 			recognizer: components["schemas"]["ComponentId"];
+		};
+		TabularReportPart: {
+			entities: components["schemas"]["TabularEntity"][];
+			id: string[];
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			modality: "tabular";
 		};
 		/**
 		 * @description Correct what an existing detection *is* or *covers*, then redact
@@ -18333,8 +18367,7 @@ export interface components {
 			reason?: string;
 		};
 		/**
-		 * @description Detail of an annotation: what became known about an entity besides a
-		 *     decision about it.
+		 * @description Detail of an annotation: what became known about an entity, not a decision.
 		 *
 		 *     Each field that is set gives the entity that value; one left unset keeps
 		 *     what the entity had. An annotation decides nothing about redaction: it
@@ -18359,6 +18392,15 @@ export interface components {
 			 *     placed in the full text.
 			 */
 			recognized_range?: components["schemas"]["Range_of_uint"];
+		};
+		TextArtifactPart: {
+			artifact: components["schemas"]["Tokens"];
+			id: string[];
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			modality: "text";
 		};
 		/**
 		 * @description One node of an entity's audit DAG: something that happened to the entity.
@@ -18685,8 +18727,9 @@ export interface components {
 			location: components["schemas"]["TextLocation"];
 		};
 		/**
-		 * @description Several detections of the same finding were fused into this one entity,
-		 *     located at the span that covers them all.
+		 * @description Several detections of the same finding, fused into this one entity.
+		 *
+		 *     It is located at the span that covers them all.
 		 */
 		TextFused: {
 			/** @description Where the fused entity sits: the union of the detections' locations. */
@@ -18711,9 +18754,10 @@ export interface components {
 			location: components["schemas"]["TextLocation"];
 		};
 		/**
-		 * @description A reviewer's inclusion: an entity of `label` at `location` that detection
-		 *     missed (a false negative). It starts the entity's trail, never follows a
-		 *     birth, and the entity is redacted like any detected one.
+		 * @description A reviewer's inclusion: an entity at `location` that detection missed.
+		 *
+		 *     A false negative. It starts the entity's trail, never follows a birth, and
+		 *     the entity is redacted like any detected one.
 		 */
 		TextIncluded: {
 			/** @description Why it was included, when the reviewer said. */
@@ -18750,8 +18794,7 @@ export interface components {
 			| components["schemas"]["Detected"]
 			| components["schemas"]["Marked"];
 		/**
-		 * @description A reviewer's decision about an entity: they suppressed, confirmed,
-		 *     relabelled, or relocated it.
+		 * @description A reviewer's decision to suppress, confirm, relabel, or relocate an entity.
 		 *
 		 *     Its provenance is a person's decision, not a recognizer's, so the trail
 		 *     records who made it, what it set, and *why* (an [`Attribution`], when
@@ -18816,8 +18859,8 @@ export interface components {
 			recognizer: components["schemas"]["ComponentId"];
 		};
 		/**
-		 * @description Detail of a pattern or dictionary recognition: what it found, where, and by
-		 *     which rule.
+		 * @description Detail of a pattern or dictionary recognition: what, where, and by which
+		 *     rule.
 		 *
 		 *     The [`PatternRule`] in `rule` of the `recognizer` matched `label` at
 		 *     `location`.
@@ -18840,8 +18883,10 @@ export interface components {
 			rule: components["schemas"]["PatternRule"];
 		};
 		/**
-		 * @description The redaction *execution*: the entity was hidden by applying the decision
-		 *     a [`Selected`] event records, at a location.
+		 * @description The redaction *execution*: the entity was hidden as a [`Selected`] event
+		 *     decided.
+		 *
+		 *     It records the location the operator wrote.
 		 *
 		 *     It names that selection event by its hash, so which operator ran, why, and
 		 *     how much its output leaks are read from the decision itself, see
@@ -19040,6 +19085,15 @@ export interface components {
 			location?: components["schemas"]["TextLocation"];
 			/** @description The recognizer whose context keyword fired. */
 			recognizer: components["schemas"]["ComponentId"];
+		};
+		TextReportPart: {
+			entities: components["schemas"]["TextEntity"][];
+			id: string[];
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			modality: "text";
 		};
 		/**
 		 * @description Correct what an existing detection *is* or *covers*, then redact
@@ -20716,11 +20770,16 @@ export interface components {
 		/**
 		 * @description Response type for a review: a named discussion on a document with an explicit
 		 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
-		 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), the
-		 *     `detectionId` it is currently reviewing, and the `redactionId` it approved, if any; its
-		 *     stream is a [`WorkspaceReviewEntry`] timeline.
+		 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
+		 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
+		 *     any; its stream is a [`WorkspaceReviewEntry`] timeline.
 		 */
 		WorkspaceReview: {
+			/**
+			 * @description The assignees' current approvals, oldest first. Each names the redaction
+			 *     it endorses; the review is approved once enough name the same one.
+			 */
+			approvals: components["schemas"]["WorkspaceReviewApproval"][];
 			/** @description The reviewers assigned to this review (empty when unassigned). */
 			assignees: components["schemas"]["AccountRef"][];
 			/** @description Account that opened the review. */
@@ -20730,8 +20789,6 @@ export interface components {
 			 * @description When the review was created.
 			 */
 			createdAt: string;
-			/** @description The detection the review is currently reviewing, if any. */
-			detectionId?: components["schemas"]["DetectionId"];
 			/** @description The review's title. */
 			displayName: string;
 			/**
@@ -20745,9 +20802,8 @@ export interface components {
 			 */
 			id: string;
 			/**
-			 * @description The redaction bound by an approval: the first approver to name one binds
-			 *     it, so it may be present on a `partially_approved` review as well as an
-			 *     `approved` one, and an approved review may have none.
+			 * @description The redaction the review's quorum approved: its output. Present exactly
+			 *     when the review is `approved`.
 			 */
 			redactionId?: components["schemas"]["RedactionId"];
 			/** @description The review's current status. */
@@ -20758,6 +20814,21 @@ export interface components {
 			 */
 			updatedAt: string;
 		};
+		/** @description One assignee's approval of a redaction of the review's document. */
+		WorkspaceReviewApproval: {
+			/**
+			 * Format: uuid
+			 * @description The approving assignee.
+			 */
+			accountId: string;
+			/**
+			 * Format: date-time
+			 * @description When the assignee approved it.
+			 */
+			approvedAt: string;
+			/** @description The redaction this approval endorses. */
+			redactionId: components["schemas"]["RedactionId"];
+		};
 		/** @description Path parameters addressing a reviewer assignment on a review. */
 		WorkspaceReviewAssigneePathParams: {
 			/**
@@ -20765,16 +20836,6 @@ export interface components {
 			 * @description Account id of the reviewer to assign or unassign.
 			 */
 			accountId: string;
-			/**
-			 * Format: uuid
-			 * @description Unique identifier of the review.
-			 */
-			reviewId: string;
-		};
-		/** @description Path parameters addressing a review-to-detection link. */
-		WorkspaceReviewDetectionPathParams: {
-			/** @description Opaque identifier of the detection to reference. */
-			detectionId: components["schemas"]["DetectionId"];
 			/**
 			 * Format: uuid
 			 * @description Unique identifier of the review.
@@ -20813,8 +20874,8 @@ export interface components {
 			total?: number;
 		};
 		/**
-		 * @description One non-message entry in a review timeline (opened, renamed, redetected, an
-		 *     assignment change, submitted, changes requested, approved, or reopened).
+		 * @description One non-message entry in a review timeline (opened, renamed, an assignment
+		 *     change, submitted, changes requested, approved, or reopened).
 		 */
 		WorkspaceReviewEvent: {
 			/** @description Account that performed the action; `None` if that account was removed. */

@@ -328,7 +328,7 @@ export class Detections {
 			"/workspaces/{workspaceId}/detections/{detectionId}/redactions",
 			{
 				params: { path: { workspaceId, detectionId } },
-				body: redaction ?? {},
+				body: redaction,
 			},
 		);
 		return data!;
