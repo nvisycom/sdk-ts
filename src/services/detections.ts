@@ -5,8 +5,10 @@ import type {
 	CreateWorkspaceDetection,
 	CursorPagination,
 	DetectionStatusEvent,
+	DetectionTreePage,
 	EditWorkspaceDetection,
 	ExportQuery,
+	RedactWorkspaceDetection,
 	WorkspaceDetection,
 	WorkspaceDetectionPage,
 	WorkspaceDetectionsQuery,
@@ -49,22 +51,39 @@ export class Detections {
 	}
 
 	/**
-	 * Start a new detection over a document, naming the policies to run against
-	 * it by id.
+	 * Start a new detection over a document.
+	 *
+	 * The request's `source` chooses what to detect against: `"policies"` runs
+	 * the workspace policies named in `policyIds`, while `"labels"` runs the
+	 * built-in `labels` as a derived policy. It returns the detection in the
+	 * `pending` state; the analysis runs in the background. Watch its progress
+	 * with {@link streamEvents} (or re-read it), then read the findings with
+	 * {@link getAnalysis} once it is `complete`.
+	 *
 	 * @param workspaceId - Workspace id
-	 * @param detection - Detection creation request (`documentId`, `policyIds`,
-	 *   optional `scope` and `retentionOverride`)
+	 * @param detection - Detection creation request: `documentId`, a `source`
+	 *   discriminator (`"policies"` with `policyIds`, or `"labels"` with
+	 *   `labels`), and optional `scope` and `retentionOverride`
+	 * @param idempotencyKey - Optional client-chosen key; repeating a request
+	 *   with the same key returns the original detection instead of starting a
+	 *   new one
 	 * @returns Promise that resolves with the created detection
 	 * @throws {ApiError} if the request fails
 	 */
 	async createDetection(
 		workspaceId: string,
 		detection: CreateWorkspaceDetection,
+		idempotencyKey?: string,
 	): Promise<WorkspaceDetection> {
 		const { data } = await this.#api.POST(
 			"/workspaces/{workspaceId}/detections",
 			{
-				params: { path: { workspaceId } },
+				params: {
+					path: { workspaceId },
+					header: idempotencyKey
+						? { "Idempotency-Key": idempotencyKey }
+						: undefined,
+				},
 				body: detection,
 			},
 		);
@@ -86,6 +105,29 @@ export class Detections {
 			"/workspaces/{workspaceId}/detections/{detectionId}",
 			{
 				params: { path: { workspaceId, detectionId } },
+			},
+		);
+		return data!;
+	}
+
+	/**
+	 * List detection trees across a workspace, newest first. Each tree holds a
+	 * detection's input document metadata, intermediate availability, and live
+	 * redacted outputs (newest first). No file content is embedded.
+	 * @param workspaceId - Workspace id
+	 * @param query - Optional pagination and filters (status, documentId,
+	 *   policyId, triggeredBy, search, limit, after)
+	 * @returns Promise that resolves with a paginated list of detection trees
+	 * @throws {ApiError} if the request fails
+	 */
+	async listDetectionTrees(
+		workspaceId: string,
+		query?: CursorPagination & WorkspaceDetectionsQuery,
+	): Promise<DetectionTreePage> {
+		const { data } = await this.#api.GET(
+			"/workspaces/{workspaceId}/detections/trees",
+			{
+				params: { path: { workspaceId }, query },
 			},
 		);
 		return data!;
@@ -271,17 +313,22 @@ export class Detections {
 	 * redacted more than once.
 	 * @param workspaceId - Workspace id
 	 * @param detectionId - Detection ID
+	 * @param redaction - Optional request body; pass `key` when a policy uses the
+	 *   `encrypt` or `hmac_hash` operator. The key is used for this request only
+	 *   and never stored — reuse the same key to re-redact consistently.
 	 * @returns Promise that resolves with the created redaction result
 	 * @throws {ApiError} if the request fails
 	 */
 	async createRedaction(
 		workspaceId: string,
 		detectionId: string,
+		redaction?: RedactWorkspaceDetection,
 	): Promise<WorkspaceRedactionResult> {
 		const { data } = await this.#api.POST(
 			"/workspaces/{workspaceId}/detections/{detectionId}/redactions",
 			{
 				params: { path: { workspaceId, detectionId } },
+				body: redaction,
 			},
 		);
 		return data!;

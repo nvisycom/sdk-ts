@@ -2,6 +2,7 @@ import type { ApiClient } from "@/client.js";
 import type {
 	AuthCapabilities,
 	ConnectorCapabilities,
+	FormatCapabilities,
 	LabelCatalog,
 	RecognizerCatalog,
 } from "@/datatypes/index.js";
@@ -57,6 +58,20 @@ export class Capabilities {
 	 */
 	async getAuthCapabilities(): Promise<AuthCapabilities> {
 		const { data } = await this.#api.GET("/capabilities/auth");
+		return data!;
+	}
+
+	/**
+	 * List the file formats this deployment can process, each with its
+	 * modality, file extensions, and content types.
+	 *
+	 * Uploading or importing any other format is rejected, so build a file
+	 * picker's accept list from this.
+	 *
+	 * @returns Promise that resolves with the format capabilities.
+	 */
+	async listFormats(): Promise<FormatCapabilities> {
+		const { data } = await this.#api.GET("/capabilities/formats");
 		return data!;
 	}
 }

@@ -8,6 +8,61 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- `Capabilities.listFormats` (`GET /capabilities/formats`), returning the file
+  formats this deployment can process, with the `FormatCapabilities` and
+  `SupportedFormat` datatypes
+- `Detections.createDetection` accepts an optional `Idempotency-Key`; repeating
+  a create with the same key returns the original detection
+- `Detections.createRedaction` accepts an optional `RedactWorkspaceDetection`
+  body carrying a per-request `key` for the `encrypt` / `hmac_hash` operators
+  (used for the request only, never stored), with the `RedactWorkspaceDetection`
+  and `RedactionKey` datatypes
+- The `AuthorizeRedirect` datatype (the unified OAuth / OIDC authorize-URL
+  response), `WorkspaceReviewApproval` (one assignee's approval), and the
+  per-modality `TextReportPart` / `ImageReportPart` / `AudioReportPart` /
+  `TabularReportPart` / `MetadataReportPart` datatypes
+
+### Changed
+
+- Regenerated the API schema against the current platform spec
+- **Breaking:** overhauled the audit model (`datatypes/audit.ts`). The single
+  `Redaction` event splits into the decision `Selected` and per-modality
+  execution events (`TextRedacted`, `ImageRedacted`, …). Renamed `OperatorId` →
+  `ComponentId`, `ModelEvent` → `ModelId`, `PatternEvent` → `PatternRule`,
+  `Deduplication` → per-modality `*Fused`, `Conflict` / `Calibration` →
+  `Resolved` / `Calibrated` (plus new `Dropped`), and `*Refinement` →
+  `*Refined`. Added the per-modality `*Annotated` / `*Fused` / `*Included` /
+  `*Flagged` events, a full `Metadata` modality family, and the
+  `HiddenContent` / `HiddenContentKind` / `HiddenContentEdits` / `HiddenChoice`
+  / `RemoveAll` datatypes
+- **Breaking:** `Detections.getArtifacts` is replaced by
+  `Detections.listDetectionTrees` (`GET .../detections/trees`), returning a
+  `DetectionTreePage`; the per-detection artifacts endpoint is gone
+- **Breaking:** `WorkspaceAnalytics` drops the usage dimension (detection
+  health and storage only). Removed `WorkspaceUsageAnalytics`, `ModelUsage`,
+  `WorkspaceModelUsageEntry`, `Usage`, `Outcome`, `ErrorKind`, `Units`,
+  `Meter`, and `TokenCounts`
+- **Breaking:** a document context's languages are now a bare `LanguageTag[]`;
+  removed `LanguageClaim`, `LanguageClaims`, and `LanguageSource`
+- **Breaking:** OIDC and OAuth authorization starts now return a single
+  `AuthorizeRedirect`. `Account.linkIdentity` / `Account.reauth`,
+  `GuestAuth.startOidcSignIn`, and `Connections.startFileServiceOAuth` return
+  it in place of the removed `OidcStartResponse` / `OAuthStartResponse`
+- **Breaking:** `Reviews.approveReview` now requires an `ApproveWorkspaceReview`
+  body with the `redactionId` being endorsed (the review approves once a quorum
+  names the same redaction); its `redactionId` is no longer optional. A
+  `WorkspaceReview` now carries `author`, `documentId`, and `approvals[]`
+- **Breaking:** removed `Reviews.linkDetection` — the review-to-detection link
+  endpoint is gone
+
+### Fixed
+
+- `Detections.createDetection` documents the `source` discriminator
+  (`"policies"` with `policyIds`, or `"labels"` with built-in `labels`); the
+  earlier doc comment described only the `policyIds` shape
+
 ## [0.63.0] - 2026-10-24
 
 ### Removed

@@ -1,11 +1,11 @@
 import type { ApiClient } from "@/client.js";
 import type {
+	AuthorizeRedirect,
 	CreateWorkspaceConnection,
 	CursorPagination,
 	ExportWorkspaceFiles,
 	FileServiceProvider,
 	ImportWorkspaceFiles,
-	OAuthStartResponse,
 	StartFileServiceOAuth,
 	UpdateWorkspaceConnection,
 	WorkspaceConnection,
@@ -166,7 +166,7 @@ export class Connections {
 		workspaceId: string,
 		provider: FileServiceProvider,
 		request: StartFileServiceOAuth,
-	): Promise<OAuthStartResponse> {
+	): Promise<AuthorizeRedirect> {
 		const { data } = await this.#api.POST(
 			"/workspaces/{workspaceId}/connections/oauth/{provider}/start",
 			{

@@ -228,19 +228,19 @@ export class Reviews {
 	}
 
 	/**
-	 * Approve a review, optionally recording the approved redaction as its
+	 * Approve a review, endorsing a specific redaction of its document as the
 	 * output. Reaches `approved` once the workspace's required number of
-	 * distinct approvals is met.
+	 * distinct approvals name the same redaction.
 	 * @param workspaceId - Workspace id
 	 * @param reviewId - Review ID
-	 * @param approval - Approval request (optional approved `redactionId`)
+	 * @param approval - Approval request with the `redactionId` being approved
 	 * @returns Promise that resolves with the updated review
 	 * @throws {ApiError} if the request fails
 	 */
 	async approveReview(
 		workspaceId: string,
 		reviewId: string,
-		approval: ApproveWorkspaceReview = {},
+		approval: ApproveWorkspaceReview,
 	): Promise<WorkspaceReview> {
 		const { data } = await this.#api.POST(
 			"/workspaces/{workspaceId}/reviews/{reviewId}/approve",
@@ -373,27 +373,5 @@ export class Reviews {
 		await this.#api.DELETE("/workspaces/{workspaceId}/comments/{commentId}", {
 			params: { path: { workspaceId, commentId } },
 		});
-	}
-
-	/**
-	 * Link a detection to a review (idempotent).
-	 * @param workspaceId - Workspace id
-	 * @param reviewId - Review ID
-	 * @param detectionId - Detection ID
-	 * @returns Promise that resolves with the updated review
-	 * @throws {ApiError} if the request fails
-	 */
-	async linkDetection(
-		workspaceId: string,
-		reviewId: string,
-		detectionId: string,
-	): Promise<WorkspaceReview> {
-		const { data } = await this.#api.POST(
-			"/workspaces/{workspaceId}/reviews/{reviewId}/detections/{detectionId}",
-			{
-				params: { path: { workspaceId, reviewId, detectionId } },
-			},
-		);
-		return data!;
 	}
 }

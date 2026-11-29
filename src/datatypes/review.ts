@@ -10,9 +10,10 @@ type Schemas = components["schemas"];
  * Response type for a review: a named discussion on a document with an
  * explicit approval lifecycle (0..N per document, concurrent per audience),
  * opened explicitly. It carries a `reviewStatus`, a `displayName`, its
- * `assignees` (0..N reviewers), the `detectionId` it is currently reviewing,
- * and the `redactionId` it approved; its stream is a `WorkspaceReviewEntry`
- * timeline.
+ * `author`, the `documentId` under review, its `assignees` (0..N reviewers),
+ * their `approvals` (each naming the redaction it endorses), and, once a
+ * quorum endorses the same one, the approved `redactionId` as its output; its
+ * stream is a `WorkspaceReviewEntry` timeline.
  */
 export type WorkspaceReview = Schemas["WorkspaceReview"];
 /** Request payload to open a review on a document. */
@@ -20,11 +21,17 @@ export type CreateWorkspaceReview = Schemas["CreateWorkspaceReview"];
 /** Request payload to rename a review (set its title). */
 export type RenameWorkspaceReview = Schemas["RenameWorkspaceReview"];
 /**
- * Request payload to approve a review, optionally recording the approved
- * redaction as its output. Omit `redactionId` to approve without (yet)
- * binding an output.
+ * Request payload to approve a review: the `redactionId` of the document
+ * redaction being approved. Once enough reviewers approve the same redaction,
+ * it becomes the review's output.
  */
 export type ApproveWorkspaceReview = Schemas["ApproveWorkspaceReview"];
+/**
+ * One assignee's approval on a review: who approved, when, and the redaction
+ * they endorsed. The review is approved once enough approvals name the same
+ * redaction.
+ */
+export type WorkspaceReviewApproval = Schemas["WorkspaceReviewApproval"];
 /** Generic paginated response wrapper. */
 export type WorkspaceReviewPage = Schemas["WorkspaceReviewPage"];
 /** Query parameters for listing a workspace's reviews (the review queue). */

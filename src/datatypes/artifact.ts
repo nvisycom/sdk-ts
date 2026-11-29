@@ -2,6 +2,21 @@ import type { components } from "@/schema/api.js";
 
 type Schemas = components["schemas"];
 
+/**
+ * One detection run's file tree: its input document, intermediate
+ * availability, and live redacted outputs. No file content is embedded.
+ */
+export type DetectionTree = Schemas["DetectionTree"];
+/** Generic paginated response wrapper. */
+export type DetectionTreePage = Schemas["DetectionTreePage"];
+/** The detection's input file metadata. */
+export type DetectionArtifactInput = Schemas["DetectionArtifactInput"];
+/** Availability of a detection's intermediate artifact. */
+export type DetectionArtifactIntermediate =
+	Schemas["DetectionArtifactIntermediate"];
+/** Metadata for a redacted file produced from a detection. */
+export type DetectionArtifactOutput = Schemas["DetectionArtifactOutput"];
+
 // Enrichment intermediates a detection produces, returned by
 // `detections.getIntermediates()`: OCR layout for images, transcript for audio,
 // and token sequences for text.
