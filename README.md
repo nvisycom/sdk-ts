@@ -30,14 +30,15 @@ The client accepts additional options:
 
 ```typescript
 const client = new Nvisy({
-  apiToken: "your-api-token", // Required
-  baseUrl: "https://api.nvisy.com", // Optional
-  userAgent: "MyApp/1.0.0", // Optional
-  withLogging: true, // Optional
-  headers: { // Optional
-    "X-Custom-Header": "value",
-  },
-  fetch: customFetch, // Optional, defaults to global fetch
+	apiToken: "your-api-token", // Required
+	baseUrl: "https://api.nvisy.com", // Optional
+	userAgent: "MyApp/1.0.0", // Optional
+	withLogging: true, // Optional
+	headers: {
+		// Optional
+		"X-Custom-Header": "value",
+	},
+	fetch: customFetch, // Optional, defaults to global fetch
 });
 ```
 
