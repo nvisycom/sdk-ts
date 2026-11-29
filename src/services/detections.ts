@@ -51,22 +51,39 @@ export class Detections {
 	}
 
 	/**
-	 * Start a new detection over a document, naming the policies to run against
-	 * it by id.
+	 * Start a new detection over a document.
+	 *
+	 * The request's `source` chooses what to detect against: `"policies"` runs
+	 * the workspace policies named in `policyIds`, while `"labels"` runs the
+	 * built-in `labels` as a derived policy. It returns the detection in the
+	 * `pending` state; the analysis runs in the background. Watch its progress
+	 * with {@link streamEvents} (or re-read it), then read the findings with
+	 * {@link getAnalysis} once it is `complete`.
+	 *
 	 * @param workspaceId - Workspace id
-	 * @param detection - Detection creation request (`documentId`, `policyIds`,
-	 *   optional `scope` and `retentionOverride`)
+	 * @param detection - Detection creation request: `documentId`, a `source`
+	 *   discriminator (`"policies"` with `policyIds`, or `"labels"` with
+	 *   `labels`), and optional `scope` and `retentionOverride`
+	 * @param idempotencyKey - Optional client-chosen key; repeating a request
+	 *   with the same key returns the original detection instead of starting a
+	 *   new one
 	 * @returns Promise that resolves with the created detection
 	 * @throws {ApiError} if the request fails
 	 */
 	async createDetection(
 		workspaceId: string,
 		detection: CreateWorkspaceDetection,
+		idempotencyKey?: string,
 	): Promise<WorkspaceDetection> {
 		const { data } = await this.#api.POST(
 			"/workspaces/{workspaceId}/detections",
 			{
-				params: { path: { workspaceId } },
+				params: {
+					path: { workspaceId },
+					header: idempotencyKey
+						? { "Idempotency-Key": idempotencyKey }
+						: undefined,
+				},
 				body: detection,
 			},
 		);
