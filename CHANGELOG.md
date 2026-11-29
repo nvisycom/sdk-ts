@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.64.0] - 2026-11-29
+
 ### Added
 
 - `Capabilities.listFormats` (`GET /capabilities/formats`), returning the file
