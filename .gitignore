@@ -40,5 +40,4 @@ logs/
 
 # Other
 .ignore*/
-LLM.md
 .claude/

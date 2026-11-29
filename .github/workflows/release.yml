@@ -149,12 +149,12 @@ jobs:
             ```
 
             ### What's New
-            - See the [CHANGELOG](https://github.com/nvisycom/sdk/blob/main/CHANGELOG.md) for details
+            - See the [CHANGELOG](https://github.com/nvisycom/sdk-ts/blob/main/CHANGELOG.md) for details
 
             ### Documentation
-            - [README](https://github.com/nvisycom/sdk#readme)
+            - [README](https://github.com/nvisycom/sdk-ts#readme)
             - [NPM Package](https://www.npmjs.com/package/@nvisy/sdk)
 
-            **Full Changelog**: https://github.com/nvisycom/sdk/compare/v${{ needs.validate.outputs.version }}...HEAD
+            **Full Changelog**: https://github.com/nvisycom/sdk-ts/releases/tag/${{ needs.validate.outputs.tag }}
           draft: false
           prerelease: ${{ contains(needs.validate.outputs.version, '-') }}
