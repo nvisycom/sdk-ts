@@ -34,5 +34,3 @@ export type AccountIdentity = Schemas["AccountIdentity"];
 export type IdentityProvider = Schemas["IdentityProvider"];
 /** A password set or change. */
 export type SetPassword = Schemas["SetPassword"];
-/** The response to a successful sign-in start: where to send the user. */
-export type OidcStartResponse = Schemas["OidcStartResponse"];

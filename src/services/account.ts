@@ -2,8 +2,8 @@ import type { ApiClient } from "@/client.js";
 import type {
 	Account as AccountData,
 	AccountIdentities,
+	AuthorizeRedirect,
 	IdentityProvider,
-	OidcStartResponse,
 	PublicAccount,
 	SetPassword,
 	UpdateAccount,
@@ -151,7 +151,7 @@ export class Account {
 	async linkIdentity(
 		provider: IdentityProvider,
 		query?: { reauthProof?: string; redirectUri?: string },
-	): Promise<OidcStartResponse> {
+	): Promise<AuthorizeRedirect> {
 		const { data } = await this.#api.POST("/account/identities/{provider}", {
 			params: { path: { provider }, query },
 		});
@@ -188,7 +188,7 @@ export class Account {
 	async reauth(
 		provider: IdentityProvider,
 		query?: { redirectUri?: string },
-	): Promise<OidcStartResponse> {
+	): Promise<AuthorizeRedirect> {
 		const { data } = await this.#api.GET("/auth/{provider}/reauth", {
 			params: { path: { provider }, query },
 		});

@@ -3,8 +3,8 @@ import type { components } from "@/schema/api.js";
 type Schemas = components["schemas"];
 
 /**
- * Aggregate analytics for a workspace: what it stores, how its detections
- * fare, and the inference usage they metered.
+ * Aggregate analytics for a workspace: how its detections fare and what it
+ * stores.
  */
 export type WorkspaceAnalytics = Schemas["WorkspaceAnalytics"];
 
@@ -21,38 +21,6 @@ export type WorkspaceDetectionAnalytics =
 /** One status's share of a workspace's detections. */
 export type WorkspaceDetectionStatusEntry =
 	Schemas["WorkspaceDetectionStatusEntry"];
-
-// Inference usage: workspace totals (per meter) plus a per-model breakdown.
-/** Inference usage across a workspace's detections. */
-export type WorkspaceUsageAnalytics = Schemas["WorkspaceUsageAnalytics"];
-/** The model a backend called and the billing units the call spent. */
-export type ModelUsage = Schemas["ModelUsage"];
-/** One model's usage across a workspace's detections. */
-export type WorkspaceModelUsageEntry = Schemas["WorkspaceModelUsageEntry"];
-
-// Per-call usage: the outcome, duration, model/meter cost, and output count of a
-// single backend call. An `Audit` carries a `usage?: Usage[]` for its run.
-/**
- * One backend call's resource usage: whether it succeeded, how long it took,
- * the model it called and the units it spent, and how much it produced.
- */
-export type Usage = Schemas["Usage"];
-/** Whether a backend call succeeded, so a sink can track error rate. */
-export type Outcome = Schemas["Outcome"];
-/** Coarse category of `Error`, suitable for matching. */
-export type ErrorKind = Schemas["ErrorKind"];
-/**
- * The billing meters a backend call spent — its cost, across every currency
- * the backend meters in.
- */
-export type Units = Schemas["Units"];
-/**
- * One billing meter a backend call spent, in the currency that meter bills
- * in.
- */
-export type Meter = Schemas["Meter"];
-/** The token counts a model reported. */
-export type TokenCounts = Schemas["TokenCounts"];
 
 // Daily detection activity over a date window (`DateWindow`, in `export`).
 /**

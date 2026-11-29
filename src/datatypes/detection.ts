@@ -46,6 +46,17 @@ export type EditWorkspaceDetection = Schemas["EditWorkspaceDetection"];
 // produce output).
 /** Opaque redaction identifier (redaction_<uuid>). */
 export type RedactionId = Schemas["RedactionId"];
+/**
+ * Request payload to redact a detection. The body is optional; omitting it
+ * redacts with no key.
+ */
+export type RedactWorkspaceDetection = Schemas["RedactWorkspaceDetection"];
+/**
+ * A 32-byte key, base64-encoded. The key the `encrypt` and `hmac_hash`
+ * operators run with, required when a policy uses either. It is used for the
+ * request only and never stored.
+ */
+export type RedactionKey = Schemas["RedactionKey"];
 /** Response type for a redaction. */
 export type WorkspaceRedactionResult = Schemas["WorkspaceRedactionResult"];
 /** Generic paginated response wrapper. */

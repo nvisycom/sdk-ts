@@ -34,3 +34,13 @@ export type InferenceCapabilities = Schemas["InferenceCapabilities"];
 
 /** The sign-in methods this deployment offers. */
 export type AuthCapabilities = Schemas["AuthCapabilities"];
+
+// The file formats this deployment can process.
+/**
+ * The file formats this deployment can process. Uploads and imports of any
+ * other format are rejected, so a client builds its file picker's accept list
+ * from this rather than a list of its own.
+ */
+export type FormatCapabilities = Schemas["FormatCapabilities"];
+/** One file format the engine can process. */
+export type SupportedFormat = Schemas["SupportedFormat"];

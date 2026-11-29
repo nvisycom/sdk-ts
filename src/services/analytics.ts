@@ -16,7 +16,7 @@ export class Analytics {
 	}
 
 	/**
-	 * Get aggregate analytics for a workspace: storage, detection health, usage.
+	 * Get aggregate analytics for a workspace: detection health and storage.
 	 * @param workspaceId - Workspace id
 	 * @returns Promise that resolves with the workspace analytics
 	 * @throws {ApiError} if the request fails

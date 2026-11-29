@@ -1,8 +1,8 @@
 import type { ApiClient } from "@/client.js";
 import type {
+	AuthorizeRedirect,
 	IdentityProvider,
 	Login,
-	OidcStartResponse,
 	Signup,
 } from "@/datatypes/index.js";
 
@@ -66,7 +66,7 @@ export class GuestAuth {
 	async startOidcSignIn(
 		provider: IdentityProvider,
 		query?: { redirectUri?: string },
-	): Promise<OidcStartResponse> {
+	): Promise<AuthorizeRedirect> {
 		const { data } = await this.#api.GET("/auth/{provider}/start", {
 			params: { path: { provider }, query },
 		});

@@ -2,7 +2,7 @@ import type { components } from "@/schema/api.js";
 
 type Schemas = components["schemas"];
 
-// The detection result model: what `getDetections()` returns via `Audit`.
+// The detection result model: what `getAnalysis()` returns via `Audit`.
 // A modality-tagged tree of recognized entities, each with its full audit
 // trail (the events in its life) and location within the document.
 
@@ -13,8 +13,6 @@ export type Audit = Schemas["Audit"];
 export type DocumentContext = Schemas["DocumentContext"];
 /** How the codec decodes this document. */
 export type CodecParams = Schemas["CodecParams"];
-/** What to do with an image's EXIF metadata when re-encoding it. */
-export type ExifPolicy = Schemas["ExifPolicy"];
 /**
  * Coreference identifier shared by entities that denote the same real-world
  * thing.
@@ -26,39 +24,56 @@ export type Report = Schemas["Report"];
 export type Recognition = Schemas["Recognition"];
 /** Which of the available components one request wants to run. */
 export type ComponentSelection = Schemas["ComponentSelection"];
+/** The names or tags a selection runs: at least one, never empty. */
+export type ComponentKeys = Schemas["ComponentKeys"];
 
 /** Reviewer edits for one document, one list per modality. */
 export type EditSet = Schemas["EditSet"];
 
 // Raster mode a run resolved to, with its render resolution.
-/** Policy for rendering a document's pages to images. */
+/** Whether to render a document's pages to images: never, auto, or always. */
 export type RasterMode = Schemas["RasterMode"];
 /** Dots-per-inch resolution for rasterizing vector content. */
 export type Dpi = Schemas["Dpi"];
 
-// Redaction decision and reviewer overrides.
-/** An operator hid the entity. */
-export type Redaction = Schemas["Redaction"];
+// Hidden content a codec strips (metadata, comments, authorship) and the
+// reviewer decisions over it.
+/** One item of hidden content a codec strips, like a comment or EXIF tag. */
+export type HiddenContent = Schemas["HiddenContent"];
 /**
- * An operator was *picked* to hide the entity, the redaction decision,
- * recorded before it is applied so it can be reviewed (and the entity
- * edited) first. The `Redaction` event that follows records the operator
- * actually run.
+ * The kind of a `HiddenContent` item, for choosing what to do with it:
+ * `Metadata` and `Collaboration` are policy-driven; every other kind is
+ * always stripped.
  */
-export type Selection = Schemas["Selection"];
+export type HiddenContentKind = Schemas["HiddenContentKind"];
+/**
+ * A reviewer's decisions about one document's hidden content. Empty by
+ * default: with no decision, anonymize removes exactly the items analyze
+ * marked sensitive.
+ */
+export type HiddenContentEdits = Schemas["HiddenContentEdits"];
+/** One hidden-content item a reviewer decided about. */
+export type HiddenChoice = Schemas["HiddenChoice"];
+/** A reviewer's decision to remove every hidden-content item. */
+export type RemoveAll = Schemas["RemoveAll"];
+
+// Redaction decision, execution, and the rationale behind them.
+/**
+ * The redaction *decision*: which operator was picked to hide the entity,
+ * recorded before it is applied so it can be reviewed (and the entity edited)
+ * first. It carries the whole decision — which operator, how much its output
+ * leaks, which rule chose it, and the policy's rationale. The per-modality
+ * `*Redacted` event that applies it names this event by its hash.
+ */
+export type Selected = Schemas["Selected"];
 /** Leave this entity alone: a reviewer calling it a false positive. */
 export type Suppress = Schemas["Suppress"];
-/**
- * Which human decision a `Manual` event records, the reviewer actions on a
- * finding: `Flag` a miss, `Suppress` a false positive, or `Amend` an
- * existing finding.
- */
-export type ManualIntent = Schemas["ManualIntent"];
 /** What a redacted output leaks about the original it replaced. */
 export type LeakProfile = Schemas["LeakProfile"];
 /**
- * A serializable summary of *which selection rule* bound an operator to an
- * entity, the automatic "why" behind a redaction.
+ * Which selection rule bound an operator to an entity — the automatic "why"
+ * behind a redaction. A serializable summary recorded on the `Selected`
+ * event, not the live rule.
  */
 export type RuleMatch = Schemas["RuleMatch"];
 
@@ -79,35 +94,43 @@ export type CitedAttribution = Schemas["CitedAttribution"];
  */
 export type FreeformAttribution = Schemas["FreeformAttribution"];
 
-// Recognition and reconciliation event detail.
-/** Metadata of a model/NER recognition, carried by `Model`. */
-export type ModelEvent = Schemas["ModelEvent"];
-/** Metadata of a pattern/dictionary recognition, carried by `Pattern`. */
-export type PatternEvent = Schemas["PatternEvent"];
+// Component, model, and pattern identity, and reconciliation event detail.
 /**
- * A competing detection of a *different* label over the same span was
- * resolved against this (winning) entity, the loser is recorded, not
- * dropped.
+ * A pipeline component's name and version — a recognizer, enricher, or
+ * operator — so the audit trail records not just *which* component ran but
+ * *which build* of it.
  */
-export type Conflict = Schemas["Conflict"];
+export type ComponentId = Schemas["ComponentId"];
+/** Identifies the model behind a `Model` match, by name and, when known, version. */
+export type ModelId = Schemas["ModelId"];
+/** The rule behind a `Pattern` match: its name, regex, and validator. */
+export type PatternRule = Schemas["PatternRule"];
 /**
  * A competing detection of a different label over the same span was left
  * *unresolved*: both entities survive, flagged for a human. Recorded on each
  * entity of the contested pair, naming the other.
  */
 export type Contested = Schemas["Contested"];
-/** Several detections were fused into one entity. */
-export type Deduplication = Schemas["Deduplication"];
-/** The entity's confidence was rescaled by a per-recognizer factor. */
-export type Calibration = Schemas["Calibration"];
 /**
- * Identifies a redaction operator, for the redaction audit a higher layer
- * assembles.
+ * A competing detection of a *different* label lost to this entity. It covered
+ * the same span; the loser is kept beside it, its own trail holding a
+ * `Dropped` event superseded by this one.
  */
-export type OperatorId = Schemas["OperatorId"];
+export type Resolved = Schemas["Resolved"];
+/**
+ * Detection left this entity out of its findings: a layer rejected it, or
+ * another entity superseded it. The entity is kept so the trail says why it is
+ * missing, but redaction leaves it alone unless a reviewer confirms it.
+ */
+export type Dropped = Schemas["Dropped"];
+/**
+ * The entity's confidence was rescaled by the factor its recognizer's
+ * calibration gives its label.
+ */
+export type Calibrated = Schemas["Calibrated"];
 
 // Audit-event digest and the coarse category a label belongs to.
-/** A 32-byte BLAKE3 digest. */
+/** A 32-byte BLAKE3 digest that links and verifies an audit trail's events. */
 export type AuditHash = Schemas["AuditHash"];
 /**
  * The coarse group a `Label` belongs to, for organizing detected entities by
@@ -134,6 +157,17 @@ export type Point = Schemas["PointF64"];
 export type Polygon = Schemas["PolygonF64"];
 /** Half-open `[start, end)` stream interval, measured in microseconds. */
 export type TimeSpan = Schemas["TimeSpan"];
+/**
+ * An axis-aligned box in normalized `0.0..=1.0` coordinates, top-left origin:
+ * `(0, 0)` is the top-left corner of the medium and `(1, 1)` the
+ * bottom-right, with `y` increasing downward.
+ */
+export type UnitBoundingBox = Schemas["UnitBoundingBox"];
+
+// Each modality below exposes the same family: an entity, its audit DAG
+// (event / kind / log), located hints, a location type, model/pattern
+// recognition detail, the reviewer events (manual, edit, add, retag), and the
+// per-modality redaction execution and other decision/annotation events.
 
 // Text modality.
 /** Detected piece of sensitive information within some medium. */
@@ -158,25 +192,19 @@ export type TextAuditLog = Schemas["TextAuditLog"];
  * nearby value.
  */
 export type TextHint = Schemas["TextHint"];
-/** Where an entity sits in text. */
+/** Where an entity sits in text: a byte span and how it maps to the source. */
 export type TextLocation = Schemas["TextLocation"];
 /**
- * A location the pipeline detected over decoded text: always a byte span,
- * plus where that text physically lives.
+ * A location detected over decoded text: always a byte span, plus where that
+ * text physically lives.
  */
 export type Detected = Schemas["Detected"];
 /**
- * A reviewer's mark with no decoded span: the physical anchor is the whole
- * location. (A mark on plain text gives a byte range, so it is an inline
- * `Detected` location, not a `Marked` — hence no inline variant here.)
+ * A reviewer's mark with no decoded span, anchored to the whole location. (A
+ * mark on plain text gives a byte range, so it is an inline `Detected`
+ * location, not a `Marked` — hence no inline variant here.)
  */
 export type Marked = Schemas["Marked"];
-/**
- * Axis-aligned bounding box in normalized `0.0..=1.0` coordinates, top-left
- * origin: `(0, 0)` is the top-left corner of the medium and `(1, 1)` the
- * bottom-right, with `y` increasing downward.
- */
-export type UnitBoundingBox = Schemas["UnitBoundingBox"];
 /**
  * Detail of a model/NER recognition: a model matched at `location`, with its
  * metadata in `model`.
@@ -188,10 +216,10 @@ export type TextModel = Schemas["TextModel"];
  */
 export type TextPattern = Schemas["TextPattern"];
 /**
- * A human override, outside automatic detection: an entity a reviewer added
- * by hand, or a detected one they marked to ignore. Its provenance is a
- * person's decision, not a recognizer's, so the trail records *why* (an
- * `Attribution`, when supplied). *Who* made the override is the event's
+ * A reviewer's decision about an entity: they suppressed, confirmed,
+ * relabelled, or relocated it. Its provenance is a person's decision, not a
+ * recognizer's, so the trail records what the decision set and *why* (an
+ * `Attribution`, when supplied). *Who* made the decision is the event's
  * `source`, not a payload field.
  */
 export type TextManual = Schemas["TextManual"];
@@ -199,13 +227,41 @@ export type TextManual = Schemas["TextManual"];
 export type TextEdit = Schemas["TextEdit"];
 /** A detection recognition missed. */
 export type TextAdd = Schemas["TextAdd"];
-/** A context keyword near the entity lifted its confidence. */
-export type TextRefinement = Schemas["TextRefinement"];
 /**
  * Correct what an existing detection *is* or *covers*, then redact it under
  * the policy set as corrected.
  */
 export type TextRetag = Schemas["TextRetag"];
+/**
+ * The redaction *execution*: the entity was hidden by applying the decision a
+ * `Selected` event records, at a location. It names that selection event by
+ * its hash.
+ */
+export type TextRedacted = Schemas["TextRedacted"];
+/**
+ * Detail of an annotation: what became known about an entity besides a
+ * decision about it (where it matched, its language, its coreference cluster,
+ * a mark resolved to the span it covers).
+ */
+export type TextAnnotated = Schemas["TextAnnotated"];
+/**
+ * Several detections of the same finding were fused into this one entity,
+ * located at the span that covers them all.
+ */
+export type TextFused = Schemas["TextFused"];
+/**
+ * A reviewer's inclusion: an entity detection missed (a false negative). It
+ * starts the entity's trail and is redacted like any detected one.
+ */
+export type TextIncluded = Schemas["TextIncluded"];
+/**
+ * Detail of a flagged item: hidden content (a metadata field, a comment, an
+ * author, a tracked deletion) its format names and that was made a redaction
+ * subject at `location`, with its kind in `content`.
+ */
+export type TextFlagged = Schemas["TextFlagged"];
+/** A context keyword near the entity lifted its confidence. */
+export type TextRefined = Schemas["TextRefined"];
 
 // Image modality.
 /** Detected piece of sensitive information within some medium. */
@@ -230,7 +286,7 @@ export type ImageAuditLog = Schemas["ImageAuditLog"];
  * nearby value.
  */
 export type ImageHint = Schemas["ImageHint"];
-/** Region within image content. */
+/** A region of an image: a bounding box, optionally a tighter polygon. */
 export type ImageLocation = Schemas["ImageLocation"];
 /**
  * Detail of a model/NER recognition: a model matched at `location`, with its
@@ -243,10 +299,10 @@ export type ImageModel = Schemas["ImageModel"];
  */
 export type ImagePattern = Schemas["ImagePattern"];
 /**
- * A human override, outside automatic detection: an entity a reviewer added
- * by hand, or a detected one they marked to ignore. Its provenance is a
- * person's decision, not a recognizer's, so the trail records *why* (an
- * `Attribution`, when supplied). *Who* made the override is the event's
+ * A reviewer's decision about an entity: they suppressed, confirmed,
+ * relabelled, or relocated it. Its provenance is a person's decision, not a
+ * recognizer's, so the trail records what the decision set and *why* (an
+ * `Attribution`, when supplied). *Who* made the decision is the event's
  * `source`, not a payload field.
  */
 export type ImageManual = Schemas["ImageManual"];
@@ -254,13 +310,41 @@ export type ImageManual = Schemas["ImageManual"];
 export type ImageEdit = Schemas["ImageEdit"];
 /** A detection recognition missed. */
 export type ImageAdd = Schemas["ImageAdd"];
-/** A context keyword near the entity lifted its confidence. */
-export type ImageRefinement = Schemas["ImageRefinement"];
 /**
  * Correct what an existing detection *is* or *covers*, then redact it under
  * the policy set as corrected.
  */
 export type ImageRetag = Schemas["ImageRetag"];
+/**
+ * The redaction *execution*: the entity was hidden by applying the decision a
+ * `Selected` event records, at a location. It names that selection event by
+ * its hash.
+ */
+export type ImageRedacted = Schemas["ImageRedacted"];
+/**
+ * Detail of an annotation: what became known about an entity besides a
+ * decision about it (where it matched, its language, its coreference cluster,
+ * a mark resolved to the span it covers).
+ */
+export type ImageAnnotated = Schemas["ImageAnnotated"];
+/**
+ * Several detections of the same finding were fused into this one entity,
+ * located at the span that covers them all.
+ */
+export type ImageFused = Schemas["ImageFused"];
+/**
+ * A reviewer's inclusion: an entity detection missed (a false negative). It
+ * starts the entity's trail and is redacted like any detected one.
+ */
+export type ImageIncluded = Schemas["ImageIncluded"];
+/**
+ * Detail of a flagged item: hidden content (a metadata field, a comment, an
+ * author, a tracked deletion) its format names and that was made a redaction
+ * subject at `location`, with its kind in `content`.
+ */
+export type ImageFlagged = Schemas["ImageFlagged"];
+/** A context keyword near the entity lifted its confidence. */
+export type ImageRefined = Schemas["ImageRefined"];
 
 // Audio modality.
 /** Detected piece of sensitive information within some medium. */
@@ -298,10 +382,10 @@ export type AudioModel = Schemas["AudioModel"];
  */
 export type AudioPattern = Schemas["AudioPattern"];
 /**
- * A human override, outside automatic detection: an entity a reviewer added
- * by hand, or a detected one they marked to ignore. Its provenance is a
- * person's decision, not a recognizer's, so the trail records *why* (an
- * `Attribution`, when supplied). *Who* made the override is the event's
+ * A reviewer's decision about an entity: they suppressed, confirmed,
+ * relabelled, or relocated it. Its provenance is a person's decision, not a
+ * recognizer's, so the trail records what the decision set and *why* (an
+ * `Attribution`, when supplied). *Who* made the decision is the event's
  * `source`, not a payload field.
  */
 export type AudioManual = Schemas["AudioManual"];
@@ -309,13 +393,41 @@ export type AudioManual = Schemas["AudioManual"];
 export type AudioEdit = Schemas["AudioEdit"];
 /** A detection recognition missed. */
 export type AudioAdd = Schemas["AudioAdd"];
-/** A context keyword near the entity lifted its confidence. */
-export type AudioRefinement = Schemas["AudioRefinement"];
 /**
  * Correct what an existing detection *is* or *covers*, then redact it under
  * the policy set as corrected.
  */
 export type AudioRetag = Schemas["AudioRetag"];
+/**
+ * The redaction *execution*: the entity was hidden by applying the decision a
+ * `Selected` event records, at a location. It names that selection event by
+ * its hash.
+ */
+export type AudioRedacted = Schemas["AudioRedacted"];
+/**
+ * Detail of an annotation: what became known about an entity besides a
+ * decision about it (where it matched, its language, its coreference cluster,
+ * a mark resolved to the span it covers).
+ */
+export type AudioAnnotated = Schemas["AudioAnnotated"];
+/**
+ * Several detections of the same finding were fused into this one entity,
+ * located at the span that covers them all.
+ */
+export type AudioFused = Schemas["AudioFused"];
+/**
+ * A reviewer's inclusion: an entity detection missed (a false negative). It
+ * starts the entity's trail and is redacted like any detected one.
+ */
+export type AudioIncluded = Schemas["AudioIncluded"];
+/**
+ * Detail of a flagged item: hidden content (a metadata field, a comment, an
+ * author, a tracked deletion) its format names and that was made a redaction
+ * subject at `location`, with its kind in `content`.
+ */
+export type AudioFlagged = Schemas["AudioFlagged"];
+/** A context keyword near the entity lifted its confidence. */
+export type AudioRefined = Schemas["AudioRefined"];
 
 // Tabular modality.
 /** Detected piece of sensitive information within some medium. */
@@ -340,7 +452,7 @@ export type TabularAuditLog = Schemas["TabularAuditLog"];
  * nearby value.
  */
 export type TabularHint = Schemas["TabularHint"];
-/** Cell-addressed location within tabular content. */
+/** A cell in tabular content by row and column, optionally a byte range in it. */
 export type TabularLocation = Schemas["TabularLocation"];
 /**
  * Detail of a model/NER recognition: a model matched at `location`, with its
@@ -353,10 +465,10 @@ export type TabularModel = Schemas["TabularModel"];
  */
 export type TabularPattern = Schemas["TabularPattern"];
 /**
- * A human override, outside automatic detection: an entity a reviewer added
- * by hand, or a detected one they marked to ignore. Its provenance is a
- * person's decision, not a recognizer's, so the trail records *why* (an
- * `Attribution`, when supplied). *Who* made the override is the event's
+ * A reviewer's decision about an entity: they suppressed, confirmed,
+ * relabelled, or relocated it. Its provenance is a person's decision, not a
+ * recognizer's, so the trail records what the decision set and *why* (an
+ * `Attribution`, when supplied). *Who* made the decision is the event's
  * `source`, not a payload field.
  */
 export type TabularManual = Schemas["TabularManual"];
@@ -364,39 +476,118 @@ export type TabularManual = Schemas["TabularManual"];
 export type TabularEdit = Schemas["TabularEdit"];
 /** A detection recognition missed. */
 export type TabularAdd = Schemas["TabularAdd"];
-/** A context keyword near the entity lifted its confidence. */
-export type TabularRefinement = Schemas["TabularRefinement"];
 /**
  * Correct what an existing detection *is* or *covers*, then redact it under
  * the policy set as corrected.
  */
 export type TabularRetag = Schemas["TabularRetag"];
+/**
+ * The redaction *execution*: the entity was hidden by applying the decision a
+ * `Selected` event records, at a location. It names that selection event by
+ * its hash.
+ */
+export type TabularRedacted = Schemas["TabularRedacted"];
+/**
+ * Detail of an annotation: what became known about an entity besides a
+ * decision about it (where it matched, its language, its coreference cluster,
+ * a mark resolved to the span it covers).
+ */
+export type TabularAnnotated = Schemas["TabularAnnotated"];
+/**
+ * Several detections of the same finding were fused into this one entity,
+ * located at the span that covers them all.
+ */
+export type TabularFused = Schemas["TabularFused"];
+/**
+ * A reviewer's inclusion: an entity detection missed (a false negative). It
+ * starts the entity's trail and is redacted like any detected one.
+ */
+export type TabularIncluded = Schemas["TabularIncluded"];
+/**
+ * Detail of a flagged item: hidden content (a metadata field, a comment, an
+ * author, a tracked deletion) its format names and that was made a redaction
+ * subject at `location`, with its kind in `content`.
+ */
+export type TabularFlagged = Schemas["TabularFlagged"];
+/** A context keyword near the entity lifted its confidence. */
+export type TabularRefined = Schemas["TabularRefined"];
 
-// Extracted document/media metadata, per modality, and the reader that
-// surfaced it (`MetadataEvent`, carried on each modality's audit event).
-/** Source detail of a metadata-field detection, carried by `Metadata`. */
-export type MetadataEvent = Schemas["MetadataEvent"];
+// Metadata modality: a document's out-of-band fields (EXIF tags, file
+// timestamps, document properties) surfaced as redaction subjects. Mirrors the
+// other modalities but has no reviewer add/edit/retag events and no operator
+// spec of its own.
+/** Detected piece of sensitive information within some medium. */
+export type MetadataEntity = Schemas["MetadataEntity"];
 /**
- * Detail of a metadata-field detection: a document's out-of-band field (an
- * EXIF tag, a file timestamp, a document property) was surfaced as a
- * redaction subject at `location`, with its source in `metadata`.
+ * One node in an entity's audit DAG: a thing that happened, with its effect
+ * on confidence and its tamper-evident links.
  */
-export type AudioMetadata = Schemas["AudioMetadata"];
+export type MetadataAuditEvent = Schemas["MetadataAuditEvent"];
 /**
- * Detail of a metadata-field detection: a document's out-of-band field (an
- * EXIF tag, a file timestamp, a document property) was surfaced as a
- * redaction subject at `location`, with its source in `metadata`.
+ * Kind of an `AuditEvent`, carrying its event-specific detail and the
+ * rationale for why it happened.
  */
-export type ImageMetadata = Schemas["ImageMetadata"];
+export type MetadataAuditKind = Schemas["MetadataAuditKind"];
 /**
- * Detail of a metadata-field detection: a document's out-of-band field (an
- * EXIF tag, a file timestamp, a document property) was surfaced as a
- * redaction subject at `location`, with its source in `metadata`.
+ * Full audit trail of an `Entity`: every `AuditEvent` in its life, as a
+ * tamper-evident DAG.
  */
-export type TabularMetadata = Schemas["TabularMetadata"];
+export type MetadataAuditLog = Schemas["MetadataAuditLog"];
 /**
- * Detail of a metadata-field detection: a document's out-of-band field (an
- * EXIF tag, a file timestamp, a document property) was surfaced as a
- * redaction subject at `location`, with its source in `metadata`.
+ * Located, out-of-band context a recognizer may treat as in-context for a
+ * nearby value.
  */
-export type TextMetadata = Schemas["TextMetadata"];
+export type MetadataHint = Schemas["MetadataHint"];
+/**
+ * A metadata field addressed by its key, optionally narrowed to some bytes of
+ * its value.
+ */
+export type MetadataLocation = Schemas["MetadataLocation"];
+/**
+ * Detail of a model/NER recognition: a model matched at `location`, with its
+ * metadata in `model`.
+ */
+export type MetadataModel = Schemas["MetadataModel"];
+/**
+ * Detail of a pattern/dictionary recognition: a recognizer matched at
+ * `location`, with the pattern metadata in `pattern`.
+ */
+export type MetadataPattern = Schemas["MetadataPattern"];
+/**
+ * A reviewer's decision about an entity: they suppressed, confirmed,
+ * relabelled, or relocated it. Its provenance is a person's decision, not a
+ * recognizer's, so the trail records what the decision set and *why* (an
+ * `Attribution`, when supplied). *Who* made the decision is the event's
+ * `source`, not a payload field.
+ */
+export type MetadataManual = Schemas["MetadataManual"];
+/**
+ * The redaction *execution*: the entity was hidden by applying the decision a
+ * `Selected` event records, at a location. It names that selection event by
+ * its hash.
+ */
+export type MetadataRedacted = Schemas["MetadataRedacted"];
+/**
+ * Detail of an annotation: what became known about an entity besides a
+ * decision about it (where it matched, its language, its coreference cluster,
+ * a mark resolved to the span it covers).
+ */
+export type MetadataAnnotated = Schemas["MetadataAnnotated"];
+/**
+ * Several detections of the same finding were fused into this one entity,
+ * located at the span that covers them all.
+ */
+export type MetadataFused = Schemas["MetadataFused"];
+/**
+ * A reviewer's inclusion: an entity detection missed (a false negative). It
+ * starts the entity's trail and is redacted like any detected one.
+ */
+export type MetadataIncluded = Schemas["MetadataIncluded"];
+/**
+ * Detail of a flagged item: hidden content (a metadata field, a comment, an
+ * author, a tracked deletion) its format names and that was made a redaction
+ * subject at `location`, with its kind in `content`.
+ */
+export type MetadataFlagged = Schemas["MetadataFlagged"];
+/** A context keyword near the entity lifted its confidence. */
+export type MetadataRefined = Schemas["MetadataRefined"];

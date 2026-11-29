@@ -70,6 +70,11 @@ export type StorageConfig = Schemas["StorageConfig"];
 export type S3Credentials = Schemas["S3Credentials"];
 /** Typed credentials for Azure Blob Storage. */
 export type AzureCredentials = Schemas["AzureCredentials"];
+/**
+ * Azure Blob Storage authentication, tagged by `type`: an `accessKey` or a
+ * `sasToken`.
+ */
+export type AzureAuth = Schemas["AzureAuth"];
 /** Typed credentials for Google Cloud Storage. */
 export type GcsCredentials = Schemas["GcsCredentials"];
 
@@ -108,10 +113,6 @@ export type FileServiceConfig = Schemas["FileServiceConfig"];
 export type OAuthTokens = Schemas["OAuthTokens"];
 /** Request payload for starting a cloud file-service OAuth authorization. */
 export type StartFileServiceOAuth = Schemas["StartFileServiceOAuth"];
-/**
- * The response to a successful authorization start: where to send the user.
- */
-export type OAuthStartResponse = Schemas["OAuthStartResponse"];
 
 // Sync scheduling.
 /**

@@ -5,10 +5,11 @@ import type {
 	CreateWorkspaceDetection,
 	CursorPagination,
 	DetectionStatusEvent,
+	DetectionTreePage,
 	EditWorkspaceDetection,
 	ExportQuery,
+	RedactWorkspaceDetection,
 	WorkspaceDetection,
-	WorkspaceDetectionArtifacts,
 	WorkspaceDetectionPage,
 	WorkspaceDetectionsQuery,
 	WorkspaceRedactionResult,
@@ -93,20 +94,23 @@ export class Detections {
 	}
 
 	/**
-	 * Get a detection's input file, intermediate availability, and redacted output metadata.
+	 * List detection trees across a workspace, newest first. Each tree holds a
+	 * detection's input document metadata, intermediate availability, and live
+	 * redacted outputs (newest first). No file content is embedded.
 	 * @param workspaceId - Workspace id
-	 * @param detectionId - Detection ID
-	 * @returns Promise that resolves with the detection artifact metadata
+	 * @param query - Optional pagination and filters (status, documentId,
+	 *   policyId, triggeredBy, search, limit, after)
+	 * @returns Promise that resolves with a paginated list of detection trees
 	 * @throws {ApiError} if the request fails
 	 */
-	async getArtifacts(
+	async listDetectionTrees(
 		workspaceId: string,
-		detectionId: string,
-	): Promise<WorkspaceDetectionArtifacts> {
+		query?: CursorPagination & WorkspaceDetectionsQuery,
+	): Promise<DetectionTreePage> {
 		const { data } = await this.#api.GET(
-			"/workspaces/{workspaceId}/detections/{detectionId}/artifacts",
+			"/workspaces/{workspaceId}/detections/trees",
 			{
-				params: { path: { workspaceId, detectionId } },
+				params: { path: { workspaceId }, query },
 			},
 		);
 		return data!;
@@ -292,17 +296,22 @@ export class Detections {
 	 * redacted more than once.
 	 * @param workspaceId - Workspace id
 	 * @param detectionId - Detection ID
+	 * @param redaction - Optional request body; pass `key` when a policy uses the
+	 *   `encrypt` or `hmac_hash` operator. The key is used for this request only
+	 *   and never stored — reuse the same key to re-redact consistently.
 	 * @returns Promise that resolves with the created redaction result
 	 * @throws {ApiError} if the request fails
 	 */
 	async createRedaction(
 		workspaceId: string,
 		detectionId: string,
+		redaction?: RedactWorkspaceDetection,
 	): Promise<WorkspaceRedactionResult> {
 		const { data } = await this.#api.POST(
 			"/workspaces/{workspaceId}/detections/{detectionId}/redactions",
 			{
 				params: { path: { workspaceId, detectionId } },
+				body: redaction ?? {},
 			},
 		);
 		return data!;

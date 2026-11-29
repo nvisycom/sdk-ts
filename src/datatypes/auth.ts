@@ -8,6 +8,11 @@ type Schemas = components["schemas"];
 export type Login = Schemas["Login"];
 /** Request payload for signup. */
 export type Signup = Schemas["Signup"];
+/**
+ * The response to starting an OAuth or OIDC flow: the provider authorize URL
+ * to redirect the user to.
+ */
+export type AuthorizeRedirect = Schemas["AuthorizeRedirect"];
 
 // Minting a long-lived native-app token from a browser session for a desktop app.
 /** Request payload to mint a native-app (desktop) session token. */
