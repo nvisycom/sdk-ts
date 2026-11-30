@@ -53,9 +53,10 @@ npm run schema:diff      # list breaking changes since the last release tag
 npm run audit:coverage   # verify 1:1 operation coverage and no unexported types
 ```
 
-`npm run schema:diff` compares the generated schema at the latest `vX.Y.Z` tag
-against the working tree and prints the removed/renamed types, changed enum
-members, and removed or newly-required fields. It exits non-zero when any
+`npm run schema:diff` compares the generated schema at the latest stable
+`vX.Y.Z` tag against the working tree and prints the removed/renamed types,
+changed enum members, and fields that were removed or made required (whether
+newly added as required or flipped from optional). It exits non-zero when any
 potentially breaking change is found. Every such entry must be documented in
 the `CHANGELOG.md` before release — the generated types re-export
 transparently, so a dropped enum value or field is otherwise invisible in the

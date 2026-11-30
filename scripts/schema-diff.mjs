@@ -56,7 +56,10 @@ function latestReleaseTag() {
 	)
 		.split("\n")
 		.map((t) => t.trim())
-		.filter(Boolean);
+		// The glob also admits prerelease tags (`v1.1.0-rc.1`); in version order a
+		// prerelease can sort above the stable release it precedes, so an anchored
+		// filter is needed to compare against the last *stable* release only.
+		.filter((t) => /^v[0-9]+\.[0-9]+\.[0-9]+$/.test(t));
 	if (!tags.length) {
 		throw new Error("no vX.Y.Z tags found; pass an explicit base ref");
 	}
@@ -105,10 +108,16 @@ function parseSchemas(src) {
 
 /**
  * String-literal union members in a type body. openapi-typescript renders a
- * string enum as either a discriminant line (`kind: "foo";`, `mode: "bar";`)
- * or a bare union arm (`| "foo"` / `"foo" | "bar"`). We capture only those
- * positions, so type references (`components["schemas"]["X"]`) and prose in
- * doc comments are excluded.
+ * string enum in three shapes, all of which we capture:
+ *   - a discriminant / single-value field: `kind: "foo";`
+ *   - a bare multiline union arm: `| "foo"` / `"foo" | "bar"`
+ *   - a compact named union on one line: `ApiTokenType: "a" | "b" | "c";`
+ *     (how a top-level string enum is rendered — the first body line is the
+ *     `Name:` declaration itself).
+ * Type references (`components["schemas"]["X"]`) and prose in doc comments are
+ * excluded. We only read quoted members from a line that, after dropping an
+ * optional `Name:` prefix, is nothing but a string-literal union — so a field
+ * whose type merely *contains* a quoted string elsewhere is never miscounted.
  */
 function enumMembers(body) {
 	const set = new Set();
@@ -120,28 +129,31 @@ function enumMembers(body) {
 		// A `components["schemas"]["Name"]` reference is a type ref, not a member.
 		if (line.includes('["schemas"]')) continue;
 
-		// Discriminant: `kind: "foo";` / `mode: "bar";` / `modality: "x";`
-		const disc = line.match(/^[A-Za-z_][A-Za-z0-9_]*\??:\s*"([^"]+)"\s*;?$/);
-		if (disc) {
-			set.add(disc[1]);
-			continue;
-		}
-		// Union arm(s): a line made only of `"a"`, `| "a"`, `"a" | "b"`, etc.
-		if (/^\|?\s*("[^"]+"\s*)(\|\s*"[^"]+"\s*)*;?$/.test(line)) {
-			for (const m of line.matchAll(/"([^"]+)"/g)) set.add(m[1]);
+		// Drop an optional `name:` / `Name:` prefix, so a discriminant field and a
+		// named top-level union are handled by the same union test below.
+		const rhs = line.replace(/^[A-Za-z_][A-Za-z0-9_]*\??:\s*/, "");
+
+		// The remainder must be a pure string-literal union: `"a"`, `| "a"`,
+		// `"a" | "b" | "c"`, optionally terminated by `;`. Nothing else.
+		if (/^\|?\s*"[^"]+"(\s*\|\s*"[^"]+")*\s*;?$/.test(rhs)) {
+			for (const m of rhs.matchAll(/"([^"]+)"/g)) set.add(m[1]);
 		}
 	}
 	return set;
 }
 
-/** Object member names declared in a type body, with their optional flag. */
+/**
+ * Object member names declared in a type body, with their optional flag.
+ * Discriminator keys (`kind`/`mode`/`modality`) are kept: their literal values
+ * are tracked by `enumMembers`, but their presence and requiredness are a
+ * separate contract — dropping `kind` or making `mode?` required still breaks
+ * callers, so the field diff must see them.
+ */
 function fieldFlags(body) {
 	const fields = new Map();
 	for (const line of body.split("\n")) {
 		const m = line.match(/^\t{3,}([A-Za-z_][A-Za-z0-9_]*)(\??):/);
 		if (!m) continue;
-		// Ignore the discriminator keys we don't treat as real fields.
-		if (m[1] === "mode" || m[1] === "kind" || m[1] === "modality") continue;
 		fields.set(m[1], m[2] === "?");
 	}
 	return fields;
@@ -186,6 +198,12 @@ for (const [name, headBody] of headSchemas) {
 	const bf = fieldFlags(baseBody);
 	const hf = fieldFlags(headBody);
 	const fd = diffSets(new Set(bf.keys()), new Set(hf.keys()));
+	// A field new to this type: required is breaking for an input shape (callers
+	// must now supply it), optional is additive. Split the two so the breaking
+	// count only picks up the required ones.
+	const addedRequired = fd.added.filter((k) => hf.get(k) === false);
+	const addedOptional = fd.added.filter((k) => hf.get(k) === true);
+	// A field present before whose optionality flipped.
 	const nowRequired = [...hf]
 		.filter(([k, opt]) => !opt && bf.get(k) === true)
 		.map(([k]) => k);
@@ -200,7 +218,8 @@ for (const [name, headBody] of headSchemas) {
 	) {
 		report.fields.push({
 			name,
-			added: fd.added.sort(),
+			added: addedOptional.sort(),
+			addedRequired: addedRequired.sort(),
 			removed: fd.removed.sort(),
 			nowRequired: nowRequired.sort(),
 			nowOptional: nowOptional.sort(),
@@ -211,7 +230,9 @@ for (const [name, headBody] of headSchemas) {
 const breaking =
 	report.types.removed.length +
 	report.enums.filter((e) => e.removed.length).length +
-	report.fields.filter((f) => f.removed.length || f.nowRequired.length).length;
+	report.fields.filter(
+		(f) => f.removed.length || f.nowRequired.length || f.addedRequired.length,
+	).length;
 
 if (!quiet) {
 	const head = headRef === "WORKTREE" ? "working tree" : headRef;
@@ -238,10 +259,15 @@ if (!quiet) {
 		if (f.removed.length) parts.push(`removed [${f.removed.join(", ")}]`);
 		if (f.nowRequired.length)
 			parts.push(`now-required [${f.nowRequired.join(", ")}]`);
+		if (f.addedRequired.length)
+			parts.push(`added-required [${f.addedRequired.join(", ")}]`);
 		if (f.added.length) parts.push(`added [${f.added.join(", ")}]`);
 		if (f.nowOptional.length)
 			parts.push(`now-optional [${f.nowOptional.join(", ")}]`);
-		const flag = f.removed.length || f.nowRequired.length ? " (BREAKING)" : "";
+		const flag =
+			f.removed.length || f.nowRequired.length || f.addedRequired.length
+				? " (BREAKING)"
+				: "";
 		console.log(`  ~ ${f.name}: ${parts.join("; ")}${flag}`);
 	}
 
