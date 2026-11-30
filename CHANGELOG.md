@@ -58,6 +58,30 @@ and this project adheres to
   `WorkspaceReview` now carries `author`, `documentId`, and `approvals[]`
 - **Breaking:** removed `Reviews.linkDetection` — the review-to-detection link
   endpoint is gone
+- **Breaking:** `listDetections` now returns a `WorkspaceDetectionSummaryPage`
+  of `WorkspaceDetectionSummary` items rather than full `WorkspaceDetection`
+  records; fetch an individual detection with `getDetection` for the full
+  fields and reviewer edits
+- **Breaking:** `getDocument` and `updateDocument` now return
+  `WorkspaceDocumentDetails` (was `WorkspaceDocument`)
+- **Breaking:** `Retention` dropped its `fixed` mode; the `persistent` mode now
+  carries the `days` field (so retention is `ephemeral`, or `persistent` with
+  `days`). `fixed` + `days` callers move to `persistent` + `days`
+- **Breaking:** renamed redaction operator kinds — text `erase` → `remove`,
+  audio `erase` → `remove` and `silence` → `cover`, image `erase` → `cover`;
+  the image `blackbox` kind was removed
+- **Breaking:** a detection can now be started from a bare label list.
+  `CreateWorkspaceDetection` is a `source`-discriminated union — `"policies"`
+  with `policyIds`, or `"labels"` with built-in `labels` (minted as a derived
+  policy) — so ad-hoc label redaction runs through `createDetection` instead of
+  first authoring a policy
+- **Breaking:** object-store credential shapes changed. `AzureCredentials`
+  replaces the inline `accessKey` / `sasToken` fields with a tagged `auth`
+  (`AzureAuth`, an `accessKey` or `sasToken` variant); `GcsCredentials`
+  replaces `serviceAccountPath` / `serviceAccountKeyJson` with a single
+  `serviceAccountKey`
+- **Breaking:** `TabularLocation` replaces its `start_offset` / `end_offset`
+  fields with a single optional `span` (a byte range within the cell)
 
 ### Fixed
 
