@@ -14,7 +14,8 @@
 			"!dist",
 			"!docs",
 			"!coverage",
-			"!.claude"
+			"!.claude",
+			"!src/schema/openapi.json"
 		]
 	},
 	"formatter": {

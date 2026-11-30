@@ -33,6 +33,46 @@ permissions:
   contents: read
 
 jobs:
+  schema-diff:
+    name: Schema Breaking Changes
+    runs-on: ubuntu-latest
+    # Report breaking changes on the committed OpenAPI spec as a PR review, so
+    # none ships undocumented. Report-only: pre-1.0 the SDK may break, it just
+    # must be written down in the CHANGELOG.
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Only diff when the spec exists on both sides; the base branch predates
+      # the committed spec until this change merges.
+      - name: Check spec presence
+        id: spec
+        run: |
+          base="origin/${{ github.base_ref }}"
+          if git cat-file -e "$base:src/schema/openapi.json" 2>/dev/null \
+            && test -f src/schema/openapi.json; then
+            echo "diffable=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "No committed spec on both sides; skipping schema diff."
+            echo "diffable=false" >>"$GITHUB_OUTPUT"
+          fi
+
+      - name: Diff for breaking changes
+        if: steps.spec.outputs.diffable == 'true'
+        uses: oasdiff/oasdiff-action/breaking@v0
+        with:
+          base: "origin/${{ github.base_ref }}:src/schema/openapi.json"
+          revision: "HEAD:src/schema/openapi.json"
+          fail-on: ""
   lint:
     name: Lint & Format
     runs-on: ubuntu-latest

@@ -44,24 +44,43 @@ npm run build    # Verify build works
 ### Regenerating the schema
 
 The datatype and service layers are hand-written over a generated
-`src/schema/api.d.ts`. After regenerating it, confirm the SDK still matches the
-spec and that every breaking change is written down:
+`src/schema/api.d.ts`. The OpenAPI spec that generates it is committed alongside
+it as `src/schema/openapi.json`, so the types and their source stay in lockstep.
+After regenerating, confirm the SDK still matches the spec and that every
+breaking change is written down:
 
 ```bash
-npm run generate:local   # regenerate from the local server (or `generate` for prod)
-npm run schema:diff      # list breaking changes since the last release tag
+npm run generate:local   # fetch openapi.json + regenerate types (or `generate` for prod)
+npm run schema:diff      # fail on any breaking change since the last release tag
 npm run audit:coverage   # verify 1:1 operation coverage and no unexported types
 ```
 
-`npm run schema:diff` compares the generated schema at the latest stable
-`vX.Y.Z` tag against the working tree and prints the removed/renamed types,
-changed enum members, and fields that were removed or made required (whether
-newly added as required or flipped from optional). It exits non-zero when any
-potentially breaking change is found. Every such entry must be documented in
-the `CHANGELOG.md` before release — the generated types re-export
-transparently, so a dropped enum value or field is otherwise invisible in the
-hand-written layer. Pass two refs to diff a specific range, e.g.
-`npm run schema:diff v0.63.0 v0.64.0`.
+`npm run generate` / `generate:local` fetch `openapi.json` into `src/schema/`
+and regenerate `api.d.ts` from that saved file, so the committed spec is exactly
+what produced the committed types.
+
+`npm run schema:diff` runs [`oasdiff breaking`](https://github.com/oasdiff/oasdiff)
+over the committed spec at the latest stable `vX.Y.Z` tag versus the working
+tree, and exits non-zero on a definite breaking change. We diff the spec, not
+the generated `.d.ts`: the spec is structured, so oasdiff classifies removed
+enum values, dropped fields, and newly-required request parameters correctly —
+including request-vs-response semantics a text diff cannot tell apart. Every
+breaking entry it reports must be documented in `CHANGELOG.md` before release.
+
+oasdiff is a Go tool with no npm package, so install it first —
+`brew install oasdiff` or `go install github.com/oasdiff/oasdiff@latest`. It
+also runs straight from the official Docker image without installing anything:
+
+```bash
+# equivalent to `npm run schema:diff`, run from the repo root
+docker run --rm -t -v "$PWD:/specs:ro" -w /specs tufin/oasdiff breaking \
+  "$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1):src/schema/openapi.json" \
+  src/schema/openapi.json --fail-on ERR
+```
+
+The pull-request CI runs the same check through
+[`oasdiff/oasdiff-action`](https://github.com/oasdiff/oasdiff-action) and posts
+any breaking changes as a review, so none ships undocumented.
 
 ## Pull Request Process
 
