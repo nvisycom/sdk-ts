@@ -66,7 +66,9 @@ and this project adheres to
   `WorkspaceDocumentDetails` (was `WorkspaceDocument`)
 - **Breaking:** `Retention` dropped its `fixed` mode; the `persistent` mode now
   carries the `days` field (so retention is `ephemeral`, or `persistent` with
-  `days`). `fixed` + `days` callers move to `persistent` + `days`
+  `days`, where `days` is 1 to `MAX_RETENTION_DAYS`). `fixed` + `days` callers
+  move to `persistent` + `days`; a former `days: 0` must pick a supported
+  duration (1+) or use `ephemeral`
 - **Breaking:** renamed redaction operator kinds — text `erase` → `remove`,
   audio `erase` → `remove` and `silence` → `cover`, image `erase` → `cover`;
   the image `blackbox` kind was removed
