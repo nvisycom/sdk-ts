@@ -33,6 +33,40 @@ permissions:
   contents: read
 
 jobs:
+  schema-diff:
+    name: Schema Breaking Changes
+    runs-on: ubuntu-latest
+    # Report breaking changes on the committed OpenAPI spec as a PR review, so
+    # none ships undocumented. Report-only: pre-1.0 the SDK may break, it just
+    # must be written down in the CHANGELOG.
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check spec presence
+        id: spec
+        # Pass base_ref through env rather than expanding ${{ }} into the shell,
+        # so a branch name can't be interpreted as part of the command.
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: scripts/check-spec-presence.sh "origin/${BASE_REF}"
+
+      - name: Diff for breaking changes
+        if: steps.spec.outputs.diffable == 'true'
+        uses: oasdiff/oasdiff-action/breaking@v0
+        with:
+          base: "origin/${{ github.base_ref }}:src/schema/openapi.json"
+          revision: "HEAD:src/schema/openapi.json"
+          fail-on: ""
   lint:
     name: Lint & Format
     runs-on: ubuntu-latest
@@ -137,26 +171,9 @@ jobs:
       - name: Build package
         run: npm run build
 
-      # Only a release PR bumps the version; a version already on npm would make
-      # `npm publish --dry-run` fail on the collision, so run it only when the
-      # version is confirmed absent (a clean 404). Any other registry error is
-      # inconclusive, so skip rather than run a dry-run doomed to the same fault.
       - name: Check whether this version is unpublished
         id: version
-        run: |
-          name=$(node -p "require('./package.json').name")
-          version=$(node -p "require('./package.json').version")
-          if out=$(npm view "$name@$version" version 2>&1); then
-            echo "Version $version already on npm; skipping dry run."
-            echo "unpublished=false" >>"$GITHUB_OUTPUT"
-          elif printf '%s' "$out" | grep -q 'E404'; then
-            echo "Version $version not on npm; will dry-run publish."
-            echo "unpublished=true" >>"$GITHUB_OUTPUT"
-          else
-            echo "::warning::Could not confirm whether $version is published; skipping dry run."
-            printf '%s\n' "$out"
-            echo "unpublished=false" >>"$GITHUB_OUTPUT"
-          fi
+        run: scripts/check-unpublished.sh
 
       - name: Publish dry run
         if: steps.version.outputs.unpublished == 'true'
