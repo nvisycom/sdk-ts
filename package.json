@@ -86,7 +86,8 @@
 		"generate:local": "openapi-typescript http://127.0.0.1:8080/api/openapi.json --default-non-nullable false -o ./src/schema/api.d.ts && biome format --write ./src/schema/api.d.ts",
 		"generate:clean": "rimraf ./src/schema/api.d.ts",
 		"audit:coverage": "node scripts/audit-coverage.mjs",
-		"audit:coverage:remote": "node scripts/audit-coverage.mjs https://api.nvisy.com/openapi.json"
+		"audit:coverage:remote": "node scripts/audit-coverage.mjs https://api.nvisy.com/openapi.json",
+		"schema:diff": "node scripts/schema-diff.mjs"
 	},
 	"dependencies": {
 		"openapi-fetch": "^0.17.0"

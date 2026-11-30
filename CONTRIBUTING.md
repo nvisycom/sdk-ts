@@ -41,6 +41,27 @@ npm test         # Run test suite
 npm run build    # Verify build works
 ```
 
+### Regenerating the schema
+
+The datatype and service layers are hand-written over a generated
+`src/schema/api.d.ts`. After regenerating it, confirm the SDK still matches the
+spec and that every breaking change is written down:
+
+```bash
+npm run generate:local   # regenerate from the local server (or `generate` for prod)
+npm run schema:diff      # list breaking changes since the last release tag
+npm run audit:coverage   # verify 1:1 operation coverage and no unexported types
+```
+
+`npm run schema:diff` compares the generated schema at the latest `vX.Y.Z` tag
+against the working tree and prints the removed/renamed types, changed enum
+members, and removed or newly-required fields. It exits non-zero when any
+potentially breaking change is found. Every such entry must be documented in
+the `CHANGELOG.md` before release — the generated types re-export
+transparently, so a dropped enum value or field is otherwise invisible in the
+hand-written layer. Pass two refs to diff a specific range, e.g.
+`npm run schema:diff v0.63.0 v0.64.0`.
+
 ## Pull Request Process
 
 1. Fork the repository
