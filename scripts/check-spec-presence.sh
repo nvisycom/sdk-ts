@@ -16,12 +16,25 @@ set -eu
 SPEC="src/schema/openapi.json"
 BASE="${1:?usage: check-spec-presence.sh <base-ref>}"
 
+# A base ref that was never fetched (or is mistyped) must not read as "the base
+# predates the spec" — that would silently skip the gate. Fail loudly instead.
+git rev-parse --verify --quiet "${BASE}^{commit}" >/dev/null ||
+	{ echo "::error::base ref ${BASE} could not be resolved (not fetched?)."; exit 1; }
+
 if git cat-file -e "${BASE}:${SPEC}" 2>/dev/null; then
 	base_has=1
 else
 	base_has=0
 fi
-[ -f "$SPEC" ] && head_has=1 || head_has=0
+
+# Present at head if it's in the HEAD tree (what CI diffs) or the working tree
+# (what a fork contributor diffs before committing); absent from both is a
+# removal.
+if git cat-file -e "HEAD:${SPEC}" 2>/dev/null || [ -f "$SPEC" ]; then
+	head_has=1
+else
+	head_has=0
+fi
 
 emit() {
 	# `diffable=<value>` to the step output when running under Actions.

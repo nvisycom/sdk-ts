@@ -54,7 +54,11 @@ jobs:
 
       - name: Check spec presence
         id: spec
-        run: scripts/check-spec-presence.sh "origin/${{ github.base_ref }}"
+        # Pass base_ref through env rather than expanding ${{ }} into the shell,
+        # so a branch name can't be interpreted as part of the command.
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: scripts/check-spec-presence.sh "origin/${BASE_REF}"
 
       - name: Diff for breaking changes
         if: steps.spec.outputs.diffable == 'true'
