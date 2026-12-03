@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.65.0] - 2026-12-03
+
 ### Added
 
 - `Certificates.verify` (`GET /certificates/{reference}`), a new service that
@@ -16,13 +18,16 @@ and this project adheres to
 - `Redactions.getCertificate` (`GET .../redactions/{id}/certificate`) and
   `Redactions.downloadCertificate` (`.../certificate/pdf`, streamed), returning
   a `WorkspaceRedactionCertificate` and the certificate PDF
-- The certificate datatypes (`certificate.ts`): `Certificate`,
-  `CertificatePayload`, `CertificateReference`, `CertificateVerification`,
+- The certificate datatypes (`certificate.ts`): `DocumentCertificate` (the
+  document-scoped certificate) and `Certificate` (the applied-report payload it
+  wraps), `CertificateReference`, `CertificateVerification`,
   `WorkspaceRedactionCertificate`, `DocumentRecord`, `PolicyRecord`, `Withheld`,
   `Disclosed`, `Disclosure`, `Decision`, `Action`, `Sha256`, and `Salt`
 - The `WorkspaceDetectionEdit`, `WorkspaceRedactionReview`, `Source`, `Replay`,
   `AppliedReport`, `Analyzed`, `HiddenContentPolicy`, `StrippedItem`,
   `Disposition`, `RuleDispatch`, and `MatchOn` datatypes
+- `Analytics.getAnalytics` accepts an optional `from` / `to` date window that
+  bounds detection health (storage totals always reflect the live files)
 
 ### Changed
 
@@ -41,6 +46,12 @@ and this project adheres to
   `Suppress`, and `Category` datatypes; the detection report is now reached
   through `Audit`, and the per-modality `*Add` / `*Retag` datatypes are gone
   (both are inline variants of each `*Edit` union)
+
+### Fixed
+
+- `NvisyApiError` now preserves the HTTP status when an error response carries a
+  non-JSON body (such as a gateway's HTML `502`); previously the body parse
+  threw and the caller lost the status and `isRetryable()`
 
 ## [0.64.0] - 2026-11-29
 
@@ -1531,7 +1542,14 @@ redaction an independent resource. This release renames the SDK to match.
 - Network error handling for timeouts, DNS resolution, and connection issues
 - Configuration validation with detailed error messages
 
-[Unreleased]: https://github.com/nvisycom/sdk-ts/compare/v0.58.0...HEAD
+[Unreleased]: https://github.com/nvisycom/sdk-ts/compare/v0.65.0...HEAD
+[0.65.0]: https://github.com/nvisycom/sdk-ts/compare/v0.64.0...v0.65.0
+[0.64.0]: https://github.com/nvisycom/sdk-ts/compare/v0.63.0...v0.64.0
+[0.63.0]: https://github.com/nvisycom/sdk-ts/compare/v0.62.0...v0.63.0
+[0.62.0]: https://github.com/nvisycom/sdk-ts/compare/v0.61.0...v0.62.0
+[0.61.0]: https://github.com/nvisycom/sdk-ts/compare/v0.60.0...v0.61.0
+[0.60.0]: https://github.com/nvisycom/sdk-ts/compare/v0.59.0...v0.60.0
+[0.59.0]: https://github.com/nvisycom/sdk-ts/compare/v0.58.0...v0.59.0
 [0.58.0]: https://github.com/nvisycom/sdk-ts/compare/v0.57.0...v0.58.0
 [0.57.0]: https://github.com/nvisycom/sdk-ts/compare/v0.56.0...v0.57.0
 [0.56.0]: https://github.com/nvisycom/sdk-ts/compare/v0.55.0...v0.56.0
