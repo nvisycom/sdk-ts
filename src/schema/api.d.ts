@@ -7130,17 +7130,8 @@ export interface paths {
 			requestBody?: never;
 			responses: {
 				/**
-				 * @description What analyze found in one document, as amended by review.
-				 *
-				 *     [`Serialize`] but not `Deserialize`: one is read back through
-				 *     [`Schema::read`], which checks it against the digest it had when
-				 *     written and reads its report's modalities under the host's
-				 *     registry. [`Schema::json_schema`] describes it under that
-				 *     registry, its own `JsonSchema` under [`Schema::builtin`].
-				 *
-				 *     [`Schema::read`]: elide::schema::Schema::read
-				 *     [`Schema::json_schema`]: elide::schema::Schema::json_schema
-				 *     [`Schema::builtin`]: elide::schema::Schema::builtin
+				 * @description What analyze found in one document, and every review decision
+				 *     recorded on it since: none, until a review is applied.
 				 */
 				200: {
 					headers: {
@@ -12778,8 +12769,8 @@ export interface components {
 					/**
 					 * @description Where it sits, in the coordinates of the part it joins.
 					 *
-					 *     Each medium addresses its own way: text a character range
-					 *     over the decoded stream, images a bounding box, audio a time
+					 *     Each medium addresses its own way: text a span of UTF-8 byte
+					 *     offsets into the decoded stream, images a bounding box, audio a time
 					 *     span, tabular a row and column. A DOCX's
 					 *     `word/document.xml` text belongs to the document part
 					 *     itself, not to a nested one.
@@ -13201,17 +13192,8 @@ export interface components {
 			modality: "audio";
 		};
 		/**
-		 * @description What analyze found in one document, as amended by review.
-		 *
-		 *     [`Serialize`] but not `Deserialize`: one is read back through
-		 *     [`Schema::read`], which checks it against the digest it had when
-		 *     written and reads its report's modalities under the host's
-		 *     registry. [`Schema::json_schema`] describes it under that
-		 *     registry, its own `JsonSchema` under [`Schema::builtin`].
-		 *
-		 *     [`Schema::read`]: elide::schema::Schema::read
-		 *     [`Schema::json_schema`]: elide::schema::Schema::json_schema
-		 *     [`Schema::builtin`]: elide::schema::Schema::builtin
+		 * @description What analyze found in one document, and every review decision
+		 *     recorded on it since: none, until a review is applied.
 		 */
 		Audit: {
 			/** @description What anonymize runs under again. */
@@ -13379,9 +13361,11 @@ export interface components {
 		 * @description What one anonymize withheld from a document, the files it read
 		 *     and wrote, and the policies it ran under.
 		 *
-		 *     Issued by the engine's anonymize. It holds none of the values
-		 *     withheld, so it can be handed to whoever receives the redacted
-		 *     file: a court, a records requester, a regulator.
+		 *     Issued by the engine's anonymize, to be handed to whoever
+		 *     receives the redacted file: a court, a records requester, a
+		 *     regulator. Nothing it is built from holds a value withheld but
+		 *     the reasons reviewers gave: free text, carried as written, so
+		 *     read them before handing it over.
 		 *
 		 *     Each part can be checked against what it describes: the
 		 *     [document](Self::document)'s digests against the files, each
@@ -15198,8 +15182,8 @@ export interface components {
 					/**
 					 * @description Where it sits, in the coordinates of the part it joins.
 					 *
-					 *     Each medium addresses its own way: text a character range
-					 *     over the decoded stream, images a bounding box, audio a time
+					 *     Each medium addresses its own way: text a span of UTF-8 byte
+					 *     offsets into the decoded stream, images a bounding box, audio a time
 					 *     span, tabular a row and column. A DOCX's
 					 *     `word/document.xml` text belongs to the document part
 					 *     itself, not to a nested one.
@@ -18357,8 +18341,8 @@ export interface components {
 					/**
 					 * @description Where it sits, in the coordinates of the part it joins.
 					 *
-					 *     Each medium addresses its own way: text a character range
-					 *     over the decoded stream, images a bounding box, audio a time
+					 *     Each medium addresses its own way: text a span of UTF-8 byte
+					 *     offsets into the decoded stream, images a bounding box, audio a time
 					 *     span, tabular a row and column. A DOCX's
 					 *     `word/document.xml` text belongs to the document part
 					 *     itself, not to a nested one.
@@ -19140,8 +19124,8 @@ export interface components {
 					/**
 					 * @description Where it sits, in the coordinates of the part it joins.
 					 *
-					 *     Each medium addresses its own way: text a character range
-					 *     over the decoded stream, images a bounding box, audio a time
+					 *     Each medium addresses its own way: text a span of UTF-8 byte
+					 *     offsets into the decoded stream, images a bounding box, audio a time
 					 *     span, tabular a row and column. A DOCX's
 					 *     `word/document.xml` text belongs to the document part
 					 *     itself, not to a nested one.
