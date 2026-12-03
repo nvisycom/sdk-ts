@@ -1,6 +1,6 @@
 import type { ApiClient } from "@/client.js";
 import type {
-	ArtifactSet,
+	Artifacts,
 	Audit,
 	CreateWorkspaceDetection,
 	CursorPagination,
@@ -181,20 +181,20 @@ export class Detections {
 	/**
 	 * Get a detection's enrichment intermediates.
 	 *
-	 * Returns an `ArtifactSet` — the modality-tagged `parts`, each an image's
-	 * OCR layout, an audio clip's transcript, or tokenized text — so a client
-	 * can search the extracted content and add entities the analysis missed. A
+	 * Returns `Artifacts` — the modality-tagged `parts`, each an image's OCR
+	 * layout, an audio clip's transcript, or tokenized text — so a client can
+	 * search the extracted content and add entities the analysis missed. A
 	 * detection whose analysis ran no enricher has no intermediates and 404s.
 	 *
 	 * @param workspaceId - Workspace id
 	 * @param detectionId - Detection ID
-	 * @returns Promise that resolves with the artifact set
+	 * @returns Promise that resolves with the enrichment artifacts
 	 * @throws {ApiError} if the request fails (404 when there are none)
 	 */
 	async getIntermediates(
 		workspaceId: string,
 		detectionId: string,
-	): Promise<ArtifactSet> {
+	): Promise<Artifacts> {
 		const { data } = await this.#api.GET(
 			"/workspaces/{workspaceId}/detections/{detectionId}/intermediates",
 			{

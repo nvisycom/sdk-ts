@@ -23,6 +23,7 @@ import {
 	ApiTokens,
 	Auth,
 	Capabilities,
+	Certificates,
 	Connections,
 	Detections,
 	Documents,
@@ -298,6 +299,13 @@ export class Nvisy {
 	 */
 	get redactions(): Redactions {
 		return new Redactions(this.#api);
+	}
+
+	/**
+	 * Service for verifying redaction certificates by their public reference.
+	 */
+	get certificates(): Certificates {
+		return new Certificates(this.#api);
 	}
 
 	/**

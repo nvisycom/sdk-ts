@@ -1206,11 +1206,14 @@ export interface paths {
 					 */
 					type?: components["schemas"]["ActivityType"][];
 					/**
-					 * @description First day of the range (inclusive), `YYYY-MM-DD`. Defaults so the range
-					 *     spans the last `DEFAULT_WINDOW_DAYS` days through `to`.
+					 * @description First day of the range (inclusive), `YYYY-MM-DD`. See the endpoint for
+					 *     what an absent `from` means.
 					 */
 					from?: string;
-					/** @description Last day of the range (inclusive), `YYYY-MM-DD`. Defaults to today (UTC). */
+					/**
+					 * @description Last day of the range (inclusive), `YYYY-MM-DD`. See the endpoint for
+					 *     what an absent `to` means.
+					 */
 					to?: string;
 					/**
 					 * @description Cursor pointing to the last item of the previous page.
@@ -1318,11 +1321,14 @@ export interface paths {
 					 */
 					type?: components["schemas"]["ActivityType"][];
 					/**
-					 * @description First day of the range (inclusive), `YYYY-MM-DD`. Defaults so the range
-					 *     spans the last `DEFAULT_WINDOW_DAYS` days through `to`.
+					 * @description First day of the range (inclusive), `YYYY-MM-DD`. See the endpoint for
+					 *     what an absent `from` means.
 					 */
 					from?: string;
-					/** @description Last day of the range (inclusive), `YYYY-MM-DD`. Defaults to today (UTC). */
+					/**
+					 * @description Last day of the range (inclusive), `YYYY-MM-DD`. See the endpoint for
+					 *     what an absent `to` means.
+					 */
 					to?: string;
 					/** @description Output format; defaults to `csv`. */
 					format?: components["schemas"]["ExportFormat"];
@@ -1401,11 +1407,22 @@ export interface paths {
 		};
 		/**
 		 * Workspace analytics
-		 * @description Returns aggregate analytics for a workspace: stored-file totals with a per-kind breakdown, and detection health (status mix, error rate, and durations). Breakdowns list every kind/status, zero-filled, in a stable order.
+		 * @description Returns aggregate analytics for a workspace: stored-file totals with a per-kind breakdown, and detection health (status mix, error rate, and durations). Breakdowns list every kind/status, zero-filled, in a stable order. Detection health covers detections started within the optional `from`/`to` window (inclusive, YYYY-MM-DD, the same days as the time series); each bound applies only when given, and with neither it covers all time. Storage is always the workspace's live files now.
 		 */
 		get: {
 			parameters: {
-				query?: never;
+				query?: {
+					/**
+					 * @description First day of the range (inclusive), `YYYY-MM-DD`. See the endpoint for
+					 *     what an absent `from` means.
+					 */
+					from?: string;
+					/**
+					 * @description Last day of the range (inclusive), `YYYY-MM-DD`. See the endpoint for
+					 *     what an absent `to` means.
+					 */
+					to?: string;
+				};
 				header?: never;
 				path: {
 					/** @description Workspace identifier. */
@@ -1427,7 +1444,17 @@ export interface paths {
 						"application/json": components["schemas"]["WorkspaceAnalytics"];
 					};
 				};
-				/** @description Bad Request */
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that [`Error`] renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — [`Error`] is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 *
+				 *     [`Error`]: crate::response::Error
+				 */
 				400: {
 					headers: {
 						[name: string]: unknown;
@@ -1488,11 +1515,14 @@ export interface paths {
 			parameters: {
 				query?: {
 					/**
-					 * @description First day of the range (inclusive), `YYYY-MM-DD`. Defaults so the range
-					 *     spans the last `DEFAULT_WINDOW_DAYS` days through `to`.
+					 * @description First day of the range (inclusive), `YYYY-MM-DD`. See the endpoint for
+					 *     what an absent `from` means.
 					 */
 					from?: string;
-					/** @description Last day of the range (inclusive), `YYYY-MM-DD`. Defaults to today (UTC). */
+					/**
+					 * @description Last day of the range (inclusive), `YYYY-MM-DD`. See the endpoint for
+					 *     what an absent `to` means.
+					 */
 					to?: string;
 				};
 				header?: never;
@@ -2013,6 +2043,12 @@ export interface paths {
 					assignee?: string;
 					/** @description Filter by the review's opening author (account id). */
 					author?: string;
+					/**
+					 * @description Filter to the reviews awaiting this account's approval (account id): it
+					 *     is assigned, the review is `in_review` or `partially_approved`, and it has
+					 *     not approved yet.
+					 */
+					awaitingApprovalBy?: string;
 					/** @description Filter to the reviews of a specific document. */
 					documentId?: string;
 					/** @description Filter by review status. */
@@ -6539,7 +6575,7 @@ export interface paths {
 		head?: never;
 		/**
 		 * Edit a detection
-		 * @description Sets the detection's accumulated reviewer edits (suppress a false positive, retag a detection, or add one the analysis missed), or clears them when `edits` is omitted. The edits are validated against the detection's analysis before being stored (400 on an unknown target or modality mismatch), persist on the detection, and are layered over its base analysis at redact time so they survive between redactions. Text spans are UTF-8 byte offsets into the decoded text, not character offsets. Pass the `editSetRev` you last read; a stale value is rejected with 409. Requires RunRedactions.
+		 * @description Replaces the detection's reviewer edits (suppress a false positive, retag a detection, or add one the analysis missed), or clears them when `edits` is omitted. Send the whole set: join every `edit` of the detection's `edits`, revised. Each decision is credited to the reviewer who set it: one left unchanged keeps its author, and a new or changed one is credited to the caller, so at redact time each audit event names the reviewer who made that decision. A retag's label and location are separate decisions. The edits are validated against the detection's analysis before being stored (400 on an unknown target, a modality mismatch, or a contradiction), persist on the detection, and are layered over its base analysis at redact time so they survive between redactions. Text spans are UTF-8 byte offsets into the decoded text, not character offsets. Pass the `editSetRev` you last read; a stale value is rejected with 409. Requires RunRedactions.
 		 */
 		patch: {
 			parameters: {
@@ -6554,11 +6590,13 @@ export interface paths {
 				cookie?: never;
 			};
 			/**
-			 * @description Request payload to set a detection's accumulated reviewer edits.
+			 * @description Request payload to set a detection's reviewer edits.
 			 *
 			 *     The edits (suppress a false positive, retag a detection, add one the analysis
 			 *     missed) persist on the detection and are layered over its base analysis at redact
-			 *     time, so they survive between redactions. Omit `edits` to clear them.
+			 *     time, so they survive between redactions. They replace the detection's edits as a
+			 *     whole: a decision left unchanged keeps its author, and a new or changed one is
+			 *     credited to the caller. Omit `edits` to clear them.
 			 */
 			requestBody: {
 				content: {
@@ -6941,7 +6979,7 @@ export interface paths {
 		put?: never;
 		/**
 		 * Redact a detection
-		 * @description Applies the detection's policies to its stored analysis — with the detection's accumulated reviewer edits layered on first (set via the edit endpoint) — and produces a new redaction: a redacted document plus a review audit recording what was redacted. A detection can be redacted more than once. The body is optional; a policy using the `encrypt` or `hmac_hash` operator needs its `key` (32 bytes, base64), which is used for this request only and never stored, so only its holder can decrypt the values or match the pseudonyms. Requires RunRedactions.
+		 * @description Applies the detection's policies to its stored analysis — with the detection's reviewer edits layered on first (set via the edit endpoint), each under the reviewer who set it — and produces a new redaction: a redacted document plus a review audit recording what was redacted and who decided each edit. A detection can be redacted more than once. The body is optional; a policy using the `encrypt` or `hmac_hash` operator needs its `key` (32 bytes, base64), which is used for this request only and never stored, so only its holder can decrypt the values or match the pseudonyms. Requires RunRedactions.
 		 */
 		post: {
 			parameters: {
@@ -7075,7 +7113,7 @@ export interface paths {
 		};
 		/**
 		 * Get detection findings
-		 * @description Returns the detection's base analysis: what detection found, without reviewer edits. The edits are stored on the detection (`editSet`) and applied at redact time; a redaction's applied result is its review audit.
+		 * @description Returns the detection's base analysis: what detection found, without reviewer edits. The edits are stored on the detection (`edits`) and applied at redact time; a redaction's applied result is its review audit.
 		 */
 		get: {
 			parameters: {
@@ -7092,36 +7130,17 @@ export interface paths {
 			requestBody?: never;
 			responses: {
 				/**
-				 * @description What detection found in one document.
+				 * @description What analyze found in one document, as amended by review.
 				 *
-				 *     Wraps elide's [`Report`] with what anonymize replays and elide
-				 *     does not model: the recognition [`DocumentContext`] the entities
-				 *     were scored against, the vocabularies the request introduced, how
-				 *     the document decoded, and which recognizers it selected.
+				 *     [`Serialize`] but not `Deserialize`: one is read back through
+				 *     [`Schema::read`], which checks it against the digest it had when
+				 *     written and reads its report's modalities under the host's
+				 *     registry. [`Schema::json_schema`] describes it under that
+				 *     registry, its own `JsonSchema` under [`Schema::builtin`].
 				 *
-				 *     Reviewer edits are not here. They are the caller's own input,
-				 *     applied to the report before anonymize
-				 *     ([`EditSet::apply`](crate::entity::EditSet::apply)), so an audit
-				 *     carries what analysis found *as amended* rather than the
-				 *     amendments themselves.
-				 *
-				 *     # Serialization
-				 *
-				 *     [`Serialize`] but deliberately **not** `Deserialize`: reading
-				 *     one back checks it against its digest, so it returns through
-				 *     [`Audit::restore`], which takes the digest it had when written.
-				 *
-				 *     # Schema
-				 *
-				 *     Generate under the **serialize** contract
-				 *     ([`SchemaSettings::for_serialize`]). Fields that are
-				 *     `skip_serializing_if` are optional only under that contract —
-				 *     `schema_for!` defaults to deserialize and declares them
-				 *     required, so a generated client would reject responses this
-				 *     crate really emits.
-				 *
-				 *     [`Report`]: elide::Report
-				 *     [`SchemaSettings::for_serialize`]: schemars::generate::SchemaSettings::for_serialize
+				 *     [`Schema::read`]: elide::schema::Schema::read
+				 *     [`Schema::json_schema`]: elide::schema::Schema::json_schema
+				 *     [`Schema::builtin`]: elide::schema::Schema::builtin
 				 */
 				200: {
 					headers: {
@@ -7329,7 +7348,7 @@ export interface paths {
 						[name: string]: unknown;
 					};
 					content: {
-						"application/json": components["schemas"]["ArtifactSet"];
+						"application/json": components["schemas"]["Artifacts"];
 					};
 				};
 				/** @description Bad Request */
@@ -7519,7 +7538,7 @@ export interface paths {
 		};
 		/**
 		 * Get redaction review
-		 * @description Returns the redaction's review audit: the detection's base analysis with the reviewer edits in force at redact time applied, and the per-entity redaction outcome recorded. Unlike the detection's findings, it is fixed once the redaction is made.
+		 * @description Returns the redaction's review audit: the applied report of what it redacted, each entity's trail running from detection through the reviewer decisions in force at redact time to the redaction that ran on it. Unlike the detection's findings, it is fixed once the redaction is made. Each reviewer event's `by` is the account id of the reviewer who made that decision, and `accounts` resolves every one of them.
 		 */
 		get: {
 			parameters: {
@@ -7535,44 +7554,13 @@ export interface paths {
 			};
 			requestBody?: never;
 			responses: {
-				/**
-				 * @description What detection found in one document.
-				 *
-				 *     Wraps elide's [`Report`] with what anonymize replays and elide
-				 *     does not model: the recognition [`DocumentContext`] the entities
-				 *     were scored against, the vocabularies the request introduced, how
-				 *     the document decoded, and which recognizers it selected.
-				 *
-				 *     Reviewer edits are not here. They are the caller's own input,
-				 *     applied to the report before anonymize
-				 *     ([`EditSet::apply`](crate::entity::EditSet::apply)), so an audit
-				 *     carries what analysis found *as amended* rather than the
-				 *     amendments themselves.
-				 *
-				 *     # Serialization
-				 *
-				 *     [`Serialize`] but deliberately **not** `Deserialize`: reading
-				 *     one back checks it against its digest, so it returns through
-				 *     [`Audit::restore`], which takes the digest it had when written.
-				 *
-				 *     # Schema
-				 *
-				 *     Generate under the **serialize** contract
-				 *     ([`SchemaSettings::for_serialize`]). Fields that are
-				 *     `skip_serializing_if` are optional only under that contract —
-				 *     `schema_for!` defaults to deserialize and declares them
-				 *     required, so a generated client would reject responses this
-				 *     crate really emits.
-				 *
-				 *     [`Report`]: elide::Report
-				 *     [`SchemaSettings::for_serialize`]: schemars::generate::SchemaSettings::for_serialize
-				 */
+				/** @description Response type for a redaction's review audit. */
 				200: {
 					headers: {
 						[name: string]: unknown;
 					};
 					content: {
-						"application/json": components["schemas"]["Audit"];
+						"application/json": components["schemas"]["WorkspaceRedactionReview"];
 					};
 				};
 				/** @description Bad Request */
@@ -7623,6 +7611,166 @@ export interface paths {
 				 *     [`Error`]: crate::response::Error
 				 */
 				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/redactions/{redactionId}/certificate": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Get redaction certificate
+		 * @description Returns the certificate the redaction was issued with: what it withheld and what it left visible, and why, without the withheld values; the files it read and wrote by digest; the policies it ran under; and each reviewer decision behind it. Its `redaction.digest` matches the redaction's review audit. `redacted_by` and each decision's `by` are account ids, and `accounts` resolves every one of them.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Opaque identifier of the redaction. */
+					redactionId: components["schemas"]["RedactionId"];
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description Response type for a redaction's certificate. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceRedactionCertificate"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/redactions/{redactionId}/certificate/pdf": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Download redaction certificate
+		 * @description Downloads the redaction's certificate as a PDF/A-2b document to hand over with the redacted file. It summarizes what was withheld by label, names who uploaded the file, ran the detection, reviewed, and redacted it by name and email, and holds no withheld value.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Opaque identifier of the redaction. */
+					redactionId: components["schemas"]["RedactionId"];
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description The redaction's certificate. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/pdf": unknown;
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
 					headers: {
 						[name: string]: unknown;
 					};
@@ -11475,6 +11623,15 @@ export interface paths {
 			};
 			requestBody?: never;
 			responses: {
+				/** @description The owner's avatar image. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"image/webp": unknown;
+					};
+				};
 				/** @description Bad Request */
 				400: {
 					headers: {
@@ -11538,7 +11695,103 @@ export interface paths {
 			};
 			requestBody?: never;
 			responses: {
+				/** @description The owner's avatar image. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"image/webp": unknown;
+					};
+				};
 				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that [`Error`] renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — [`Error`] is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 *
+				 *     [`Error`]: crate::response::Error
+				 */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/certificates/{reference}": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Verify certificate
+		 * @description Verifies a redaction certificate by the reference printed on it (`CERT-48210375`), with no account: when and by whom it was issued, the SHA-256 of the redacted file, and how many findings were withheld and left visible, by label. A reader checks the file they were handed by comparing its `sha256sum` against `outputSha256`. It names no account, reason, policy, or document, and gives no digest of the original, which would let a holder of the redacted file confirm guesses at what was withheld. A reference no certificate has, or one whose certificate has passed its retention, is a 404.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description The certificate's reference, as printed on it: `CERT-48210375`. */
+					reference: components["schemas"]["CertificateReference"];
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description Response type for verifying a certificate by its reference.
+				 *
+				 *     What anyone holding a certificate can check without an account: that it was
+				 *     issued, when and by whom, for which redacted file, and how much it withheld.
+				 *     It names no account, reason, policy, or document, and gives no digest of the
+				 *     original.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["CertificateVerification"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that [`Error`] renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — [`Error`] is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 *
+				 *     [`Error`]: crate::response::Error
+				 */
 				400: {
 					headers: {
 						[name: string]: unknown;
@@ -11854,6 +12107,32 @@ export interface components {
 			 */
 			unreadCount: number;
 		};
+		/** @description What a reviewer decided about a finding, such as to suppress it. */
+		Action:
+			| {
+					/** @constant */
+					kind: "include";
+			  }
+			| {
+					/** @constant */
+					kind: "suppress";
+			  }
+			| {
+					/** @constant */
+					kind: "confirm";
+			  }
+			| {
+					/** @description The label it had. */
+					from: components["schemas"]["LabelRef"];
+					/** @constant */
+					kind: "relabel";
+					/** @description The label it was given. */
+					to: components["schemas"]["LabelRef"];
+			  }
+			| {
+					/** @constant */
+					kind: "relocate";
+			  };
 		/**
 		 * @description The typed payload of an audit-log activity, tagged by `type` with its params
 		 *     under `data` (the same `{type, data}` envelope the notification payload and
@@ -12124,12 +12403,57 @@ export interface components {
 			| "policy.updated"
 			| "policy.deleted";
 		/**
+		 * @description A modality analyzed, with the recognizers and enrichers that ran over it.
+		 *
+		 *     A modality with no recognizer had nothing search its parts for the labels
+		 *     in scope; what its format labels as hidden content (a metadata field, a
+		 *     comment under `FlagEverything`) is still found, as the policy says.
+		 */
+		Analyzed: {
+			/**
+			 * @description Each enricher whose output its recognizers searched (an OCR or
+			 *     speech-to-text model), in the order run. A
+			 *     [re-analysis](crate::Orchestrator::re_analyze) restores an earlier
+			 *     output rather than running the enricher again, and still lists it.
+			 */
+			enrichers: components["schemas"]["ComponentId"][];
+			/**
+			 * @description The modality's [name](elide_core::modality::Modality::NAME) (`text`,
+			 *     `image`).
+			 */
+			modality: string;
+			/** @description Each recognizer that searched its parts, in the order added. */
+			recognizers: components["schemas"]["ComponentId"][];
+		};
+		/**
 		 * @description The type of API token, for authentication and tracking.
 		 *
 		 *     Corresponds to the `API_TOKEN_TYPE` `PostgreSQL` enum and categorizes tokens
 		 *     by the client type they authenticate.
 		 */
 		ApiTokenType: "web" | "api" | "app";
+		AppliedReport: {
+			analyzed?: components["schemas"]["Analyzed"][];
+			engine?: string;
+			format?: string;
+			/** Format: uuid */
+			id: string;
+			in_scope?: components["schemas"]["LabelRef"][];
+			parts: (
+				| components["schemas"]["AudioReportPart"]
+				| components["schemas"]["ImageReportPart"]
+				| components["schemas"]["MetadataReportPart"]
+				| components["schemas"]["TabularReportPart"]
+				| components["schemas"]["TextReportPart"]
+			)[];
+			policy?: components["schemas"]["HiddenContentPolicy"];
+			source: components["schemas"]["AuditHash"];
+			stripped?: components["schemas"]["StrippedItem"][];
+			unanalyzed?: {
+				id: string[];
+				modality: string;
+			}[];
+		};
 		/** @description Request payload to approve a review: the redaction the reviewer endorses. */
 		ApproveWorkspaceReview: {
 			/**
@@ -12138,13 +12462,14 @@ export interface components {
 			 */
 			redactionId: components["schemas"]["RedactionId"];
 		};
-		ArtifactSet: {
+		Artifacts: {
 			parts: (
 				| components["schemas"]["AudioArtifactPart"]
 				| components["schemas"]["ImageArtifactPart"]
 				| components["schemas"]["TabularArtifactPart"]
 				| components["schemas"]["TextArtifactPart"]
 			)[];
+			source: components["schemas"]["AuditHash"];
 		};
 		/**
 		 * @description A fully-typed inference connection configuration, across every inference kind.
@@ -12173,14 +12498,14 @@ export interface components {
 		 *     shape's `with_*` builder, and let it convert into an `Attribution`:
 		 *
 		 *     ```
-		 *     # use elide_core::entity::audit::Attribution;
+		 *     # use elide_core::redaction::Attribution;
 		 *     let attribution: Attribution =
 		 *         Attribution::freeform("gdpr-art-17")
 		 *             .with_description("right to erasure")
 		 *             .into();
 		 *     ```
 		 *
-		 *     [`Selected`]: crate::entity::audit::AuditKind::Selected
+		 *     [`Selected`]: crate::audit::AuditKind::Selected
 		 */
 		Attribution:
 			| ({
@@ -12191,68 +12516,6 @@ export interface components {
 					/** @constant */
 					kind: "cited";
 			  } & components["schemas"]["CitedAttribution"]);
-		/**
-		 * @description A detection recognition missed.
-		 *
-		 *     Recorded on the report with human provenance, so it is never
-		 *     mistaken for an automatic hit, then redacted under the policy set
-		 *     like any other entity: an added label the policy does not cover
-		 *     is left alone.
-		 *
-		 *     Carries no entity id — the entity does not exist yet, and the
-		 *     engine mints one when the edit is applied, so a client cannot
-		 *     collide with a real detection or shadow an existing entity.
-		 */
-		AudioAdd: {
-			/** @description What the reviewer says this is. */
-			label: components["schemas"]["LabelRef"];
-			/**
-			 * @description Where it sits, in the coordinates of the part it joins.
-			 *
-			 *     Each medium addresses its own way: text a character range
-			 *     over the decoded stream, images a bounding box, audio a time
-			 *     span, tabular a row and column. A DOCX's
-			 *     `word/document.xml` text belongs to the document part
-			 *     itself, not to a nested one.
-			 *
-			 *     Text makes that a choice between two shapes. A caller with a
-			 *     decoded offset sends a [`Detected`] location, which always
-			 *     carries a span; one holding only raw file bytes or a
-			 *     rendered region — a reviewer selecting text in a PDF, say —
-			 *     sends a [`Marked`] one, which carries no span and is
-			 *     reverse-resolved by the engine. A location carrying neither a
-			 *     span nor an anchor is unrepresentable, so there is no
-			 *     names-nothing case to handle — a zero-length span is still a
-			 *     span, and still reports [`is_empty`].
-			 *
-			 *     The other three media have no such choice: their
-			 *     coordinates are the only way in.
-			 *
-			 *     [`Detected`]: elide::modality::text::Detected
-			 *     [`Marked`]: elide::modality::text::Marked
-			 *     [`is_empty`]: elide::modality::text::TextLocation::is_empty
-			 */
-			location: components["schemas"]["AudioLocation"];
-			/**
-			 * @description The part this belongs to, as a path: `["report.docx"]` for
-			 *     the document itself, `["report.docx", "word/media/image1.png"]`
-			 *     for media it embeds. `None` means the request's sole
-			 *     document, which is the common case and saves a caller
-			 *     naming what it already sent.
-			 *
-			 *     Nested media needs this: the report holds an embedded image
-			 *     as its own part, and an addition to one has nowhere to go
-			 *     without naming it. Text usually does not — a source
-			 *     reference already names the part it came from, alongside the
-			 *     raw range.
-			 *
-			 *     `None` is an error when the request carried several
-			 *     documents, since there is then no sole document to mean.
-			 */
-			part?: string[];
-			/** @description Why the reviewer made this edit, when they said. */
-			reason?: string;
-		};
 		/**
 		 * @description Detail of an annotation: what became known about an entity, not a decision.
 		 *
@@ -12301,7 +12564,7 @@ export interface components {
 		 *     [`kind`] carries the event-specific detail, who acted (read whatever the
 		 *     kind with [`actor`]), *and* the explanation of why the event happened.
 		 *
-		 *     Each event links to its [`parents`] by their [`hash`]: a birth event (a
+		 *     Each event links to its [`parents`] by their [`hash`]: an origin event (a
 		 *     recognition or a reviewer's inclusion) has no parents, a normal step has
 		 *     one, and a [fusion](crate::entity::Entity::fuse) has several. Its own
 		 *     [`hash`] folds the payload together with the parents' hashes, so altering
@@ -12312,8 +12575,8 @@ export interface components {
 		 *     event. The confidence *flowing in* is not stored: it is the parents'
 		 *     [`confidence`], recovered from the DAG.
 		 *
-		 *     [`AuditLog`]: crate::entity::audit::AuditLog
-		 *     [`AuditLog::verify`]: crate::entity::audit::AuditLog::verify
+		 *     [`AuditLog`]: crate::audit::AuditLog
+		 *     [`AuditLog::verify`]: crate::audit::AuditLog::verify
 		 *     [`kind`]: AuditEvent::kind
 		 *     [`actor`]: AuditEvent::actor
 		 *     [`parents`]: AuditEvent::parents
@@ -12334,7 +12597,7 @@ export interface components {
 			 *     Not publicly settable: only [`AuditLog`] assigns it, so a caller cannot
 			 *     forge a self-consistent event outside the recording path.
 			 *
-			 *     [`AuditLog`]: crate::entity::audit::AuditLog
+			 *     [`AuditLog`]: crate::audit::AuditLog
 			 */
 			hash: components["schemas"]["AuditHash"];
 			/**
@@ -12343,16 +12606,16 @@ export interface components {
 			 */
 			kind: components["schemas"]["AudioAuditKind"];
 			/**
-			 * @description The events this one follows, by their hash. Empty for a birth event, one
+			 * @description The events this one follows, by their hash. Empty for an origin event, one
 			 *     entry for a normal step, several for a fusion. Assigned by [`AuditLog`]
 			 *     when the event is recorded; read it through [`parents`](Self::parents).
 			 *
 			 *     Not publicly settable: the links are the tamper-evident structure, so
 			 *     only [`AuditLog::record`] / [`AuditLog::record_fusion`] assign them.
 			 *
-			 *     [`AuditLog`]: crate::entity::audit::AuditLog
-			 *     [`AuditLog::record`]: crate::entity::audit::AuditLog::record
-			 *     [`AuditLog::record_fusion`]: crate::entity::audit::AuditLog::record_fusion
+			 *     [`AuditLog`]: crate::audit::AuditLog
+			 *     [`AuditLog::record`]: crate::audit::AuditLog::record
+			 *     [`AuditLog::record_fusion`]: crate::audit::AuditLog::record_fusion
 			 */
 			parents: components["schemas"]["AuditHash"][];
 			/** @description When the event happened (UTC). */
@@ -12369,7 +12632,7 @@ export interface components {
 		 *     payload:
 		 *
 		 *     ```
-		 *     # use elide_core::entity::audit::AuditKind;
+		 *     # use elide_core::audit::AuditKind;
 		 *     # use elide_core::modality::text::Text;
 		 *     # fn show(kind: &AuditKind<Text>) {
 		 *     if let AuditKind::Redacted(redaction) = kind {
@@ -12471,7 +12734,7 @@ export interface components {
 		 *     its location and score.
 		 *
 		 *     The events form a **directed acyclic graph**, not a flat list. A recognizer
-		 *     records a birth event (no parents); each later step links to the event it
+		 *     records an origin event (no parents); each later step links to the event it
 		 *     follows; and a [fusion](crate::entity::Entity::fuse) links to *several* parents at
 		 *     once: the heads of the trails it combines. This is the true shape of a
 		 *     deduplicated entity: two recognizers are siblings, then a fusion joins them.
@@ -12504,20 +12767,97 @@ export interface components {
 		 *     collide with a real detection or shadow an existing entity.
 		 */
 		AudioEdit:
-			| ({
+			| {
 					/** @constant */
-					op: "add";
-			  } & components["schemas"]["AudioAdd"])
-			| ({
+					kind: "add";
+					/** @description What the reviewer says this is. */
+					label: components["schemas"]["LabelRef"];
+					/**
+					 * @description Where it sits, in the coordinates of the part it joins.
+					 *
+					 *     Each medium addresses its own way: text a character range
+					 *     over the decoded stream, images a bounding box, audio a time
+					 *     span, tabular a row and column. A DOCX's
+					 *     `word/document.xml` text belongs to the document part
+					 *     itself, not to a nested one.
+					 *
+					 *     Text makes that a choice between two shapes. A caller with a
+					 *     decoded offset sends a [`Detected`] location, which always
+					 *     carries a span; one holding only raw file bytes or a
+					 *     rendered region — a reviewer selecting text in a PDF, say —
+					 *     sends a [`Marked`] one, which carries no span and is
+					 *     reverse-resolved by the engine. A location carrying neither a
+					 *     span nor an anchor is unrepresentable, so there is no
+					 *     names-nothing case to handle — a zero-length span is still a
+					 *     span, and still reports [`is_empty`].
+					 *
+					 *     The other three media have no such choice: their
+					 *     coordinates are the only way in.
+					 *
+					 *     [`Detected`]: elide::modality::text::Detected
+					 *     [`Marked`]: elide::modality::text::Marked
+					 *     [`is_empty`]: elide::modality::text::TextLocation::is_empty
+					 */
+					location: components["schemas"]["AudioLocation"];
+					/**
+					 * @description The part this belongs to, as its path within the document:
+					 *     empty for the document's own content, `["word/media/image1.png"]`
+					 *     for media it embeds. Empty is the common case, and is left out
+					 *     of the wire form.
+					 *
+					 *     Nested media needs this: the report holds an embedded image
+					 *     as its own part, and an addition to one has nowhere to go
+					 *     without naming it. Text usually does not — a source
+					 *     reference already names the part it came from, alongside the
+					 *     raw range.
+					 */
+					part?: string[];
+					/**
+					 * @description Why the reviewer made this edit, when they said. The
+					 *     certificate shows it as written, to whoever the redacted document is
+					 *     handed: it should say why, never quote what was withheld.
+					 */
+					reason?: string;
+			  }
+			| {
+					/**
+					 * Format: uuid
+					 * @description The entity being corrected.
+					 */
+					id: string;
 					/** @constant */
-					op: "retag";
-			  } & components["schemas"]["AudioRetag"])
-			| ({
+					kind: "retag";
+					/** @description The corrected label, when recognition got it wrong. */
+					label?: components["schemas"]["LabelRef"];
+					/**
+					 * @description The corrected location, when the span clipped the value or
+					 *     ran past it.
+					 */
+					location?: components["schemas"]["AudioLocation"];
+					/**
+					 * @description Why the reviewer made this edit, when they said. The
+					 *     certificate shows it as written, to whoever the redacted document is
+					 *     handed: it should say why, never quote what was withheld.
+					 */
+					reason?: string;
+			  }
+			| {
+					/**
+					 * Format: uuid
+					 * @description The entity to leave alone.
+					 */
+					id: string;
 					/** @constant */
-					op: "suppress";
-			  } & components["schemas"]["Suppress"]);
+					kind: "suppress";
+					/**
+					 * @description Why the reviewer made this edit, when they said. The
+					 *     certificate shows it as written, to whoever the redacted document is
+					 *     handed: it should say why, never quote what was withheld.
+					 */
+					reason?: string;
+			  };
 		/**
-		 * @description Detected piece of sensitive information within some medium.
+		 * @description A detected piece of sensitive information, located in its modality.
 		 *
 		 *     Generic over the [`Modality`] `M`, which is what makes the model
 		 *     multimodal: a text pipeline yields `Entity<Text>`, an audio pipeline
@@ -12527,14 +12867,14 @@ export interface components {
 		 *     # The entity is its trail
 		 *
 		 *     Everything an entity says is what its [`audit`] trail records, read along
-		 *     the trail's [line](AuditLog::line) from its birth to its tip: its label,
+		 *     the trail's [line](AuditLog::line) from its origin to its tip: its label,
 		 *     location, and confidence, where it matched in the recognized text, its
 		 *     language and coreference cluster, whether detection dropped it or a
 		 *     reviewer suppressed it, and the operator picked and applied. The fields are that reading, kept as it
 		 *     changes: an entity changes only by recording an event, and an entity read
 		 *     back whose fields disagree with its trail is refused.
 		 *
-		 *     A recognizer emits an entity born from a single recognition
+		 *     A recognizer emits an entity started by a single recognition
 		 *     [`AuditEvent`] (its own finding). When several recognizers find the same
 		 *     thing, a fusion step (in `elide-detection`) combines their entities into
 		 *     one: the survivor's [`location`] and [`confidence`] are the *fused*
@@ -12542,7 +12882,7 @@ export interface components {
 		 *     retained in its audit trail.
 		 *
 		 *     [`Location`]: Modality::Location
-		 *     [`AuditEvent`]: crate::entity::audit::AuditEvent
+		 *     [`AuditEvent`]: crate::audit::AuditEvent
 		 *     [`audit`]: Entity::audit
 		 *     [`location`]: Entity::location
 		 *     [`confidence`]: Entity::confidence
@@ -12643,7 +12983,7 @@ export interface components {
 		/**
 		 * @description A reviewer's inclusion: an entity at `location` that detection missed.
 		 *
-		 *     A false negative. It starts the entity's trail, never follows a birth, and
+		 *     A false negative. It starts the entity's trail, never follows an origin, and
 		 *     the entity is redacted like any detected one.
 		 */
 		AudioIncluded: {
@@ -12766,19 +13106,22 @@ export interface components {
 		 * @description The redaction *execution*: the entity was hidden as a [`Selected`] event
 		 *     decided.
 		 *
-		 *     It records the location the operator wrote.
+		 *     It records how much what the operator wrote leaks, and where it wrote.
 		 *
-		 *     It names that selection event by its hash, so which operator ran, why, and
-		 *     how much its output leaks are read from the decision itself, see
-		 *     [`AuditLog::applied_selection`]. [`AuditLog::verify`] checks the link names
+		 *     It names that selection event by its hash, so which operator ran and why
+		 *     are read from the decision itself, see [`AuditLog::applied_selection`]. Its
+		 *     own leak profile is the treatment that ran, which can leak less than the
+		 *     decision's when the operator has a fallback. [`AuditLog::verify`] checks the link names
 		 *     an earlier selection event on the same trail. `location` is where the
 		 *     operator wrote: the entity's location, with a mark resolved to the span it
 		 *     covers.
 		 *
-		 *     [`AuditLog::applied_selection`]: crate::entity::audit::AuditLog::applied_selection
-		 *     [`AuditLog::verify`]: crate::entity::audit::AuditLog::verify
+		 *     [`AuditLog::applied_selection`]: crate::audit::AuditLog::applied_selection
+		 *     [`AuditLog::verify`]: crate::audit::AuditLog::verify
 		 */
 		AudioRedacted: {
+			/** @description How much what the operator wrote leaks about the original. */
+			leak_profile: components["schemas"]["LeakProfile"];
 			/** @description Where the operator wrote. */
 			location: components["schemas"]["AudioLocation"];
 			/** @description The hash of the [`Selected`] event this redaction applied. */
@@ -12855,119 +13198,54 @@ export interface components {
 			modality: "audio";
 		};
 		/**
-		 * @description Correct what an existing detection *is* or *covers*, then redact
-		 *     it under the policy set as corrected.
+		 * @description What analyze found in one document, as amended by review.
 		 *
-		 *     A reviewer fixing recognition's mistake rather than overriding
-		 *     its consequence. Retagging into a label the policy does not cover
-		 *     leaves the entity alone, exactly as if it had been detected that
-		 *     way — which is why it is auditable rather than a mutable field.
-		 */
-		AudioRetag: {
-			/**
-			 * Format: uuid
-			 * @description The entity being corrected.
-			 */
-			id: string;
-			/** @description The corrected label, when recognition got it wrong. */
-			label?: components["schemas"]["LabelRef"];
-			/**
-			 * @description The corrected location, when the span clipped the value or
-			 *     ran past it.
-			 */
-			location?: components["schemas"]["AudioLocation"];
-			/** @description Why the reviewer made this edit, when they said. */
-			reason?: string;
-		};
-		/**
-		 * @description What detection found in one document.
+		 *     [`Serialize`] but not `Deserialize`: one is read back through
+		 *     [`Schema::read`], which checks it against the digest it had when
+		 *     written and reads its report's modalities under the host's
+		 *     registry. [`Schema::json_schema`] describes it under that
+		 *     registry, its own `JsonSchema` under [`Schema::builtin`].
 		 *
-		 *     Wraps elide's [`Report`] with what anonymize replays and elide
-		 *     does not model: the recognition [`DocumentContext`] the entities
-		 *     were scored against, the vocabularies the request introduced, how
-		 *     the document decoded, and which recognizers it selected.
-		 *
-		 *     Reviewer edits are not here. They are the caller's own input,
-		 *     applied to the report before anonymize
-		 *     ([`EditSet::apply`](crate::entity::EditSet::apply)), so an audit
-		 *     carries what analysis found *as amended* rather than the
-		 *     amendments themselves.
-		 *
-		 *     # Serialization
-		 *
-		 *     [`Serialize`] but deliberately **not** `Deserialize`: reading
-		 *     one back checks it against its digest, so it returns through
-		 *     [`Audit::restore`], which takes the digest it had when written.
-		 *
-		 *     # Schema
-		 *
-		 *     Generate under the **serialize** contract
-		 *     ([`SchemaSettings::for_serialize`]). Fields that are
-		 *     `skip_serializing_if` are optional only under that contract —
-		 *     `schema_for!` defaults to deserialize and declares them
-		 *     required, so a generated client would reject responses this
-		 *     crate really emits.
-		 *
-		 *     [`Report`]: elide::Report
-		 *     [`SchemaSettings::for_serialize`]: schemars::generate::SchemaSettings::for_serialize
+		 *     [`Schema::read`]: elide::schema::Schema::read
+		 *     [`Schema::json_schema`]: elide::schema::Schema::json_schema
+		 *     [`Schema::builtin`]: elide::schema::Schema::builtin
 		 */
 		Audit: {
+			/** @description What anonymize runs under again. */
+			replay: components["schemas"]["Replay"];
 			/**
-			 * @description How this document was decoded when it was analyzed.
+			 * @description The detections, each with its provenance.
 			 *
-			 *     Carried back so anonymize decodes identically: the entity
-			 *     offsets below are stored against the first decode, and a
-			 *     differently-rendered second one would not line up.
+			 *     Read it through [`Report::parts`], and change it only through
+			 *     a review: [`EditSet::apply`] records each decision on the
+			 *     entities it touches.
+			 *
+			 *     [`EditSet::apply`]: crate::review::EditSet::apply
 			 */
-			codec: components["schemas"]["CodecParams"];
-			/**
-			 * @description What the caller asserted when this document was analyzed:
-			 *     languages, jurisdictions, document tags.
-			 *
-			 *     Carried back so [`Engine::anonymize`] compiles against the
-			 *     same vocabulary analyze used, and re-decodes under the same
-			 *     codec configuration, without the caller re-passing it.
-			 *
-			 *     [`Engine::anonymize`]: crate::Engine::anonymize
-			 */
-			context: components["schemas"]["DocumentContext"];
-			/**
-			 * @description The vocabularies this request introduced: labels elide does
-			 *     not ship, and how they were found.
-			 *
-			 *     Carried back for the same reason [`context`] is. Anonymize
-			 *     compiles its catalog afresh, and a custom label missing
-			 *     from it resolves to nothing — the entity would be detected
-			 *     and then silently not redacted.
-			 *
-			 *     [`context`]: Audit::context
-			 */
-			recognition?: components["schemas"]["Recognition"][];
-			/**
-			 * @description The detections: elide's own report, every document and the
-			 *     parts nested in one, each entity carrying its provenance
-			 *     chain.
-			 *
-			 *     Read it through [`Report::part`] and change it only through a
-			 *     review: [`EditSet::apply`] records each reviewer decision on
-			 *     the entities it touches.
-			 *
-			 *     [`Report`]: elide::Report
-			 *     [`Report::part`]: elide::Report::part
-			 *     [`EditSet::apply`]: crate::entity::EditSet::apply
-			 */
-			report: components["schemas"]["Report"];
-			/**
-			 * @description Which recognizers this request selected.
-			 *
-			 *     Carried back for the same reason [`codec`] is. Anonymize
-			 *     compiles its analyzers afresh, and a lineup narrower than
-			 *     the one analyze detected with would leave an entity found
-			 *     and then silently not redacted.
-			 *
-			 *     [`codec`]: Audit::codec
-			 */
-			selection?: components["schemas"]["ComponentSelection"];
+			report: {
+				analyzed?: components["schemas"]["Analyzed"][];
+				engine?: string;
+				format?: string;
+				/** Format: uuid */
+				id: string;
+				in_scope?: components["schemas"]["LabelRef"][];
+				parts: (
+					| components["schemas"]["AudioReportPart"]
+					| components["schemas"]["ImageReportPart"]
+					| components["schemas"]["MetadataReportPart"]
+					| components["schemas"]["TabularReportPart"]
+					| components["schemas"]["TextReportPart"]
+				)[];
+				policy?: components["schemas"]["HiddenContentPolicy"];
+				source: components["schemas"]["AuditHash"];
+				stripped?: components["schemas"]["StrippedItem"][];
+				unanalyzed?: {
+					id: string[];
+					modality: string;
+				}[];
+			};
+			/** @description The file the detections were read from. */
+			source: components["schemas"]["Source"];
 		};
 		/**
 		 * @description A 32-byte BLAKE3 digest that links and verifies an audit trail's events.
@@ -12977,11 +13255,11 @@ export interface components {
 		 *     every event downstream of it. Displays and (with the `serde` feature)
 		 *     (de)serializes as lowercase hex, and [parses](FromStr) back from it.
 		 *
-		 *     The all-zero hash is [`GENESIS`](AuditHash::GENESIS), the link a birth event
+		 *     The all-zero hash is [`GENESIS`](AuditHash::GENESIS), the link an origin event
 		 *     (one with no parents) chains from.
 		 *
-		 *     [`AuditLog`]: crate::entity::audit::AuditLog
-		 *     [`AuditEvent`]: crate::entity::audit::AuditEvent
+		 *     [`AuditLog`]: crate::audit::AuditLog
+		 *     [`AuditEvent`]: crate::audit::AuditEvent
 		 */
 		AuditHash: string;
 		/**
@@ -13095,25 +13373,128 @@ export interface components {
 			recognizer: components["schemas"]["ComponentId"];
 		};
 		/**
-		 * @description The coarse group a [`Label`] belongs to, like `financial` or `health`.
+		 * @description What one anonymize withheld from a document, the files it read
+		 *     and wrote, and the policies it ran under.
 		 *
-		 *     For organizing detected entities by kind (`financial`, `health`, `identity`,
-		 *     …).
+		 *     Issued by the engine's anonymize. It holds none of the values
+		 *     withheld, so it can be handed to whoever receives the redacted
+		 *     file: a court, a records requester, a regulator.
 		 *
-		 *     A category answers "what *sort* of information is this" at a display level:
-		 *     a consumer groups a redaction audit into sections by category. It is
-		 *     distinct from a label's [`tags`], which are cross-cutting sensitivity
-		 *     markers (`pii`, `phi`, `pci`) a label may carry several of; a label has at
-		 *     most **one** category. Built-in labels ship with a category; a custom
-		 *     [`Label`] has none unless one is set.
+		 *     Each part can be checked against what it describes: the
+		 *     [document](Self::document)'s digests against the files, each
+		 *     [policy](Self::policies)'s digest against the policy, and the
+		 *     [redaction](Self::redaction)'s report digest against the stored
+		 *     [`AppliedReport`].
 		 *
-		 *     The value is an open, lowercase `snake_case` identifier, so a custom label
-		 *     can define its own category rather than being confined to the shipped set.
-		 *
-		 *     [`Label`]: super::Label
-		 *     [`tags`]: super::Label::tags
+		 *     [`AppliedReport`]: elide::report::AppliedReport
 		 */
-		Category: string;
+		Certificate: {
+			/**
+			 * @description What the caller asserted about the document when it was
+			 *     analyzed: its languages, jurisdictions, and the request's
+			 *     purpose, audience, and tags.
+			 */
+			context: components["schemas"]["DocumentContext"];
+			/** @description The file anonymize read, and the file it wrote. */
+			document: components["schemas"]["DocumentRecord"];
+			/** @description When the certificate was issued: when anonymize finished. */
+			issued_at: string;
+			/**
+			 * @description Every policy anonymize ran under, in the order it was given
+			 *     them.
+			 */
+			policies: components["schemas"]["PolicyRecord"][];
+			/**
+			 * @description Who ran the redaction, as the caller named them when they
+			 *     asked for it.
+			 */
+			redacted_by: string;
+			/**
+			 * @description What was withheld and left visible, and why: elide's
+			 *     certificate, naming the applied report it was read from by id
+			 *     and digest.
+			 */
+			redaction: components["schemas"]["Certificate2"];
+		};
+		/**
+		 * @description What an applied report withheld, what it left visible, and why.
+		 *
+		 *     The review behind both is in its [decisions](Self::decisions).
+		 *
+		 *     It holds none of the values withheld, and no digest of the original they
+		 *     could be confirmed against. Built by [`AppliedReport::certificate`], it
+		 *     names the report it was read from by [id](Self::report) and
+		 *     [digest](Self::digest), so it can be checked against that report. Its
+		 *     entries are ordered by part, then by where they sit in the part.
+		 *
+		 *     It does not say how far the redaction reached (the labels in scope, what
+		 *     analyzed each modality, the parts nothing analyzed): that stays on the
+		 *     applied report it names, for the issuer to attest to if it chooses.
+		 *
+		 *     [`AppliedReport::certificate`]: crate::report::AppliedReport::certificate
+		 */
+		Certificate2: {
+			/** @description Each decision a reviewer made about a finding, in the order made. */
+			decisions: components["schemas"]["Decision"][];
+			/** @description The [digest](crate::report::AppliedReport::digest) of that applied report. */
+			digest: components["schemas"]["AuditHash"];
+			/** @description Each finding the output leaves visible, with why. */
+			disclosed: components["schemas"]["Disclosed"][];
+			/** @description When its last finding was redacted, or `None` when none was. */
+			redacted_at?: string;
+			/**
+			 * Format: uuid
+			 * @description The identity of the report the certificate was read from.
+			 */
+			report: string;
+			/**
+			 * @description The hidden content stripped from the document, by item. It names no
+			 *     part: a part stripped whole is not in the output, and its name could
+			 *     tell the recipient what it held.
+			 */
+			stripped: components["schemas"]["Stripped"][];
+			/** @description Each finding the output hides, with the operator that hid it. */
+			withheld: components["schemas"]["Withheld"][];
+		};
+		/** @description Path parameters for verifying a certificate by its public reference. */
+		CertificatePathParams: {
+			/** @description The certificate's reference, as printed on it: `CERT-48210375`. */
+			reference: components["schemas"]["CertificateReference"];
+		};
+		/**
+		 * @description A certificate's public reference: `CERT-` and its eight-digit number.
+		 * @example CERT-48210375
+		 */
+		CertificateReference: string;
+		/**
+		 * @description Response type for verifying a certificate by its reference.
+		 *
+		 *     What anyone holding a certificate can check without an account: that it was
+		 *     issued, when and by whom, for which redacted file, and how much it withheld.
+		 *     It names no account, reason, policy, or document, and gives no digest of the
+		 *     original.
+		 */
+		CertificateVerification: {
+			/** @description How many findings were left visible, by label. */
+			disclosed: {
+				[key: string]: number;
+			};
+			/** @description When it was issued. */
+			issuedAt: string;
+			/** @description Who issued it. */
+			issuer: string;
+			/**
+			 * @description The SHA-256 of the redacted file, as 64 lowercase hex digits: what
+			 *     `sha256sum` prints for the file handed over.
+			 */
+			outputSha256: string;
+			/** @description The certificate's reference. */
+			reference: components["schemas"]["CertificateReference"];
+			/** @description How many findings were withheld, by label. */
+			withheld: {
+				[key: string]: number;
+			};
+		};
 		/**
 		 * @description A [`Cited`](Attribution::Cited) rationale: an authority and a citation in
 		 *     it.
@@ -13147,6 +13528,11 @@ export interface components {
 		 *       number. Same rendering in every language.
 		 *
 		 *     Round-trips through serde as whichever form the caller wrote.
+		 *
+		 *     Read strictly: an object holding `format` is a format template
+		 *     and holds nothing else, so `{"format": "{n}+", "french": "…"}` is
+		 *     refused rather than read as a template that drops `french`, or as
+		 *     a two-language map keyed `format` and `french`.
 		 */
 		ClampBucket:
 			| string
@@ -13176,7 +13562,7 @@ export interface components {
 			 *     misread a TSV or semicolon-delimited file, so pass the byte
 			 *     when the format is known.
 			 */
-			csvDelimiter?: number;
+			csv_delimiter?: number;
 			/**
 			 * @description Whether a CSV's first row is its header.
 			 *
@@ -13187,7 +13573,7 @@ export interface components {
 			 *     dropped.
 			 * @default true
 			 */
-			csvHasHeaders?: boolean;
+			csv_has_headers?: boolean;
 			/**
 			 * @description How container formats carrying both a text layer and page
 			 *     images treat OCR.
@@ -13197,7 +13583,7 @@ export interface components {
 			 *       "kind": "auto"
 			 *     }
 			 */
-			rasterMode?: components["schemas"]["RasterMode"];
+			raster_mode?: components["schemas"]["RasterMode"];
 		};
 		/**
 		 * @description A color as 8-bit RGB, like the fill of a block redaction.
@@ -13264,38 +13650,6 @@ export interface components {
 			version: string;
 		};
 		/**
-		 * @description The names or tags a selection runs: at least one.
-		 *
-		 *     An empty list would select nothing, and a request that can detect
-		 *     nothing is a mistake rather than a request for an empty report,
-		 *     so there is no empty value: [`new`](Self::new) returns [`None`]
-		 *     for one, and reading one is refused.
-		 */
-		ComponentKeys: string[];
-		/**
-		 * @description Which of the available components one request wants to run.
-		 *
-		 *     Empty by default, meaning every component the caller has
-		 *     available. A request that expresses no opinion gets full
-		 *     detection — the opposite would let an omitted field quietly
-		 *     disable redaction.
-		 */
-		ComponentSelection: {
-			/**
-			 * @description Names or tags to run, or [`None`] for all available.
-			 *
-			 *     Never an empty list: [`ComponentKeys`] holds at least one.
-			 */
-			only?: components["schemas"]["ComponentKeys"];
-			/**
-			 * @description Names or tags to skip, applied after `only`.
-			 *
-			 *     Lets a caller run everything but one component without
-			 *     enumerating the rest.
-			 */
-			skip?: string[];
-		};
-		/**
 		 * Format: float
 		 * @description How sure a detection is: a score in the closed range `0.0..=1.0`.
 		 *
@@ -13309,13 +13663,13 @@ export interface components {
 		 *     *cutoff* configured to filter scores. Compare the two with
 		 *     [`ConfidenceThreshold::passes`].
 		 *
-		 *     [`AuditEvent`]: crate::entity::audit::AuditEvent
+		 *     [`AuditEvent`]: crate::audit::AuditEvent
 		 *     [`Entity`]: crate::entity::Entity
 		 */
 		Confidence: number;
 		/**
 		 * Format: float
-		 * @description Minimum-confidence cutoff in the closed range `0.0..=1.0`.
+		 * @description A minimum-confidence cutoff in the closed range `0.0..=1.0`.
 		 *
 		 *     A [`Confidence`] at or above the threshold *passes*; below it is
 		 *     filtered out. Kept a separate type from [`Confidence`] so a cutoff
@@ -13659,25 +14013,20 @@ export interface components {
 			 */
 			label: components["schemas"]["LabelRef"];
 			/**
+			 * @description What to match on, tagged by `kind`:
+			 *     `{ "kind": "pattern", "pattern": "..." }` or
+			 *     `{ "kind": "terms", "terms": [...] }`. Nested rather than
+			 *     flattened into the matcher, so a matcher rejects a field it
+			 *     does not know.
+			 */
+			match_on: components["schemas"]["MatchOn"];
+			/**
 			 * @description Human-readable name, recorded in the audit as the
 			 *     recognizer that found the entity, so a trail distinguishes
 			 *     a caller's matcher from a shipped pattern.
 			 */
 			name: string;
-		} & (
-			| {
-					/** @constant */
-					kind: "pattern";
-					/** @description The expression, in `regex` crate syntax. */
-					pattern: string;
-			  }
-			| {
-					/** @constant */
-					kind: "terms";
-					/** @description The literals to scan for. */
-					terms: string[];
-			  }
-		);
+		};
 		/**
 		 * @description The coarseness a [`GeneralizeDate`] reduces a date/timestamp to.
 		 *
@@ -13701,19 +14050,41 @@ export interface components {
 		 * @description A `from`/`to` day range (inclusive), both optional. Flatten it into an
 		 *     endpoint's query struct with `#[serde(flatten)]`, or use it directly when the
 		 *     range is the only parameter.
+		 *
+		 *     Each endpoint documents what an absent bound means:
+		 *     [`resolve`](Self::resolve) fills defaults and caps the width, while
+		 *     [`resolve_optional_bounds`](Self::resolve_optional_bounds) leaves it unbounded.
 		 */
 		DateWindow: {
 			/**
 			 * Format: date
-			 * @description First day of the range (inclusive), `YYYY-MM-DD`. Defaults so the range
-			 *     spans the last `DEFAULT_WINDOW_DAYS` days through `to`.
+			 * @description First day of the range (inclusive), `YYYY-MM-DD`. See the endpoint for
+			 *     what an absent `from` means.
 			 */
 			from?: string;
 			/**
 			 * Format: date
-			 * @description Last day of the range (inclusive), `YYYY-MM-DD`. Defaults to today (UTC).
+			 * @description Last day of the range (inclusive), `YYYY-MM-DD`. See the endpoint for
+			 *     what an absent `to` means.
 			 */
 			to?: string;
+		};
+		/** @description A reviewer's decision about one finding: what, by whom, and when. */
+		Decision: {
+			/** @description What they decided. */
+			action: components["schemas"]["Action"];
+			/** @description When they decided. */
+			at: string;
+			/** @description The reviewer. */
+			by: string;
+			/**
+			 * Format: uuid
+			 * @description The [id](super::Finding::id) of the finding, withheld or disclosed in the same
+			 *     certificate.
+			 */
+			id: string;
+			/** @description Their reason, when they gave one. */
+			reason?: components["schemas"]["Attribution"];
 		};
 		/**
 		 * @description Request to delete several documents in one call.
@@ -13903,6 +14274,44 @@ export interface components {
 		};
 		/** @description Sort order direction. */
 		Direction: "ascending" | "descending";
+		/** @description A finding the output leaves visible, and why it was not hidden. */
+		Disclosed: {
+			/**
+			 * Format: uuid
+			 * @description The entity's id, which names its trail in the applied report and ties
+			 *     together the entries about it.
+			 */
+			id: string;
+			/** @description The finding's label. */
+			label: components["schemas"]["LabelRef"];
+			/**
+			 * Format: uint32
+			 * @description The 1-based page, for a paged part.
+			 */
+			page?: number;
+			/** @description The part the finding is in. */
+			part: string[];
+			/** @description Why it is visible. */
+			why: components["schemas"]["Disclosure"];
+		};
+		/** @description Why a finding is left visible: suppressed, kept, or unmatched. */
+		Disclosure:
+			| {
+					/** @constant */
+					kind: "suppressed";
+			  }
+			| {
+					/** @constant */
+					kind: "kept";
+					/** @description The policy's decision. */
+					selection: components["schemas"]["Selected"];
+			  }
+			| {
+					/** @constant */
+					kind: "unmatched";
+			  };
+		/** @description What happens to one kind of hidden content: stripped, scanned, or flagged. */
+		Disposition: "keep_only_essential" | "scan_as_content" | "flag_everything";
 		/** @description Params of a document activity (`document.*`). */
 		DocumentActivityParams: {
 			/**
@@ -13960,6 +14369,30 @@ export interface components {
 		/** @description A user-facing document modality bucket. */
 		DocumentModality: "text" | "tabular" | "image" | "audio";
 		/**
+		 * @description The file a certificate vouches for: the one anonymize read, and
+		 *     the one it wrote.
+		 */
+		DocumentRecord: {
+			/** @description The MIME type the caller gave, if any. */
+			content_type?: string;
+			/** @description The name the caller gave the file anonymize read. */
+			name: string;
+			/** @description The digest of the redacted file anonymize wrote. */
+			output: components["schemas"]["Sha256"];
+			/**
+			 * @description The digest of the file anonymize read, sealed with a salt
+			 *     the issuer keeps: SHA-256 of the salt's 32 bytes followed by
+			 *     the file.
+			 *
+			 *     Not the plain digest: the recipient knows all of the file
+			 *     but the values withheld, and could confirm a guess at one
+			 *     against it. Whoever the issuer gives the salt (64 hex digits)
+			 *     and the file can check it with
+			 *     `{ printf %s "$SALT" | xxd -r -p; cat file; } | sha256sum`.
+			 */
+			sealed: components["schemas"]["Sha256"];
+		};
+		/**
 		 * Format: uint16
 		 * @description Dots-per-inch resolution for rasterizing vector content.
 		 *
@@ -13980,7 +14413,7 @@ export interface components {
 		 *     leaves it alone unless a reviewer confirms it, see
 		 *     [`AuditLog::is_suppressed`].
 		 *
-		 *     [`AuditLog::is_suppressed`]: crate::entity::audit::AuditLog::is_suppressed
+		 *     [`AuditLog::is_suppressed`]: crate::audit::AuditLog::is_suppressed
 		 */
 		Dropped: {
 			/** @description The layer that dropped it. */
@@ -14013,11 +14446,13 @@ export interface components {
 			text?: components["schemas"]["TextEdit"][];
 		};
 		/**
-		 * @description Request payload to set a detection's accumulated reviewer edits.
+		 * @description Request payload to set a detection's reviewer edits.
 		 *
 		 *     The edits (suppress a false positive, retag a detection, add one the analysis
 		 *     missed) persist on the detection and are layered over its base analysis at redact
-		 *     time, so they survive between redactions. Omit `edits` to clear them.
+		 *     time, so they survive between redactions. They replace the detection's edits as a
+		 *     whole: a decision left unchanged keeps its author, and a new or changed one is
+		 *     credited to the caller. Omit `edits` to clear them.
 		 */
 		EditWorkspaceDetection: {
 			/**
@@ -14030,8 +14465,8 @@ export interface components {
 			 */
 			editSetRev: number;
 			/**
-			 * @description The reviewer edits to persist, grouped by modality. Omit to clear the
-			 *     detection's stored edits.
+			 * @description The detection's full set of reviewer edits, grouped by modality: every
+			 *     `edit` of the detection's `edits`, revised. Omit to clear them.
 			 */
 			edits?: components["schemas"]["EditSet"];
 		};
@@ -14274,7 +14709,11 @@ export interface components {
 			 * @description The item's entity id, as analyze reported it.
 			 */
 			id: string;
-			/** @description Why the reviewer decided so, when they said. */
+			/**
+			 * @description Why the reviewer decided so, when they said. The
+			 *     certificate shows it as written, to whoever the redacted document is
+			 *     handed: it should say why, never quote what was withheld.
+			 */
 			reason?: string;
 		};
 		/** @description Item-by-item decisions about hidden content. */
@@ -14324,7 +14763,7 @@ export interface components {
 		 * @description A reviewer's decisions about one document's hidden content.
 		 *
 		 *     On the wire either `{"choose": {"remove": [...], "keep": [...]}}`
-		 *     or `{"removeAll": {...}}`, never both: removing every item and
+		 *     or `{"remove_all": {...}}`, never both: removing every item and
 		 *     keeping one answer the same question differently.
 		 *
 		 *     Empty by default: with no decision, anonymize removes exactly
@@ -14335,7 +14774,7 @@ export interface components {
 					choose: components["schemas"]["HiddenChoices"];
 			  }
 			| {
-					removeAll: components["schemas"]["RemoveAll"];
+					remove_all: components["schemas"]["RemoveAll"];
 			  };
 		/**
 		 * @description The kind of a [`HiddenContent`] item, for choosing what to do with it.
@@ -14354,6 +14793,61 @@ export interface components {
 			| "remnant"
 			| "unextracted"
 			| "embedded_object";
+		/**
+		 * @description What a codec does with the content a reader of the document never sees.
+		 *
+		 *     A document carries two kinds of content. Visible content (body text,
+		 *     pixels, cells, speech) is always kept and redacted through detection.
+		 *     Hidden content is handled at decode, before detection runs, so detection
+		 *     sees exactly what will ship. Only two kinds of hidden content are a choice,
+		 *     because only for these do reasonable callers want different outcomes:
+		 *
+		 *     - [`metadata`](Self::metadata): document properties, EXIF and XMP, audio
+		 *       tags, HTML `<meta>` fields;
+		 *     - [`collaboration`](Self::collaboration): comments, tracked revisions,
+		 *       annotations.
+		 *
+		 *     Everything else hidden is handled the same way whatever the policy:
+		 *     previews and thumbnails, external references, active content (scripts,
+		 *     macros, add-ins), and editor fingerprints are always stripped; an embedded
+		 *     object is decoded and redacted as content when a codec can read it and
+		 *     stripped when none can; and structure a codec does not recognize rejects
+		 *     the document.
+		 *
+		 *     A format may honour only the stripping choice for a kind it does not
+		 *     model as content: it then strips that kind whatever the policy, and
+		 *     records what it stripped, so asking to scan or flag it is not a guarantee
+		 *     that it is kept. Each such format's documentation says so.
+		 */
+		HiddenContentPolicy: {
+			/**
+			 * @description What to do with collaboration content.
+			 *
+			 *     [`KeepOnlyEssential`](Disposition::KeepOnlyEssential) produces the final
+			 *     visible document: tracked insertions are accepted (their text kept),
+			 *     tracked deletions applied, and comments and annotations dropped with
+			 *     their authors. [`ScanAsContent`](Disposition::ScanAsContent) keeps them
+			 *     and detects in their text like body text.
+			 *     [`FlagEverything`](Disposition::FlagEverything) also makes each
+			 *     comment, author, and tracked deletion an entity of its own.
+			 * @default keep_only_essential
+			 */
+			collaboration?: components["schemas"]["Disposition"];
+			/**
+			 * @description What to do with document metadata.
+			 *
+			 *     [`KeepOnlyEssential`](Disposition::KeepOnlyEssential) keeps only the
+			 *     fields the format needs to render correctly (an image's orientation and
+			 *     colour profile, an HTML page's character set).
+			 *     [`ScanAsContent`](Disposition::ScanAsContent) keeps the fields the
+			 *     format labels (a location, an author, a device) and strips the rest;
+			 *     each labelled field is an entity when the request's catalog declares its
+			 *     label. [`FlagEverything`](Disposition::FlagEverything) makes every
+			 *     labelled field an entity.
+			 * @default keep_only_essential
+			 */
+			metadata?: components["schemas"]["Disposition"];
+		};
 		/**
 		 * @description Which account-identifier labels §164.514(b)(2)(i)(J) covers.
 		 *
@@ -14436,68 +14930,6 @@ export interface components {
 		 */
 		IdentityProvider: "password" | "google" | "microsoft";
 		/**
-		 * @description A detection recognition missed.
-		 *
-		 *     Recorded on the report with human provenance, so it is never
-		 *     mistaken for an automatic hit, then redacted under the policy set
-		 *     like any other entity: an added label the policy does not cover
-		 *     is left alone.
-		 *
-		 *     Carries no entity id — the entity does not exist yet, and the
-		 *     engine mints one when the edit is applied, so a client cannot
-		 *     collide with a real detection or shadow an existing entity.
-		 */
-		ImageAdd: {
-			/** @description What the reviewer says this is. */
-			label: components["schemas"]["LabelRef"];
-			/**
-			 * @description Where it sits, in the coordinates of the part it joins.
-			 *
-			 *     Each medium addresses its own way: text a character range
-			 *     over the decoded stream, images a bounding box, audio a time
-			 *     span, tabular a row and column. A DOCX's
-			 *     `word/document.xml` text belongs to the document part
-			 *     itself, not to a nested one.
-			 *
-			 *     Text makes that a choice between two shapes. A caller with a
-			 *     decoded offset sends a [`Detected`] location, which always
-			 *     carries a span; one holding only raw file bytes or a
-			 *     rendered region — a reviewer selecting text in a PDF, say —
-			 *     sends a [`Marked`] one, which carries no span and is
-			 *     reverse-resolved by the engine. A location carrying neither a
-			 *     span nor an anchor is unrepresentable, so there is no
-			 *     names-nothing case to handle — a zero-length span is still a
-			 *     span, and still reports [`is_empty`].
-			 *
-			 *     The other three media have no such choice: their
-			 *     coordinates are the only way in.
-			 *
-			 *     [`Detected`]: elide::modality::text::Detected
-			 *     [`Marked`]: elide::modality::text::Marked
-			 *     [`is_empty`]: elide::modality::text::TextLocation::is_empty
-			 */
-			location: components["schemas"]["ImageLocation"];
-			/**
-			 * @description The part this belongs to, as a path: `["report.docx"]` for
-			 *     the document itself, `["report.docx", "word/media/image1.png"]`
-			 *     for media it embeds. `None` means the request's sole
-			 *     document, which is the common case and saves a caller
-			 *     naming what it already sent.
-			 *
-			 *     Nested media needs this: the report holds an embedded image
-			 *     as its own part, and an addition to one has nowhere to go
-			 *     without naming it. Text usually does not — a source
-			 *     reference already names the part it came from, alongside the
-			 *     raw range.
-			 *
-			 *     `None` is an error when the request carried several
-			 *     documents, since there is then no sole document to mean.
-			 */
-			part?: string[];
-			/** @description Why the reviewer made this edit, when they said. */
-			reason?: string;
-		};
-		/**
 		 * @description Detail of an annotation: what became known about an entity, not a decision.
 		 *
 		 *     Each field that is set gives the entity that value; one left unset keeps
@@ -14545,7 +14977,7 @@ export interface components {
 		 *     [`kind`] carries the event-specific detail, who acted (read whatever the
 		 *     kind with [`actor`]), *and* the explanation of why the event happened.
 		 *
-		 *     Each event links to its [`parents`] by their [`hash`]: a birth event (a
+		 *     Each event links to its [`parents`] by their [`hash`]: an origin event (a
 		 *     recognition or a reviewer's inclusion) has no parents, a normal step has
 		 *     one, and a [fusion](crate::entity::Entity::fuse) has several. Its own
 		 *     [`hash`] folds the payload together with the parents' hashes, so altering
@@ -14556,8 +14988,8 @@ export interface components {
 		 *     event. The confidence *flowing in* is not stored: it is the parents'
 		 *     [`confidence`], recovered from the DAG.
 		 *
-		 *     [`AuditLog`]: crate::entity::audit::AuditLog
-		 *     [`AuditLog::verify`]: crate::entity::audit::AuditLog::verify
+		 *     [`AuditLog`]: crate::audit::AuditLog
+		 *     [`AuditLog::verify`]: crate::audit::AuditLog::verify
 		 *     [`kind`]: AuditEvent::kind
 		 *     [`actor`]: AuditEvent::actor
 		 *     [`parents`]: AuditEvent::parents
@@ -14578,7 +15010,7 @@ export interface components {
 			 *     Not publicly settable: only [`AuditLog`] assigns it, so a caller cannot
 			 *     forge a self-consistent event outside the recording path.
 			 *
-			 *     [`AuditLog`]: crate::entity::audit::AuditLog
+			 *     [`AuditLog`]: crate::audit::AuditLog
 			 */
 			hash: components["schemas"]["AuditHash"];
 			/**
@@ -14587,16 +15019,16 @@ export interface components {
 			 */
 			kind: components["schemas"]["ImageAuditKind"];
 			/**
-			 * @description The events this one follows, by their hash. Empty for a birth event, one
+			 * @description The events this one follows, by their hash. Empty for an origin event, one
 			 *     entry for a normal step, several for a fusion. Assigned by [`AuditLog`]
 			 *     when the event is recorded; read it through [`parents`](Self::parents).
 			 *
 			 *     Not publicly settable: the links are the tamper-evident structure, so
 			 *     only [`AuditLog::record`] / [`AuditLog::record_fusion`] assign them.
 			 *
-			 *     [`AuditLog`]: crate::entity::audit::AuditLog
-			 *     [`AuditLog::record`]: crate::entity::audit::AuditLog::record
-			 *     [`AuditLog::record_fusion`]: crate::entity::audit::AuditLog::record_fusion
+			 *     [`AuditLog`]: crate::audit::AuditLog
+			 *     [`AuditLog::record`]: crate::audit::AuditLog::record
+			 *     [`AuditLog::record_fusion`]: crate::audit::AuditLog::record_fusion
 			 */
 			parents: components["schemas"]["AuditHash"][];
 			/** @description When the event happened (UTC). */
@@ -14613,7 +15045,7 @@ export interface components {
 		 *     payload:
 		 *
 		 *     ```
-		 *     # use elide_core::entity::audit::AuditKind;
+		 *     # use elide_core::audit::AuditKind;
 		 *     # use elide_core::modality::text::Text;
 		 *     # fn show(kind: &AuditKind<Text>) {
 		 *     if let AuditKind::Redacted(redaction) = kind {
@@ -14715,7 +15147,7 @@ export interface components {
 		 *     its location and score.
 		 *
 		 *     The events form a **directed acyclic graph**, not a flat list. A recognizer
-		 *     records a birth event (no parents); each later step links to the event it
+		 *     records an origin event (no parents); each later step links to the event it
 		 *     follows; and a [fusion](crate::entity::Entity::fuse) links to *several* parents at
 		 *     once: the heads of the trails it combines. This is the true shape of a
 		 *     deduplicated entity: two recognizers are siblings, then a fusion joins them.
@@ -14748,20 +15180,97 @@ export interface components {
 		 *     collide with a real detection or shadow an existing entity.
 		 */
 		ImageEdit:
-			| ({
+			| {
 					/** @constant */
-					op: "add";
-			  } & components["schemas"]["ImageAdd"])
-			| ({
+					kind: "add";
+					/** @description What the reviewer says this is. */
+					label: components["schemas"]["LabelRef"];
+					/**
+					 * @description Where it sits, in the coordinates of the part it joins.
+					 *
+					 *     Each medium addresses its own way: text a character range
+					 *     over the decoded stream, images a bounding box, audio a time
+					 *     span, tabular a row and column. A DOCX's
+					 *     `word/document.xml` text belongs to the document part
+					 *     itself, not to a nested one.
+					 *
+					 *     Text makes that a choice between two shapes. A caller with a
+					 *     decoded offset sends a [`Detected`] location, which always
+					 *     carries a span; one holding only raw file bytes or a
+					 *     rendered region — a reviewer selecting text in a PDF, say —
+					 *     sends a [`Marked`] one, which carries no span and is
+					 *     reverse-resolved by the engine. A location carrying neither a
+					 *     span nor an anchor is unrepresentable, so there is no
+					 *     names-nothing case to handle — a zero-length span is still a
+					 *     span, and still reports [`is_empty`].
+					 *
+					 *     The other three media have no such choice: their
+					 *     coordinates are the only way in.
+					 *
+					 *     [`Detected`]: elide::modality::text::Detected
+					 *     [`Marked`]: elide::modality::text::Marked
+					 *     [`is_empty`]: elide::modality::text::TextLocation::is_empty
+					 */
+					location: components["schemas"]["ImageLocation"];
+					/**
+					 * @description The part this belongs to, as its path within the document:
+					 *     empty for the document's own content, `["word/media/image1.png"]`
+					 *     for media it embeds. Empty is the common case, and is left out
+					 *     of the wire form.
+					 *
+					 *     Nested media needs this: the report holds an embedded image
+					 *     as its own part, and an addition to one has nowhere to go
+					 *     without naming it. Text usually does not — a source
+					 *     reference already names the part it came from, alongside the
+					 *     raw range.
+					 */
+					part?: string[];
+					/**
+					 * @description Why the reviewer made this edit, when they said. The
+					 *     certificate shows it as written, to whoever the redacted document is
+					 *     handed: it should say why, never quote what was withheld.
+					 */
+					reason?: string;
+			  }
+			| {
+					/**
+					 * Format: uuid
+					 * @description The entity being corrected.
+					 */
+					id: string;
 					/** @constant */
-					op: "retag";
-			  } & components["schemas"]["ImageRetag"])
-			| ({
+					kind: "retag";
+					/** @description The corrected label, when recognition got it wrong. */
+					label?: components["schemas"]["LabelRef"];
+					/**
+					 * @description The corrected location, when the span clipped the value or
+					 *     ran past it.
+					 */
+					location?: components["schemas"]["ImageLocation"];
+					/**
+					 * @description Why the reviewer made this edit, when they said. The
+					 *     certificate shows it as written, to whoever the redacted document is
+					 *     handed: it should say why, never quote what was withheld.
+					 */
+					reason?: string;
+			  }
+			| {
+					/**
+					 * Format: uuid
+					 * @description The entity to leave alone.
+					 */
+					id: string;
 					/** @constant */
-					op: "suppress";
-			  } & components["schemas"]["Suppress"]);
+					kind: "suppress";
+					/**
+					 * @description Why the reviewer made this edit, when they said. The
+					 *     certificate shows it as written, to whoever the redacted document is
+					 *     handed: it should say why, never quote what was withheld.
+					 */
+					reason?: string;
+			  };
 		/**
-		 * @description Detected piece of sensitive information within some medium.
+		 * @description A detected piece of sensitive information, located in its modality.
 		 *
 		 *     Generic over the [`Modality`] `M`, which is what makes the model
 		 *     multimodal: a text pipeline yields `Entity<Text>`, an audio pipeline
@@ -14771,14 +15280,14 @@ export interface components {
 		 *     # The entity is its trail
 		 *
 		 *     Everything an entity says is what its [`audit`] trail records, read along
-		 *     the trail's [line](AuditLog::line) from its birth to its tip: its label,
+		 *     the trail's [line](AuditLog::line) from its origin to its tip: its label,
 		 *     location, and confidence, where it matched in the recognized text, its
 		 *     language and coreference cluster, whether detection dropped it or a
 		 *     reviewer suppressed it, and the operator picked and applied. The fields are that reading, kept as it
 		 *     changes: an entity changes only by recording an event, and an entity read
 		 *     back whose fields disagree with its trail is refused.
 		 *
-		 *     A recognizer emits an entity born from a single recognition
+		 *     A recognizer emits an entity started by a single recognition
 		 *     [`AuditEvent`] (its own finding). When several recognizers find the same
 		 *     thing, a fusion step (in `elide-detection`) combines their entities into
 		 *     one: the survivor's [`location`] and [`confidence`] are the *fused*
@@ -14786,7 +15295,7 @@ export interface components {
 		 *     retained in its audit trail.
 		 *
 		 *     [`Location`]: Modality::Location
-		 *     [`AuditEvent`]: crate::entity::audit::AuditEvent
+		 *     [`AuditEvent`]: crate::audit::AuditEvent
 		 *     [`audit`]: Entity::audit
 		 *     [`location`]: Entity::location
 		 *     [`confidence`]: Entity::confidence
@@ -14887,7 +15396,7 @@ export interface components {
 		/**
 		 * @description A reviewer's inclusion: an entity at `location` that detection missed.
 		 *
-		 *     A false negative. It starts the entity's trail, never follows a birth, and
+		 *     A false negative. It starts the entity's trail, never follows an origin, and
 		 *     the entity is redacted like any detected one.
 		 */
 		ImageIncluded: {
@@ -15015,19 +15524,22 @@ export interface components {
 		 * @description The redaction *execution*: the entity was hidden as a [`Selected`] event
 		 *     decided.
 		 *
-		 *     It records the location the operator wrote.
+		 *     It records how much what the operator wrote leaks, and where it wrote.
 		 *
-		 *     It names that selection event by its hash, so which operator ran, why, and
-		 *     how much its output leaks are read from the decision itself, see
-		 *     [`AuditLog::applied_selection`]. [`AuditLog::verify`] checks the link names
+		 *     It names that selection event by its hash, so which operator ran and why
+		 *     are read from the decision itself, see [`AuditLog::applied_selection`]. Its
+		 *     own leak profile is the treatment that ran, which can leak less than the
+		 *     decision's when the operator has a fallback. [`AuditLog::verify`] checks the link names
 		 *     an earlier selection event on the same trail. `location` is where the
 		 *     operator wrote: the entity's location, with a mark resolved to the span it
 		 *     covers.
 		 *
-		 *     [`AuditLog::applied_selection`]: crate::entity::audit::AuditLog::applied_selection
-		 *     [`AuditLog::verify`]: crate::entity::audit::AuditLog::verify
+		 *     [`AuditLog::applied_selection`]: crate::audit::AuditLog::applied_selection
+		 *     [`AuditLog::verify`]: crate::audit::AuditLog::verify
 		 */
 		ImageRedacted: {
+			/** @description How much what the operator wrote leaks about the original. */
+			leak_profile: components["schemas"]["LeakProfile"];
 			/** @description Where the operator wrote. */
 			location: components["schemas"]["ImageLocation"];
 			/** @description The hash of the [`Selected`] event this redaction applied. */
@@ -15106,31 +15618,6 @@ export interface components {
 			 * @enum {string}
 			 */
 			modality: "image";
-		};
-		/**
-		 * @description Correct what an existing detection *is* or *covers*, then redact
-		 *     it under the policy set as corrected.
-		 *
-		 *     A reviewer fixing recognition's mistake rather than overriding
-		 *     its consequence. Retagging into a label the policy does not cover
-		 *     leaves the entity alone, exactly as if it had been detected that
-		 *     way — which is why it is auditable rather than a mutable field.
-		 */
-		ImageRetag: {
-			/**
-			 * Format: uuid
-			 * @description The entity being corrected.
-			 */
-			id: string;
-			/** @description The corrected label, when recognition got it wrong. */
-			label?: components["schemas"]["LabelRef"];
-			/**
-			 * @description The corrected location, when the span clipped the value or
-			 *     ran past it.
-			 */
-			location?: components["schemas"]["ImageLocation"];
-			/** @description Why the reviewer made this edit, when they said. */
-			reason?: string;
 		};
 		/**
 		 * @description Request payload to import a caller-selected set of files from a file-service
@@ -15254,7 +15741,9 @@ export interface components {
 		 *     # Category and tags
 		 *
 		 *     [`category`] is the single coarse group a label belongs to (`financial`,
-		 *     `health`, `identity`, …), for organizing detected entities by kind. Built-in
+		 *     `health`, `identity`, …), for organizing detected entities by kind: a
+		 *     consumer groups a redaction audit into sections by it. It is an open,
+		 *     lowercase `snake_case` id, so a custom label can define its own. Built-in
 		 *     labels ship with one; a custom label has none unless set.
 		 *
 		 *     [`tags`] is a free-form list of *cross-cutting* markers a policy selector
@@ -15269,7 +15758,7 @@ export interface components {
 		 *     [`tags`]: Label::tags
 		 */
 		Label: {
-			category?: components["schemas"]["Category"];
+			category?: string;
 			id: string;
 			localizations: components["schemas"]["LocalizedText"];
 			tags: string[];
@@ -15326,7 +15815,7 @@ export interface components {
 			name: string;
 		};
 		/**
-		 * @description Lightweight reference to a [`Label`], carrying only its id.
+		 * @description A lightweight reference to a [`Label`] by id, resolved through a catalog.
 		 *
 		 *     This is what detections and entities hold: cloning is cheap (short
 		 *     ids inline into the [`HipStr`]), and the full [`Label`], with its
@@ -15388,14 +15877,14 @@ export interface components {
 			name: string;
 		};
 		/**
-		 * @description Well-formed [BCP 47] language tag, such as `en`, `en-US`, or
+		 * @description A well-formed [BCP 47] language tag, such as `en`, `en-US`, or
 		 *     `zh-Hant-HK`.
 		 *
 		 *     Wraps [`oxilangtag::LanguageTag`] over a [`HipStr`] backing store, so
 		 *     short tags (the overwhelming common case) stay inline without a heap
-		 *     allocation. Parsing validates the tag's structure up front; the
-		 *     newtype therefore guarantees that any `LanguageTag` value in the
-		 *     model is syntactically valid.
+		 *     allocation. Parsing validates the tag's structure up front, and
+		 *     deserializing parses the same way; the newtype therefore guarantees that
+		 *     any `LanguageTag` value in the model is syntactically valid.
 		 *
 		 *     Used to record the language a recognizer is scoped to, or the
 		 *     detected language of a span of content.
@@ -15446,13 +15935,13 @@ export interface components {
 		 *     extent. Where the value sat (which sentence, cell, or second of audio) is
 		 *     not counted, since every treatment keeps its surroundings.
 		 *
-		 *     Variants are ordered from most-leaky to least-leaky, so `Recoverable
-		 *     < Partial < Irrecoverable`. Surfaced through
+		 *     Variants are ordered from most-leaky to least-leaky, so `Exposed <
+		 *     Recoverable < Partial < Irrecoverable`. Surfaced through
 		 *     [`Operator::leak_profile`] for policy authoring and audit reporting.
 		 *
 		 *     [`Operator::leak_profile`]: crate::redaction::Operator::leak_profile
 		 */
-		LeakProfile: "recoverable" | "partial" | "irrecoverable";
+		LeakProfile: "exposed" | "recoverable" | "partial" | "irrecoverable";
 		/** @description Query parameters for listing documents. */
 		ListWorkspaceDocuments: {
 			/**
@@ -15529,6 +16018,9 @@ export interface components {
 		 *     added value is the fallback policy in [`resolve`], kept in one place
 		 *     rather than reimplemented at each use site.
 		 *
+		 *     Serialized as a map from tag to text, sorted by tag, so the same value
+		 *     always writes the same bytes and a digest over it holds.
+		 *
 		 *     [`Label`]: crate::entity::Label
 		 *     [`resolve`]: LocalizedText::resolve
 		 */
@@ -15570,6 +16062,26 @@ export interface components {
 					page: number;
 					/** @description The regions in page-normalized coordinates. Non-empty. */
 					rects: components["schemas"]["UnitBoundingBox"][];
+			  };
+		/**
+		 * @description What a [`CustomMatcher`] scans for.
+		 *
+		 *     An enum rather than two optional fields, so "neither supplied"
+		 *     cannot be expressed: a matcher that matches nothing would be
+		 *     accepted, scoped, and silently never fire.
+		 */
+		MatchOn:
+			| {
+					/** @constant */
+					kind: "pattern";
+					/** @description The expression, in `regex` crate syntax. */
+					pattern: string;
+			  }
+			| {
+					/** @constant */
+					kind: "terms";
+					/** @description The literals to scan for. */
+					terms: string[];
 			  };
 		/** @description Params of a member activity (`member.*`). */
 		MemberActivityParams: {
@@ -15633,7 +16145,7 @@ export interface components {
 		 *     [`kind`] carries the event-specific detail, who acted (read whatever the
 		 *     kind with [`actor`]), *and* the explanation of why the event happened.
 		 *
-		 *     Each event links to its [`parents`] by their [`hash`]: a birth event (a
+		 *     Each event links to its [`parents`] by their [`hash`]: an origin event (a
 		 *     recognition or a reviewer's inclusion) has no parents, a normal step has
 		 *     one, and a [fusion](crate::entity::Entity::fuse) has several. Its own
 		 *     [`hash`] folds the payload together with the parents' hashes, so altering
@@ -15644,8 +16156,8 @@ export interface components {
 		 *     event. The confidence *flowing in* is not stored: it is the parents'
 		 *     [`confidence`], recovered from the DAG.
 		 *
-		 *     [`AuditLog`]: crate::entity::audit::AuditLog
-		 *     [`AuditLog::verify`]: crate::entity::audit::AuditLog::verify
+		 *     [`AuditLog`]: crate::audit::AuditLog
+		 *     [`AuditLog::verify`]: crate::audit::AuditLog::verify
 		 *     [`kind`]: AuditEvent::kind
 		 *     [`actor`]: AuditEvent::actor
 		 *     [`parents`]: AuditEvent::parents
@@ -15666,7 +16178,7 @@ export interface components {
 			 *     Not publicly settable: only [`AuditLog`] assigns it, so a caller cannot
 			 *     forge a self-consistent event outside the recording path.
 			 *
-			 *     [`AuditLog`]: crate::entity::audit::AuditLog
+			 *     [`AuditLog`]: crate::audit::AuditLog
 			 */
 			hash: components["schemas"]["AuditHash"];
 			/**
@@ -15675,16 +16187,16 @@ export interface components {
 			 */
 			kind: components["schemas"]["MetadataAuditKind"];
 			/**
-			 * @description The events this one follows, by their hash. Empty for a birth event, one
+			 * @description The events this one follows, by their hash. Empty for an origin event, one
 			 *     entry for a normal step, several for a fusion. Assigned by [`AuditLog`]
 			 *     when the event is recorded; read it through [`parents`](Self::parents).
 			 *
 			 *     Not publicly settable: the links are the tamper-evident structure, so
 			 *     only [`AuditLog::record`] / [`AuditLog::record_fusion`] assign them.
 			 *
-			 *     [`AuditLog`]: crate::entity::audit::AuditLog
-			 *     [`AuditLog::record`]: crate::entity::audit::AuditLog::record
-			 *     [`AuditLog::record_fusion`]: crate::entity::audit::AuditLog::record_fusion
+			 *     [`AuditLog`]: crate::audit::AuditLog
+			 *     [`AuditLog::record`]: crate::audit::AuditLog::record
+			 *     [`AuditLog::record_fusion`]: crate::audit::AuditLog::record_fusion
 			 */
 			parents: components["schemas"]["AuditHash"][];
 			/** @description When the event happened (UTC). */
@@ -15701,7 +16213,7 @@ export interface components {
 		 *     payload:
 		 *
 		 *     ```
-		 *     # use elide_core::entity::audit::AuditKind;
+		 *     # use elide_core::audit::AuditKind;
 		 *     # use elide_core::modality::text::Text;
 		 *     # fn show(kind: &AuditKind<Text>) {
 		 *     if let AuditKind::Redacted(redaction) = kind {
@@ -15803,7 +16315,7 @@ export interface components {
 		 *     its location and score.
 		 *
 		 *     The events form a **directed acyclic graph**, not a flat list. A recognizer
-		 *     records a birth event (no parents); each later step links to the event it
+		 *     records an origin event (no parents); each later step links to the event it
 		 *     follows; and a [fusion](crate::entity::Entity::fuse) links to *several* parents at
 		 *     once: the heads of the trails it combines. This is the true shape of a
 		 *     deduplicated entity: two recognizers are siblings, then a fusion joins them.
@@ -15829,7 +16341,7 @@ export interface components {
 		 */
 		MetadataAuditLog: components["schemas"]["MetadataAuditEvent"][];
 		/**
-		 * @description Detected piece of sensitive information within some medium.
+		 * @description A detected piece of sensitive information, located in its modality.
 		 *
 		 *     Generic over the [`Modality`] `M`, which is what makes the model
 		 *     multimodal: a text pipeline yields `Entity<Text>`, an audio pipeline
@@ -15839,14 +16351,14 @@ export interface components {
 		 *     # The entity is its trail
 		 *
 		 *     Everything an entity says is what its [`audit`] trail records, read along
-		 *     the trail's [line](AuditLog::line) from its birth to its tip: its label,
+		 *     the trail's [line](AuditLog::line) from its origin to its tip: its label,
 		 *     location, and confidence, where it matched in the recognized text, its
 		 *     language and coreference cluster, whether detection dropped it or a
 		 *     reviewer suppressed it, and the operator picked and applied. The fields are that reading, kept as it
 		 *     changes: an entity changes only by recording an event, and an entity read
 		 *     back whose fields disagree with its trail is refused.
 		 *
-		 *     A recognizer emits an entity born from a single recognition
+		 *     A recognizer emits an entity started by a single recognition
 		 *     [`AuditEvent`] (its own finding). When several recognizers find the same
 		 *     thing, a fusion step (in `elide-detection`) combines their entities into
 		 *     one: the survivor's [`location`] and [`confidence`] are the *fused*
@@ -15854,7 +16366,7 @@ export interface components {
 		 *     retained in its audit trail.
 		 *
 		 *     [`Location`]: Modality::Location
-		 *     [`AuditEvent`]: crate::entity::audit::AuditEvent
+		 *     [`AuditEvent`]: crate::audit::AuditEvent
 		 *     [`audit`]: Entity::audit
 		 *     [`location`]: Entity::location
 		 *     [`confidence`]: Entity::confidence
@@ -15955,7 +16467,7 @@ export interface components {
 		/**
 		 * @description A reviewer's inclusion: an entity at `location` that detection missed.
 		 *
-		 *     A false negative. It starts the entity's trail, never follows a birth, and
+		 *     A false negative. It starts the entity's trail, never follows an origin, and
 		 *     the entity is redacted like any detected one.
 		 */
 		MetadataIncluded: {
@@ -16084,19 +16596,22 @@ export interface components {
 		 * @description The redaction *execution*: the entity was hidden as a [`Selected`] event
 		 *     decided.
 		 *
-		 *     It records the location the operator wrote.
+		 *     It records how much what the operator wrote leaks, and where it wrote.
 		 *
-		 *     It names that selection event by its hash, so which operator ran, why, and
-		 *     how much its output leaks are read from the decision itself, see
-		 *     [`AuditLog::applied_selection`]. [`AuditLog::verify`] checks the link names
+		 *     It names that selection event by its hash, so which operator ran and why
+		 *     are read from the decision itself, see [`AuditLog::applied_selection`]. Its
+		 *     own leak profile is the treatment that ran, which can leak less than the
+		 *     decision's when the operator has a fallback. [`AuditLog::verify`] checks the link names
 		 *     an earlier selection event on the same trail. `location` is where the
 		 *     operator wrote: the entity's location, with a mark resolved to the span it
 		 *     covers.
 		 *
-		 *     [`AuditLog::applied_selection`]: crate::entity::audit::AuditLog::applied_selection
-		 *     [`AuditLog::verify`]: crate::entity::audit::AuditLog::verify
+		 *     [`AuditLog::applied_selection`]: crate::audit::AuditLog::applied_selection
+		 *     [`AuditLog::verify`]: crate::audit::AuditLog::verify
 		 */
 		MetadataRedacted: {
+			/** @description How much what the operator wrote leaks about the original. */
+			leak_profile: components["schemas"]["LeakProfile"];
 			/** @description Where the operator wrote. */
 			location: components["schemas"]["MetadataLocation"];
 			/** @description The hash of the [`Selected`] event this redaction applied. */
@@ -16315,7 +16830,7 @@ export interface components {
 		PciDssPart:
 			| {
 					/** @constant */
-					part: "pan_render";
+					kind: "pan_render";
 					/**
 					 * @description Which of the §3.5.1-permitted render approaches to
 					 *     apply.
@@ -16324,7 +16839,7 @@ export interface components {
 			  }
 			| {
 					/** @constant */
-					part: "sav_erase";
+					kind: "sav_erase";
 			  };
 		/**
 		 * @description Which PCI DSS §3.5.1-permitted render approach to apply to
@@ -16339,16 +16854,14 @@ export interface components {
 		 *       joins or dedup need per-row identity across a PAN column.
 		 *     - HMAC preserves 1:1 uniqueness (same PAN → same digest),
 		 *       enabling joins, dedup, and fraud-scoring on the digest. But
-		 *       the tenant owns a key the engine reads via
-		 *       [`Engine::with_key_provider`]; a leaked key permits offline
-		 *       PAN enumeration against the shipped digests.
+		 *       the tenant owns a key, supplied with each anonymize call; a
+		 *       leaked key permits offline PAN enumeration against the
+		 *       shipped digests.
 		 *
 		 *     The two axes inside truncation and inside HMAC are narrower.
 		 *
 		 *     Callers wanting more than one dispatched from one policy
 		 *     compose multiple templates.
-		 *
-		 *     [`Engine::with_key_provider`]: https://docs.rs/elide-pipeline/latest/elide_pipeline/struct.Engine.html
 		 */
 		PciPanRender:
 			| "truncate"
@@ -16403,8 +16916,8 @@ export interface components {
 			 *     when a rule that fired carried no [`Attribution::Cited`]
 			 *     attribution to render.
 			 *
-			 *     [`Attribution`]: elide::entity::audit::Attribution
-			 *     [`Attribution::Cited`]: elide::entity::audit::Attribution::Cited
+			 *     [`Attribution`]: elide::redaction::Attribution
+			 *     [`Attribution::Cited`]: elide::redaction::Attribution::Cited
 			 */
 			name: string;
 			/** @description Ordered rules. First match wins within this policy. */
@@ -16480,6 +16993,30 @@ export interface components {
 		 */
 		PolicyKind: "authored" | "derived";
 		/**
+		 * @description One policy a certificate was issued under.
+		 *
+		 *     A policy's id is chosen by its author and kept across edits, so
+		 *     on its own it does not say which version ran. The
+		 *     [digest](Self::digest) does.
+		 */
+		PolicyRecord: {
+			/**
+			 * @description The digest of the policy as it ran: SHA-256 over its JSON
+			 *     form, with every object's keys sorted, so the same policy
+			 *     always digests the same.
+			 */
+			digest: components["schemas"]["Sha256"];
+			/**
+			 * Format: uuid
+			 * @description The policy's id.
+			 */
+			id: string;
+			/** @description The policy's name. */
+			name: string;
+			/** @description The shipped template it was built from, when it was. */
+			template?: components["schemas"]["TemplateOrigin"];
+		};
+		/**
 		 * @description One rule inside a [`Policy`]. Identity is the UUID;
 		 *     `name` / `description` are display-only. `dispatch` picks the
 		 *     selection strategy.
@@ -16499,11 +17036,16 @@ export interface components {
 			 *     Optional so ad-hoc and hand-authored rules stay cheap to
 			 *     write; the shipped templates set it on every rule.
 			 *
-			 *     [`Attribution`]: elide::entity::audit::Attribution
+			 *     [`Attribution`]: elide::redaction::Attribution
 			 */
 			attribution?: components["schemas"]["Attribution"];
 			/** @description Optional description for reviewers. */
 			description?: string;
+			/**
+			 * @description How this rule selects targets and picks operators. See
+			 *     [`RuleDispatch`] for the two shipped strategies.
+			 */
+			dispatch: components["schemas"]["RuleDispatch"];
 			/**
 			 * Format: uuid
 			 * @description Stable identifier. UUIDv7 recommended. Every attachment a
@@ -16518,38 +17060,7 @@ export interface components {
 			id: string;
 			/** @description Human-readable name. Display-only. */
 			name: string;
-		} & (
-			| {
-					/**
-					 * @description Per-modality redaction operators applied when the
-					 *     predicate matches. Modalities the rule doesn't cover
-					 *     fall through to the policy fallback (or the next
-					 *     policy in the chain).
-					 *
-					 *     Boxed to keep [`RuleDispatch`]'s stack footprint
-					 *     small: [`ModalityRedactions`] carries four optional
-					 *     per-modality operator enums and dominates the variant
-					 *     size. `Table`'s `Vec<LabelEntry>` already heap-allocates
-					 *     its entries, so boxing here keeps the two variants
-					 *     balanced without changing the wire form.
-					 */
-					action: components["schemas"]["ModalityRedactions"];
-					/** @constant */
-					kind: "predicated";
-					/**
-					 * @description Entity-level predicate that decides whether the rule
-					 *     fires on a given recognised entity. Composable; see
-					 *     [`Predicate`] for the full grammar.
-					 */
-					predicate: components["schemas"]["Predicate"];
-			  }
-			| {
-					/** @constant */
-					kind: "table";
-					/** @description Per-label operator dispatch. */
-					operators: components["schemas"]["LabelEntry"][];
-			  }
-		);
+		};
 		/**
 		 * @description A regulatory posture this crate ships a [`Template`] for.
 		 *
@@ -16569,7 +17080,7 @@ export interface components {
 		 * @example {
 		 *       "kind": "pci_dss",
 		 *       "part": {
-		 *         "part": "pan_render",
+		 *         "kind": "pan_render",
 		 *         "render": "hmac_sha256"
 		 *       }
 		 *     }
@@ -16641,19 +17152,19 @@ export interface components {
 			  }
 			| {
 					/** @constant */
-					kind: "labelOneOf";
+					kind: "label_one_of";
 					/** @description Allowed labels. */
 					labels: components["schemas"]["LabelRef"][];
 			  }
 			| {
 					/** @constant */
-					kind: "tagOneOf";
+					kind: "tag_one_of";
 					/** @description Allowed tags. */
 					tags: string[];
 			  }
 			| {
 					/** @constant */
-					kind: "labelInScope";
+					kind: "label_in_scope";
 					/**
 					 * @description Name of the [`LabelScope`] to match against.
 					 *
@@ -16663,27 +17174,27 @@ export interface components {
 			  }
 			| {
 					/** @description Cluster id to match. */
-					coref: string;
+					cluster: string;
 					/** @constant */
-					kind: "coRef";
+					kind: "co_ref";
 			  }
 			| {
-					/** @description Conjunction members. */
-					all: components["schemas"]["Predicate"][];
 					/** @constant */
 					kind: "all";
+					/** @description Conjunction members. */
+					predicates: components["schemas"]["Predicate"][];
 			  }
 			| {
-					/** @description Disjunction members. */
-					any: components["schemas"]["Predicate"][];
 					/** @constant */
 					kind: "any";
+					/** @description Disjunction members. */
+					predicates: components["schemas"]["Predicate"][];
 			  }
 			| {
 					/** @constant */
 					kind: "not";
 					/** @description Negated predicate. */
-					not: components["schemas"]["Predicate"];
+					predicate: components["schemas"]["Predicate"];
 			  };
 		/**
 		 * @description Request payload for promoting a derived policy to an authored one.
@@ -16810,7 +17321,7 @@ export interface components {
 		 *     A matcher with no label is refused, since it would detect into
 		 *     a vocabulary the catalog never held.
 		 *
-		 *     [`Edit::Add`]: https://docs.rs/elide-review
+		 *     [`Edit::Add`]: https://docs.rs/elide-runtime-review
 		 */
 		Recognition: {
 			/**
@@ -16834,9 +17345,9 @@ export interface components {
 		/** @description The engine's registered recognizers, grouped by kind. */
 		RecognizerCatalog: {
 			/** @description LLM recognizers. */
-			llm: components["schemas"]["RegisteredRecognizer"][];
+			llm: components["schemas"]["RegisteredComponent"][];
 			/** @description NER (named-entity recognition) recognizers. */
-			ner: components["schemas"]["RegisteredRecognizer"][];
+			ner: components["schemas"]["RegisteredComponent"][];
 		};
 		/**
 		 * @description Request payload to redact a detection. The body is optional: omitting it
@@ -16873,51 +17384,38 @@ export interface components {
 		 */
 		RedactionKey: string;
 		/**
-		 * @description Public view of one recognizer in the engine's NER or LLM
-		 *     lineup.
+		 * @description One registered recognizer or enricher, as a caller may see it.
 		 *
-		 *     Carries the name a request's allowlist picks by, an optional
-		 *     human-readable description, and a provider slug identifying
-		 *     the backend kind. Connection details and (future)
-		 *     credentials stay in the private `NerConfig` / `LlmConfig`.
+		 *     Carries what a request's selection matches on, the name and the
+		 *     tags, and which kind of backend it runs. The backend's endpoint
+		 *     and credentials stay in the deployment.
 		 *
-		 *     Owned rather than borrowing from the engine so callers can
-		 *     carry the value past the borrow that produced it. Cloning is
-		 *     cheap: [`HipStr`] shares the backing string via an `Arc`
-		 *     header.
+		 *     Owned rather than borrowing from the engine, so a caller can keep
+		 *     it past the borrow that produced it; [`HipStr`] makes the clone
+		 *     cheap.
 		 */
-		RegisteredRecognizer: {
-			/**
-			 * @description Recognizer name: the identifier a request's allowlist
-			 *     picks by.
-			 */
+		RegisteredComponent: {
+			/** @description The component's name: what a request's selection names it by. */
 			name: string;
 			/**
-			 * @description Provider slug. NER: `"bento"`, `"mock"`. LLM: `"openai"`,
-			 *     `"anthropic"`, `"gemini"`, `"ollama"`, `"mock"`.
-			 *
-			 *     Owned so the type deserializes from a runtime buffer: a
-			 *     `&'static str` field would make the derive emit
-			 *     `Deserialize<'static>` only, which compiles against string
-			 *     literals but not against an owned `String` or a reader -
-			 *     the shapes a host actually decodes from. Borrowing a
-			 *     `&'static str` into a [`HipStr`] does not allocate, so
-			 *     engine-side construction stays free.
+			 * @description The kind of backend it runs, as the deployment names it:
+			 *     `bento`, `openai`, `deepgram`, and so on.
 			 */
 			provider: string;
 			/**
-			 * @description The groupings this component belongs to, as the deployment
-			 *     tagged it.
-			 *
-			 *     What a request's selection and the engine's availability
-			 *     match on besides the name, so a caller listing components
-			 *     can see which families it may ask for.
+			 * @description The groupings the deployment tagged it with: what a request's
+			 *     selection and the deployment's availability match on besides
+			 *     the name.
 			 */
 			tags?: string[];
 		};
 		/** @description A reviewer's decision to remove every hidden-content item. */
 		RemoveAll: {
-			/** @description Why the reviewer decided so, when they said. */
+			/**
+			 * @description Why the reviewer decided so, when they said. The
+			 *     certificate shows it as written, to whoever the redacted document is
+			 *     handed: it should say why, never quote what was withheld.
+			 */
 			reason?: string;
 		};
 		/** @description Request payload to rename a review (set its title). */
@@ -16928,27 +17426,33 @@ export interface components {
 			 */
 			displayName?: string;
 		};
+		/**
+		 * @description What analyze ran under that anonymize runs under again, so the
+		 *     caller does not pass it twice and cannot pass it differently.
+		 *
+		 *     Each would otherwise leave a detection unredacted: entities sit at
+		 *     offsets into one decode, and a custom label anonymize does not
+		 *     know resolves to nothing. Which recognizers ran is not here:
+		 *     anonymize runs none.
+		 */
+		Replay: {
+			/** @description How the document was decoded. */
+			codec: components["schemas"]["CodecParams"];
+			/**
+			 * @description What the caller asserted about the document: languages,
+			 *     jurisdictions, tags.
+			 */
+			context: components["schemas"]["DocumentContext"];
+			/**
+			 * @description The vocabularies the request introduced: labels elide does
+			 *     not ship, and how they were found.
+			 */
+			recognition?: components["schemas"]["Recognition"][];
+		};
 		/** @description Request to respond to a workspace invitation. */
 		ReplyWorkspaceInvite: {
 			/** @description Whether to accept or decline the invitation. */
 			acceptInvite: boolean;
-		};
-		Report: {
-			/** Format: uuid */
-			id: string;
-			parts: (
-				| components["schemas"]["AudioReportPart"]
-				| components["schemas"]["ImageReportPart"]
-				| components["schemas"]["MetadataReportPart"]
-				| components["schemas"]["TabularReportPart"]
-				| components["schemas"]["TextReportPart"]
-			)[];
-			stripped?: {
-				count: number;
-				id: string[];
-				item: components["schemas"]["HiddenContent"];
-				kind: components["schemas"]["HiddenContentKind"];
-			}[];
 		};
 		/**
 		 * @description A competing detection of a *different* label lost to this entity.
@@ -17157,6 +17661,48 @@ export interface components {
 			| "partially_approved"
 			| "approved";
 		/**
+		 * @description How a [`PolicyRule`] selects candidate entities and pairs them
+		 *     with operators.
+		 *
+		 *     A rule's `dispatch`, tagged by `kind`:
+		 *     `{ "kind": "predicated", "predicate": {...}, "action": {...} }`
+		 *     or `{ "kind": "table", "operators": [...] }`. Nested rather than
+		 *     flattened into the rule, so a rule rejects a field it does not
+		 *     know. Every attachment a `Table` expands into shares the parent
+		 *     rule's identity.
+		 */
+		RuleDispatch:
+			| {
+					/**
+					 * @description Per-modality redaction operators applied when the
+					 *     predicate matches. Modalities the rule doesn't cover
+					 *     fall through to the policy fallback (or the next
+					 *     policy in the chain).
+					 *
+					 *     Boxed to keep [`RuleDispatch`]'s stack footprint
+					 *     small: [`ModalityRedactions`] carries four optional
+					 *     per-modality operator enums and dominates the variant
+					 *     size. `Table`'s `Vec<LabelEntry>` already heap-allocates
+					 *     its entries, so boxing here keeps the two variants
+					 *     balanced without changing the wire form.
+					 */
+					action: components["schemas"]["ModalityRedactions"];
+					/** @constant */
+					kind: "predicated";
+					/**
+					 * @description Entity-level predicate that decides whether the rule
+					 *     fires on a given recognised entity. Composable; see
+					 *     [`Predicate`] for the full grammar.
+					 */
+					predicate: components["schemas"]["Predicate"];
+			  }
+			| {
+					/** @constant */
+					kind: "table";
+					/** @description Per-label operator dispatch. */
+					operators: components["schemas"]["LabelEntry"][];
+			  };
+		/**
 		 * @description Which selection rule bound an operator to an entity: why it was redacted.
 		 *
 		 *     A serializable summary, the automatic "why" behind a redaction.
@@ -17170,7 +17716,7 @@ export interface components {
 		 *     closure into provenance, so [`Predicate`] records only that a predicate
 		 *     matched, not which one.
 		 *
-		 *     [`Selected`]: crate::entity::audit::AuditKind::Selected
+		 *     [`Selected`]: crate::audit::AuditKind::Selected
 		 *     [`Predicate`]: RuleMatch::Predicate
 		 */
 		RuleMatch:
@@ -17212,6 +17758,8 @@ export interface components {
 			/** @description Session token for temporary credentials. */
 			sessionToken?: string;
 		};
+		/** @description 32 random bytes sealing a certificate's source digest, as 64 lowercase hex digits. */
+		Salt: string;
 		/**
 		 * @description Free-form request context the caller asserts: the document and the request.
 		 *
@@ -17321,6 +17869,8 @@ export interface components {
 			 */
 			reauthProof?: string;
 		};
+		/** @description A SHA-256 digest, as 64 lowercase hex digits. */
+		Sha256: string;
 		/**
 		 * @description Which SHA-2 variant a hashing operator uses: SHA-256 or SHA-512.
 		 *
@@ -17350,6 +17900,33 @@ export interface components {
 			rememberMe?: boolean;
 			/** @description Public account handle, unique across all accounts. */
 			username: components["schemas"]["Handle"];
+		};
+		/**
+		 * @description The file an audit's detections were read from.
+		 *
+		 *     Both fields let whoever holds the redacted file test a guess at a
+		 *     withheld value, which is why the certificate carries neither: keep
+		 *     them with the issuer.
+		 */
+		Source: {
+			/**
+			 * @description The salt the [certificate](crate::Certificate) seals the
+			 *     file's digest with, drawn fresh by each analyze.
+			 *
+			 *     The certificate's recipient could confirm a guessed withheld
+			 *     value against a plain digest of the original, so it carries
+			 *     the [sealed](Salt::seal) one. Given this and the original,
+			 *     anyone can check it.
+			 */
+			salt: components["schemas"]["Salt"];
+			/**
+			 * @description The file's digest.
+			 *
+			 *     [`Engine::anonymize`](crate::Engine::anonymize) refuses any
+			 *     other file: the report's entities sit at offsets into these
+			 *     bytes, and in others they would land on different content.
+			 */
+			sha256: components["schemas"]["Sha256"];
 		};
 		/**
 		 * @description A reference back to the original source: a byte range, and which part.
@@ -17423,6 +18000,17 @@ export interface components {
 					/** @description Optional root prefix within the bucket; keys resolve relative to it. */
 					rootPath?: string;
 			  };
+		Stripped: {
+			count: number;
+			item: components["schemas"]["HiddenContent"];
+			kind: components["schemas"]["HiddenContentKind"];
+		};
+		StrippedItem: {
+			count: number;
+			id: string[];
+			item: components["schemas"]["HiddenContent"];
+			kind: components["schemas"]["HiddenContentKind"];
+		};
 		/** @description One file format the engine can process. */
 		SupportedFormat: {
 			/** @description The MIME content types that resolve to this format. */
@@ -17433,22 +18021,6 @@ export interface components {
 			id: string;
 			/** @description The modality the format decodes to. */
 			modality: components["schemas"]["DocumentModality"];
-		};
-		/**
-		 * @description Leave this entity alone: a reviewer calling it a false positive.
-		 *
-		 *     It keeps its place and its provenance; the redaction pass skips
-		 *     it. Recorded as a `Manual` event, so *who* decided and *why* is
-		 *     auditable rather than the detection silently disappearing.
-		 */
-		Suppress: {
-			/**
-			 * Format: uuid
-			 * @description The entity to leave alone.
-			 */
-			id: string;
-			/** @description Why the reviewer made this edit, when they said. */
-			reason?: string;
 		};
 		/**
 		 * @description What a whole-listing import does with a file whose source object no longer
@@ -17515,68 +18087,6 @@ export interface components {
 		 */
 		SyncTriggerType: "on_demand" | "scheduled";
 		/**
-		 * @description A detection recognition missed.
-		 *
-		 *     Recorded on the report with human provenance, so it is never
-		 *     mistaken for an automatic hit, then redacted under the policy set
-		 *     like any other entity: an added label the policy does not cover
-		 *     is left alone.
-		 *
-		 *     Carries no entity id — the entity does not exist yet, and the
-		 *     engine mints one when the edit is applied, so a client cannot
-		 *     collide with a real detection or shadow an existing entity.
-		 */
-		TabularAdd: {
-			/** @description What the reviewer says this is. */
-			label: components["schemas"]["LabelRef"];
-			/**
-			 * @description Where it sits, in the coordinates of the part it joins.
-			 *
-			 *     Each medium addresses its own way: text a character range
-			 *     over the decoded stream, images a bounding box, audio a time
-			 *     span, tabular a row and column. A DOCX's
-			 *     `word/document.xml` text belongs to the document part
-			 *     itself, not to a nested one.
-			 *
-			 *     Text makes that a choice between two shapes. A caller with a
-			 *     decoded offset sends a [`Detected`] location, which always
-			 *     carries a span; one holding only raw file bytes or a
-			 *     rendered region — a reviewer selecting text in a PDF, say —
-			 *     sends a [`Marked`] one, which carries no span and is
-			 *     reverse-resolved by the engine. A location carrying neither a
-			 *     span nor an anchor is unrepresentable, so there is no
-			 *     names-nothing case to handle — a zero-length span is still a
-			 *     span, and still reports [`is_empty`].
-			 *
-			 *     The other three media have no such choice: their
-			 *     coordinates are the only way in.
-			 *
-			 *     [`Detected`]: elide::modality::text::Detected
-			 *     [`Marked`]: elide::modality::text::Marked
-			 *     [`is_empty`]: elide::modality::text::TextLocation::is_empty
-			 */
-			location: components["schemas"]["TabularLocation"];
-			/**
-			 * @description The part this belongs to, as a path: `["report.docx"]` for
-			 *     the document itself, `["report.docx", "word/media/image1.png"]`
-			 *     for media it embeds. `None` means the request's sole
-			 *     document, which is the common case and saves a caller
-			 *     naming what it already sent.
-			 *
-			 *     Nested media needs this: the report holds an embedded image
-			 *     as its own part, and an addition to one has nowhere to go
-			 *     without naming it. Text usually does not — a source
-			 *     reference already names the part it came from, alongside the
-			 *     raw range.
-			 *
-			 *     `None` is an error when the request carried several
-			 *     documents, since there is then no sole document to mean.
-			 */
-			part?: string[];
-			/** @description Why the reviewer made this edit, when they said. */
-			reason?: string;
-		};
-		/**
 		 * @description Detail of an annotation: what became known about an entity, not a decision.
 		 *
 		 *     Each field that is set gives the entity that value; one left unset keeps
@@ -17624,7 +18134,7 @@ export interface components {
 		 *     [`kind`] carries the event-specific detail, who acted (read whatever the
 		 *     kind with [`actor`]), *and* the explanation of why the event happened.
 		 *
-		 *     Each event links to its [`parents`] by their [`hash`]: a birth event (a
+		 *     Each event links to its [`parents`] by their [`hash`]: an origin event (a
 		 *     recognition or a reviewer's inclusion) has no parents, a normal step has
 		 *     one, and a [fusion](crate::entity::Entity::fuse) has several. Its own
 		 *     [`hash`] folds the payload together with the parents' hashes, so altering
@@ -17635,8 +18145,8 @@ export interface components {
 		 *     event. The confidence *flowing in* is not stored: it is the parents'
 		 *     [`confidence`], recovered from the DAG.
 		 *
-		 *     [`AuditLog`]: crate::entity::audit::AuditLog
-		 *     [`AuditLog::verify`]: crate::entity::audit::AuditLog::verify
+		 *     [`AuditLog`]: crate::audit::AuditLog
+		 *     [`AuditLog::verify`]: crate::audit::AuditLog::verify
 		 *     [`kind`]: AuditEvent::kind
 		 *     [`actor`]: AuditEvent::actor
 		 *     [`parents`]: AuditEvent::parents
@@ -17657,7 +18167,7 @@ export interface components {
 			 *     Not publicly settable: only [`AuditLog`] assigns it, so a caller cannot
 			 *     forge a self-consistent event outside the recording path.
 			 *
-			 *     [`AuditLog`]: crate::entity::audit::AuditLog
+			 *     [`AuditLog`]: crate::audit::AuditLog
 			 */
 			hash: components["schemas"]["AuditHash"];
 			/**
@@ -17666,16 +18176,16 @@ export interface components {
 			 */
 			kind: components["schemas"]["TabularAuditKind"];
 			/**
-			 * @description The events this one follows, by their hash. Empty for a birth event, one
+			 * @description The events this one follows, by their hash. Empty for an origin event, one
 			 *     entry for a normal step, several for a fusion. Assigned by [`AuditLog`]
 			 *     when the event is recorded; read it through [`parents`](Self::parents).
 			 *
 			 *     Not publicly settable: the links are the tamper-evident structure, so
 			 *     only [`AuditLog::record`] / [`AuditLog::record_fusion`] assign them.
 			 *
-			 *     [`AuditLog`]: crate::entity::audit::AuditLog
-			 *     [`AuditLog::record`]: crate::entity::audit::AuditLog::record
-			 *     [`AuditLog::record_fusion`]: crate::entity::audit::AuditLog::record_fusion
+			 *     [`AuditLog`]: crate::audit::AuditLog
+			 *     [`AuditLog::record`]: crate::audit::AuditLog::record
+			 *     [`AuditLog::record_fusion`]: crate::audit::AuditLog::record_fusion
 			 */
 			parents: components["schemas"]["AuditHash"][];
 			/** @description When the event happened (UTC). */
@@ -17692,7 +18202,7 @@ export interface components {
 		 *     payload:
 		 *
 		 *     ```
-		 *     # use elide_core::entity::audit::AuditKind;
+		 *     # use elide_core::audit::AuditKind;
 		 *     # use elide_core::modality::text::Text;
 		 *     # fn show(kind: &AuditKind<Text>) {
 		 *     if let AuditKind::Redacted(redaction) = kind {
@@ -17794,7 +18304,7 @@ export interface components {
 		 *     its location and score.
 		 *
 		 *     The events form a **directed acyclic graph**, not a flat list. A recognizer
-		 *     records a birth event (no parents); each later step links to the event it
+		 *     records an origin event (no parents); each later step links to the event it
 		 *     follows; and a [fusion](crate::entity::Entity::fuse) links to *several* parents at
 		 *     once: the heads of the trails it combines. This is the true shape of a
 		 *     deduplicated entity: two recognizers are siblings, then a fusion joins them.
@@ -17827,20 +18337,97 @@ export interface components {
 		 *     collide with a real detection or shadow an existing entity.
 		 */
 		TabularEdit:
-			| ({
+			| {
 					/** @constant */
-					op: "add";
-			  } & components["schemas"]["TabularAdd"])
-			| ({
+					kind: "add";
+					/** @description What the reviewer says this is. */
+					label: components["schemas"]["LabelRef"];
+					/**
+					 * @description Where it sits, in the coordinates of the part it joins.
+					 *
+					 *     Each medium addresses its own way: text a character range
+					 *     over the decoded stream, images a bounding box, audio a time
+					 *     span, tabular a row and column. A DOCX's
+					 *     `word/document.xml` text belongs to the document part
+					 *     itself, not to a nested one.
+					 *
+					 *     Text makes that a choice between two shapes. A caller with a
+					 *     decoded offset sends a [`Detected`] location, which always
+					 *     carries a span; one holding only raw file bytes or a
+					 *     rendered region — a reviewer selecting text in a PDF, say —
+					 *     sends a [`Marked`] one, which carries no span and is
+					 *     reverse-resolved by the engine. A location carrying neither a
+					 *     span nor an anchor is unrepresentable, so there is no
+					 *     names-nothing case to handle — a zero-length span is still a
+					 *     span, and still reports [`is_empty`].
+					 *
+					 *     The other three media have no such choice: their
+					 *     coordinates are the only way in.
+					 *
+					 *     [`Detected`]: elide::modality::text::Detected
+					 *     [`Marked`]: elide::modality::text::Marked
+					 *     [`is_empty`]: elide::modality::text::TextLocation::is_empty
+					 */
+					location: components["schemas"]["TabularLocation"];
+					/**
+					 * @description The part this belongs to, as its path within the document:
+					 *     empty for the document's own content, `["word/media/image1.png"]`
+					 *     for media it embeds. Empty is the common case, and is left out
+					 *     of the wire form.
+					 *
+					 *     Nested media needs this: the report holds an embedded image
+					 *     as its own part, and an addition to one has nowhere to go
+					 *     without naming it. Text usually does not — a source
+					 *     reference already names the part it came from, alongside the
+					 *     raw range.
+					 */
+					part?: string[];
+					/**
+					 * @description Why the reviewer made this edit, when they said. The
+					 *     certificate shows it as written, to whoever the redacted document is
+					 *     handed: it should say why, never quote what was withheld.
+					 */
+					reason?: string;
+			  }
+			| {
+					/**
+					 * Format: uuid
+					 * @description The entity being corrected.
+					 */
+					id: string;
 					/** @constant */
-					op: "retag";
-			  } & components["schemas"]["TabularRetag"])
-			| ({
+					kind: "retag";
+					/** @description The corrected label, when recognition got it wrong. */
+					label?: components["schemas"]["LabelRef"];
+					/**
+					 * @description The corrected location, when the span clipped the value or
+					 *     ran past it.
+					 */
+					location?: components["schemas"]["TabularLocation"];
+					/**
+					 * @description Why the reviewer made this edit, when they said. The
+					 *     certificate shows it as written, to whoever the redacted document is
+					 *     handed: it should say why, never quote what was withheld.
+					 */
+					reason?: string;
+			  }
+			| {
+					/**
+					 * Format: uuid
+					 * @description The entity to leave alone.
+					 */
+					id: string;
 					/** @constant */
-					op: "suppress";
-			  } & components["schemas"]["Suppress"]);
+					kind: "suppress";
+					/**
+					 * @description Why the reviewer made this edit, when they said. The
+					 *     certificate shows it as written, to whoever the redacted document is
+					 *     handed: it should say why, never quote what was withheld.
+					 */
+					reason?: string;
+			  };
 		/**
-		 * @description Detected piece of sensitive information within some medium.
+		 * @description A detected piece of sensitive information, located in its modality.
 		 *
 		 *     Generic over the [`Modality`] `M`, which is what makes the model
 		 *     multimodal: a text pipeline yields `Entity<Text>`, an audio pipeline
@@ -17850,14 +18437,14 @@ export interface components {
 		 *     # The entity is its trail
 		 *
 		 *     Everything an entity says is what its [`audit`] trail records, read along
-		 *     the trail's [line](AuditLog::line) from its birth to its tip: its label,
+		 *     the trail's [line](AuditLog::line) from its origin to its tip: its label,
 		 *     location, and confidence, where it matched in the recognized text, its
 		 *     language and coreference cluster, whether detection dropped it or a
 		 *     reviewer suppressed it, and the operator picked and applied. The fields are that reading, kept as it
 		 *     changes: an entity changes only by recording an event, and an entity read
 		 *     back whose fields disagree with its trail is refused.
 		 *
-		 *     A recognizer emits an entity born from a single recognition
+		 *     A recognizer emits an entity started by a single recognition
 		 *     [`AuditEvent`] (its own finding). When several recognizers find the same
 		 *     thing, a fusion step (in `elide-detection`) combines their entities into
 		 *     one: the survivor's [`location`] and [`confidence`] are the *fused*
@@ -17865,7 +18452,7 @@ export interface components {
 		 *     retained in its audit trail.
 		 *
 		 *     [`Location`]: Modality::Location
-		 *     [`AuditEvent`]: crate::entity::audit::AuditEvent
+		 *     [`AuditEvent`]: crate::audit::AuditEvent
 		 *     [`audit`]: Entity::audit
 		 *     [`location`]: Entity::location
 		 *     [`confidence`]: Entity::confidence
@@ -17966,7 +18553,7 @@ export interface components {
 		/**
 		 * @description A reviewer's inclusion: an entity at `location` that detection missed.
 		 *
-		 *     A false negative. It starts the entity's trail, never follows a birth, and
+		 *     A false negative. It starts the entity's trail, never follows an origin, and
 		 *     the entity is redacted like any detected one.
 		 */
 		TabularIncluded: {
@@ -18112,19 +18699,22 @@ export interface components {
 		 * @description The redaction *execution*: the entity was hidden as a [`Selected`] event
 		 *     decided.
 		 *
-		 *     It records the location the operator wrote.
+		 *     It records how much what the operator wrote leaks, and where it wrote.
 		 *
-		 *     It names that selection event by its hash, so which operator ran, why, and
-		 *     how much its output leaks are read from the decision itself, see
-		 *     [`AuditLog::applied_selection`]. [`AuditLog::verify`] checks the link names
+		 *     It names that selection event by its hash, so which operator ran and why
+		 *     are read from the decision itself, see [`AuditLog::applied_selection`]. Its
+		 *     own leak profile is the treatment that ran, which can leak less than the
+		 *     decision's when the operator has a fallback. [`AuditLog::verify`] checks the link names
 		 *     an earlier selection event on the same trail. `location` is where the
 		 *     operator wrote: the entity's location, with a mark resolved to the span it
 		 *     covers.
 		 *
-		 *     [`AuditLog::applied_selection`]: crate::entity::audit::AuditLog::applied_selection
-		 *     [`AuditLog::verify`]: crate::entity::audit::AuditLog::verify
+		 *     [`AuditLog::applied_selection`]: crate::audit::AuditLog::applied_selection
+		 *     [`AuditLog::verify`]: crate::audit::AuditLog::verify
 		 */
 		TabularRedacted: {
+			/** @description How much what the operator wrote leaks about the original. */
+			leak_profile: components["schemas"]["LeakProfile"];
 			/** @description Where the operator wrote. */
 			location: components["schemas"]["TabularLocation"];
 			/** @description The hash of the [`Selected`] event this redaction applied. */
@@ -18184,31 +18774,6 @@ export interface components {
 			modality: "tabular";
 		};
 		/**
-		 * @description Correct what an existing detection *is* or *covers*, then redact
-		 *     it under the policy set as corrected.
-		 *
-		 *     A reviewer fixing recognition's mistake rather than overriding
-		 *     its consequence. Retagging into a label the policy does not cover
-		 *     leaves the entity alone, exactly as if it had been detected that
-		 *     way — which is why it is auditable rather than a mutable field.
-		 */
-		TabularRetag: {
-			/**
-			 * Format: uuid
-			 * @description The entity being corrected.
-			 */
-			id: string;
-			/** @description The corrected label, when recognition got it wrong. */
-			label?: components["schemas"]["LabelRef"];
-			/**
-			 * @description The corrected location, when the span clipped the value or
-			 *     ran past it.
-			 */
-			location?: components["schemas"]["TabularLocation"];
-			/** @description Why the reviewer made this edit, when they said. */
-			reason?: string;
-		};
-		/**
 		 * @description The template a [`Policy`] was built from.
 		 *
 		 *     Records **provenance, not fidelity**. Templates are plain data
@@ -18249,7 +18814,7 @@ export interface components {
 		 *     The four operators that always apply and produce a deterministic
 		 *     output without needing engine-side infrastructure (no key
 		 *     provider, no vault). Enough to satisfy every regulatory
-		 *     pattern I know: `Clamp/GeneralizeDate → Remove` (the safe
+		 *     pattern the shipped templates need: `Clamp/GeneralizeDate → Remove` (the safe
 		 *     default), `→ Replace { template }` (an explicit placeholder),
 		 *     or `→ Mask` / `→ Keep` on the rare occasion those fit.
 		 *
@@ -18305,68 +18870,6 @@ export interface components {
 			payload?: unknown;
 		};
 		/**
-		 * @description A detection recognition missed.
-		 *
-		 *     Recorded on the report with human provenance, so it is never
-		 *     mistaken for an automatic hit, then redacted under the policy set
-		 *     like any other entity: an added label the policy does not cover
-		 *     is left alone.
-		 *
-		 *     Carries no entity id — the entity does not exist yet, and the
-		 *     engine mints one when the edit is applied, so a client cannot
-		 *     collide with a real detection or shadow an existing entity.
-		 */
-		TextAdd: {
-			/** @description What the reviewer says this is. */
-			label: components["schemas"]["LabelRef"];
-			/**
-			 * @description Where it sits, in the coordinates of the part it joins.
-			 *
-			 *     Each medium addresses its own way: text a character range
-			 *     over the decoded stream, images a bounding box, audio a time
-			 *     span, tabular a row and column. A DOCX's
-			 *     `word/document.xml` text belongs to the document part
-			 *     itself, not to a nested one.
-			 *
-			 *     Text makes that a choice between two shapes. A caller with a
-			 *     decoded offset sends a [`Detected`] location, which always
-			 *     carries a span; one holding only raw file bytes or a
-			 *     rendered region — a reviewer selecting text in a PDF, say —
-			 *     sends a [`Marked`] one, which carries no span and is
-			 *     reverse-resolved by the engine. A location carrying neither a
-			 *     span nor an anchor is unrepresentable, so there is no
-			 *     names-nothing case to handle — a zero-length span is still a
-			 *     span, and still reports [`is_empty`].
-			 *
-			 *     The other three media have no such choice: their
-			 *     coordinates are the only way in.
-			 *
-			 *     [`Detected`]: elide::modality::text::Detected
-			 *     [`Marked`]: elide::modality::text::Marked
-			 *     [`is_empty`]: elide::modality::text::TextLocation::is_empty
-			 */
-			location: components["schemas"]["TextLocation"];
-			/**
-			 * @description The part this belongs to, as a path: `["report.docx"]` for
-			 *     the document itself, `["report.docx", "word/media/image1.png"]`
-			 *     for media it embeds. `None` means the request's sole
-			 *     document, which is the common case and saves a caller
-			 *     naming what it already sent.
-			 *
-			 *     Nested media needs this: the report holds an embedded image
-			 *     as its own part, and an addition to one has nowhere to go
-			 *     without naming it. Text usually does not — a source
-			 *     reference already names the part it came from, alongside the
-			 *     raw range.
-			 *
-			 *     `None` is an error when the request carried several
-			 *     documents, since there is then no sole document to mean.
-			 */
-			part?: string[];
-			/** @description Why the reviewer made this edit, when they said. */
-			reason?: string;
-		};
-		/**
 		 * @description Detail of an annotation: what became known about an entity, not a decision.
 		 *
 		 *     Each field that is set gives the entity that value; one left unset keeps
@@ -18414,7 +18917,7 @@ export interface components {
 		 *     [`kind`] carries the event-specific detail, who acted (read whatever the
 		 *     kind with [`actor`]), *and* the explanation of why the event happened.
 		 *
-		 *     Each event links to its [`parents`] by their [`hash`]: a birth event (a
+		 *     Each event links to its [`parents`] by their [`hash`]: an origin event (a
 		 *     recognition or a reviewer's inclusion) has no parents, a normal step has
 		 *     one, and a [fusion](crate::entity::Entity::fuse) has several. Its own
 		 *     [`hash`] folds the payload together with the parents' hashes, so altering
@@ -18425,8 +18928,8 @@ export interface components {
 		 *     event. The confidence *flowing in* is not stored: it is the parents'
 		 *     [`confidence`], recovered from the DAG.
 		 *
-		 *     [`AuditLog`]: crate::entity::audit::AuditLog
-		 *     [`AuditLog::verify`]: crate::entity::audit::AuditLog::verify
+		 *     [`AuditLog`]: crate::audit::AuditLog
+		 *     [`AuditLog::verify`]: crate::audit::AuditLog::verify
 		 *     [`kind`]: AuditEvent::kind
 		 *     [`actor`]: AuditEvent::actor
 		 *     [`parents`]: AuditEvent::parents
@@ -18447,7 +18950,7 @@ export interface components {
 			 *     Not publicly settable: only [`AuditLog`] assigns it, so a caller cannot
 			 *     forge a self-consistent event outside the recording path.
 			 *
-			 *     [`AuditLog`]: crate::entity::audit::AuditLog
+			 *     [`AuditLog`]: crate::audit::AuditLog
 			 */
 			hash: components["schemas"]["AuditHash"];
 			/**
@@ -18456,16 +18959,16 @@ export interface components {
 			 */
 			kind: components["schemas"]["TextAuditKind"];
 			/**
-			 * @description The events this one follows, by their hash. Empty for a birth event, one
+			 * @description The events this one follows, by their hash. Empty for an origin event, one
 			 *     entry for a normal step, several for a fusion. Assigned by [`AuditLog`]
 			 *     when the event is recorded; read it through [`parents`](Self::parents).
 			 *
 			 *     Not publicly settable: the links are the tamper-evident structure, so
 			 *     only [`AuditLog::record`] / [`AuditLog::record_fusion`] assign them.
 			 *
-			 *     [`AuditLog`]: crate::entity::audit::AuditLog
-			 *     [`AuditLog::record`]: crate::entity::audit::AuditLog::record
-			 *     [`AuditLog::record_fusion`]: crate::entity::audit::AuditLog::record_fusion
+			 *     [`AuditLog`]: crate::audit::AuditLog
+			 *     [`AuditLog::record`]: crate::audit::AuditLog::record
+			 *     [`AuditLog::record_fusion`]: crate::audit::AuditLog::record_fusion
 			 */
 			parents: components["schemas"]["AuditHash"][];
 			/** @description When the event happened (UTC). */
@@ -18482,7 +18985,7 @@ export interface components {
 		 *     payload:
 		 *
 		 *     ```
-		 *     # use elide_core::entity::audit::AuditKind;
+		 *     # use elide_core::audit::AuditKind;
 		 *     # use elide_core::modality::text::Text;
 		 *     # fn show(kind: &AuditKind<Text>) {
 		 *     if let AuditKind::Redacted(redaction) = kind {
@@ -18584,7 +19087,7 @@ export interface components {
 		 *     its location and score.
 		 *
 		 *     The events form a **directed acyclic graph**, not a flat list. A recognizer
-		 *     records a birth event (no parents); each later step links to the event it
+		 *     records an origin event (no parents); each later step links to the event it
 		 *     follows; and a [fusion](crate::entity::Entity::fuse) links to *several* parents at
 		 *     once: the heads of the trails it combines. This is the true shape of a
 		 *     deduplicated entity: two recognizers are siblings, then a fusion joins them.
@@ -18617,20 +19120,97 @@ export interface components {
 		 *     collide with a real detection or shadow an existing entity.
 		 */
 		TextEdit:
-			| ({
+			| {
 					/** @constant */
-					op: "add";
-			  } & components["schemas"]["TextAdd"])
-			| ({
+					kind: "add";
+					/** @description What the reviewer says this is. */
+					label: components["schemas"]["LabelRef"];
+					/**
+					 * @description Where it sits, in the coordinates of the part it joins.
+					 *
+					 *     Each medium addresses its own way: text a character range
+					 *     over the decoded stream, images a bounding box, audio a time
+					 *     span, tabular a row and column. A DOCX's
+					 *     `word/document.xml` text belongs to the document part
+					 *     itself, not to a nested one.
+					 *
+					 *     Text makes that a choice between two shapes. A caller with a
+					 *     decoded offset sends a [`Detected`] location, which always
+					 *     carries a span; one holding only raw file bytes or a
+					 *     rendered region — a reviewer selecting text in a PDF, say —
+					 *     sends a [`Marked`] one, which carries no span and is
+					 *     reverse-resolved by the engine. A location carrying neither a
+					 *     span nor an anchor is unrepresentable, so there is no
+					 *     names-nothing case to handle — a zero-length span is still a
+					 *     span, and still reports [`is_empty`].
+					 *
+					 *     The other three media have no such choice: their
+					 *     coordinates are the only way in.
+					 *
+					 *     [`Detected`]: elide::modality::text::Detected
+					 *     [`Marked`]: elide::modality::text::Marked
+					 *     [`is_empty`]: elide::modality::text::TextLocation::is_empty
+					 */
+					location: components["schemas"]["TextLocation"];
+					/**
+					 * @description The part this belongs to, as its path within the document:
+					 *     empty for the document's own content, `["word/media/image1.png"]`
+					 *     for media it embeds. Empty is the common case, and is left out
+					 *     of the wire form.
+					 *
+					 *     Nested media needs this: the report holds an embedded image
+					 *     as its own part, and an addition to one has nowhere to go
+					 *     without naming it. Text usually does not — a source
+					 *     reference already names the part it came from, alongside the
+					 *     raw range.
+					 */
+					part?: string[];
+					/**
+					 * @description Why the reviewer made this edit, when they said. The
+					 *     certificate shows it as written, to whoever the redacted document is
+					 *     handed: it should say why, never quote what was withheld.
+					 */
+					reason?: string;
+			  }
+			| {
+					/**
+					 * Format: uuid
+					 * @description The entity being corrected.
+					 */
+					id: string;
 					/** @constant */
-					op: "retag";
-			  } & components["schemas"]["TextRetag"])
-			| ({
+					kind: "retag";
+					/** @description The corrected label, when recognition got it wrong. */
+					label?: components["schemas"]["LabelRef"];
+					/**
+					 * @description The corrected location, when the span clipped the value or
+					 *     ran past it.
+					 */
+					location?: components["schemas"]["TextLocation"];
+					/**
+					 * @description Why the reviewer made this edit, when they said. The
+					 *     certificate shows it as written, to whoever the redacted document is
+					 *     handed: it should say why, never quote what was withheld.
+					 */
+					reason?: string;
+			  }
+			| {
+					/**
+					 * Format: uuid
+					 * @description The entity to leave alone.
+					 */
+					id: string;
 					/** @constant */
-					op: "suppress";
-			  } & components["schemas"]["Suppress"]);
+					kind: "suppress";
+					/**
+					 * @description Why the reviewer made this edit, when they said. The
+					 *     certificate shows it as written, to whoever the redacted document is
+					 *     handed: it should say why, never quote what was withheld.
+					 */
+					reason?: string;
+			  };
 		/**
-		 * @description Detected piece of sensitive information within some medium.
+		 * @description A detected piece of sensitive information, located in its modality.
 		 *
 		 *     Generic over the [`Modality`] `M`, which is what makes the model
 		 *     multimodal: a text pipeline yields `Entity<Text>`, an audio pipeline
@@ -18640,14 +19220,14 @@ export interface components {
 		 *     # The entity is its trail
 		 *
 		 *     Everything an entity says is what its [`audit`] trail records, read along
-		 *     the trail's [line](AuditLog::line) from its birth to its tip: its label,
+		 *     the trail's [line](AuditLog::line) from its origin to its tip: its label,
 		 *     location, and confidence, where it matched in the recognized text, its
 		 *     language and coreference cluster, whether detection dropped it or a
 		 *     reviewer suppressed it, and the operator picked and applied. The fields are that reading, kept as it
 		 *     changes: an entity changes only by recording an event, and an entity read
 		 *     back whose fields disagree with its trail is refused.
 		 *
-		 *     A recognizer emits an entity born from a single recognition
+		 *     A recognizer emits an entity started by a single recognition
 		 *     [`AuditEvent`] (its own finding). When several recognizers find the same
 		 *     thing, a fusion step (in `elide-detection`) combines their entities into
 		 *     one: the survivor's [`location`] and [`confidence`] are the *fused*
@@ -18655,7 +19235,7 @@ export interface components {
 		 *     retained in its audit trail.
 		 *
 		 *     [`Location`]: Modality::Location
-		 *     [`AuditEvent`]: crate::entity::audit::AuditEvent
+		 *     [`AuditEvent`]: crate::audit::AuditEvent
 		 *     [`audit`]: Entity::audit
 		 *     [`location`]: Entity::location
 		 *     [`confidence`]: Entity::confidence
@@ -18756,7 +19336,7 @@ export interface components {
 		/**
 		 * @description A reviewer's inclusion: an entity at `location` that detection missed.
 		 *
-		 *     A false negative. It starts the entity's trail, never follows a birth, and
+		 *     A false negative. It starts the entity's trail, never follows an origin, and
 		 *     the entity is redacted like any detected one.
 		 */
 		TextIncluded: {
@@ -18886,19 +19466,22 @@ export interface components {
 		 * @description The redaction *execution*: the entity was hidden as a [`Selected`] event
 		 *     decided.
 		 *
-		 *     It records the location the operator wrote.
+		 *     It records how much what the operator wrote leaks, and where it wrote.
 		 *
-		 *     It names that selection event by its hash, so which operator ran, why, and
-		 *     how much its output leaks are read from the decision itself, see
-		 *     [`AuditLog::applied_selection`]. [`AuditLog::verify`] checks the link names
+		 *     It names that selection event by its hash, so which operator ran and why
+		 *     are read from the decision itself, see [`AuditLog::applied_selection`]. Its
+		 *     own leak profile is the treatment that ran, which can leak less than the
+		 *     decision's when the operator has a fallback. [`AuditLog::verify`] checks the link names
 		 *     an earlier selection event on the same trail. `location` is where the
 		 *     operator wrote: the entity's location, with a mark resolved to the span it
 		 *     covers.
 		 *
-		 *     [`AuditLog::applied_selection`]: crate::entity::audit::AuditLog::applied_selection
-		 *     [`AuditLog::verify`]: crate::entity::audit::AuditLog::verify
+		 *     [`AuditLog::applied_selection`]: crate::audit::AuditLog::applied_selection
+		 *     [`AuditLog::verify`]: crate::audit::AuditLog::verify
 		 */
 		TextRedacted: {
+			/** @description How much what the operator wrote leaks about the original. */
+			leak_profile: components["schemas"]["LeakProfile"];
 			/** @description Where the operator wrote. */
 			location: components["schemas"]["TextLocation"];
 			/** @description The hash of the [`Selected`] event this redaction applied. */
@@ -19094,31 +19677,6 @@ export interface components {
 			 * @enum {string}
 			 */
 			modality: "text";
-		};
-		/**
-		 * @description Correct what an existing detection *is* or *covers*, then redact
-		 *     it under the policy set as corrected.
-		 *
-		 *     A reviewer fixing recognition's mistake rather than overriding
-		 *     its consequence. Retagging into a label the policy does not cover
-		 *     leaves the entity alone, exactly as if it had been detected that
-		 *     way — which is why it is auditable rather than a mutable field.
-		 */
-		TextRetag: {
-			/**
-			 * Format: uuid
-			 * @description The entity being corrected.
-			 */
-			id: string;
-			/** @description The corrected label, when recognition got it wrong. */
-			label?: components["schemas"]["LabelRef"];
-			/**
-			 * @description The corrected location, when the span clipped the value or
-			 *     ran past it.
-			 */
-			location?: components["schemas"]["TextLocation"];
-			/** @description Why the reviewer made this edit, when they said. */
-			reason?: string;
 		};
 		/**
 		 * @description Half-open `[start, end)` stream interval, measured in microseconds.
@@ -19512,6 +20070,34 @@ export interface components {
 		 *     fails repeatedly, and the user can re-enable it.
 		 */
 		WebhookStatus: "enabled" | "disabled" | "suspended";
+		/** @description A finding the output hides, and the operator that hid it. */
+		Withheld: {
+			/**
+			 * Format: uuid
+			 * @description The entity's id, which names its trail in the applied report and ties
+			 *     together the entries about it.
+			 */
+			id: string;
+			/** @description The finding's label. */
+			label: components["schemas"]["LabelRef"];
+			/**
+			 * @description How much what was written in its place leaks. It can leak less than
+			 *     the selection's profile, when the operator's fallback did not run.
+			 */
+			leak_profile: components["schemas"]["LeakProfile"];
+			/**
+			 * Format: uint32
+			 * @description The 1-based page, for a paged part.
+			 */
+			page?: number;
+			/** @description The part the finding is in. */
+			part: string[];
+			/**
+			 * @description The decision that hid it: the operator, the rule that chose it, and
+			 *     the policy's reason.
+			 */
+			selection: components["schemas"]["Selected"];
+		};
 		/** @description Workspace response. */
 		Workspace: {
 			/** @description Serve path of the workspace's avatar (logo), when set. */
@@ -19885,10 +20471,13 @@ export interface components {
 			 */
 			editSetRev: number;
 			/**
-			 * @description The accumulated reviewer edits applied over the base analysis at redact time,
-			 *     so a client can display and revise them. Absent when the detection has none.
+			 * @description The reviewer decisions applied over the base analysis at redact time, one
+			 *     per entry, each with the reviewer who last set it, oldest first. Together
+			 *     they are the detection's edits: join every entry's `edit` into one set to
+			 *     revise and send them back. A retag setting both a label and a location is
+			 *     two entries, one per field, so each field is credited to whoever set it.
 			 */
-			edits?: components["schemas"]["EditSet"];
+			edits: components["schemas"]["WorkspaceDetectionEdit"][];
 			/** @description Human-readable failure reason, present only when the detection `failed`. */
 			error?: string;
 			/** @description Opaque identifier of the detection. */
@@ -19927,7 +20516,10 @@ export interface components {
 			 */
 			workspaceId: string;
 		};
-		/** @description Detection health for a workspace. */
+		/**
+		 * @description Detection health for a workspace, over the requested window (all time when
+		 *     none was given).
+		 */
 		WorkspaceDetectionAnalytics: {
 			/**
 			 * Format: int64
@@ -19954,7 +20546,7 @@ export interface components {
 			p95DurationMs?: number;
 			/**
 			 * Format: int64
-			 * @description Total number of detections.
+			 * @description Number of detections started in the window.
 			 */
 			total: number;
 		};
@@ -19986,6 +20578,18 @@ export interface components {
 			 * @description 95th-percentile completed-detection duration (milliseconds) this day; omitted if none.
 			 */
 			p95DurationMs?: number;
+		};
+		/** @description One reviewer decision on a detection, with the reviewer who last set it. */
+		WorkspaceDetectionEdit: {
+			/** @description The reviewer who last set it; the redaction audit names them as its actor. */
+			author: components["schemas"]["AccountRef"];
+			/** @description The decision, as an edit set holding exactly one edit. */
+			edit: components["schemas"]["EditSet"];
+			/**
+			 * Format: date-time
+			 * @description When it was last set.
+			 */
+			updatedAt: string;
 		};
 		/** @description Path parameters for detection operations. */
 		WorkspaceDetectionPathParams: {
@@ -20037,6 +20641,8 @@ export interface components {
 			startedAt: string;
 			/** @description Current execution status. */
 			status: components["schemas"]["DetectionStatus"];
+			/** @description Free-form tags attached to the detection (empty when none). */
+			tags: string[];
 			/** @description Account that started the detection. */
 			triggeredBy: components["schemas"]["AccountRef"];
 			/** @description URL-safe workspace handle. Display-only. */
@@ -20685,6 +21291,27 @@ export interface components {
 			 */
 			provider?: string[];
 		};
+		/** @description Response type for a redaction's certificate. */
+		WorkspaceRedactionCertificate: {
+			/**
+			 * @description The accounts the certificate names, resolved so a client can show who
+			 *     redacted and who decided without a lookup: who redacted, then each
+			 *     reviewer. An account since deleted still resolves.
+			 */
+			accounts: components["schemas"]["AccountRef"][];
+			/**
+			 * @description What the redaction withheld and why, without the withheld values: the
+			 *     files it read and wrote by digest, the policies it ran under, and each
+			 *     reviewer decision behind it. `redacted_by` and each decision's `by` are
+			 *     account ids.
+			 */
+			certificate: components["schemas"]["Certificate"];
+			/**
+			 * @description The certificate's public reference, printed on its PDF, by which anyone
+			 *     holding it can verify it.
+			 */
+			reference: components["schemas"]["CertificateReference"];
+		};
 		/**
 		 * @description Path parameters for a redaction.
 		 *
@@ -20750,6 +21377,22 @@ export interface components {
 			 * @description Total count of items matching the query (if requested).
 			 */
 			total?: number;
+		};
+		/** @description Response type for a redaction's review audit. */
+		WorkspaceRedactionReview: {
+			/**
+			 * @description The accounts the audit's reviewer events name, resolved so a client can
+			 *     show who decided each one without a lookup. A reviewer who has since left
+			 *     the workspace still resolves.
+			 */
+			accounts: components["schemas"]["AccountRef"][];
+			/**
+			 * @description The applied report: every entity's trail, from detection through the
+			 *     reviewer decisions in force at redact time to the redaction that ran on
+			 *     it. Each reviewer event's `by` is the account id of the reviewer who made
+			 *     that decision.
+			 */
+			report: components["schemas"]["AppliedReport"];
 		};
 		/**
 		 * @description Query parameters for listing a workspace's redactions.
@@ -20959,6 +21602,13 @@ export interface components {
 			 * @description Filter by the review's opening author (account id).
 			 */
 			author?: string;
+			/**
+			 * Format: uuid
+			 * @description Filter to the reviews awaiting this account's approval (account id): it
+			 *     is assigned, the review is `in_review` or `partially_approved`, and it has
+			 *     not approved yet.
+			 */
+			awaitingApprovalBy?: string;
 			/**
 			 * Format: uuid
 			 * @description Filter to the reviews of a specific document.
