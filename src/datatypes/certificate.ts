@@ -11,19 +11,22 @@ export type Sha256 = Schemas["Sha256"];
 /** 32 random bytes sealing a certificate's source digest, as 64 hex digits. */
 export type Salt = Schemas["Salt"];
 
-/** A certificate's public reference: `CERT-` and its eight-digit number. */
+/**
+ * A certificate's public reference, the eight-digit number printed on it.
+ * Accepted on input either prefixed (`"CERT-01234567"`) or bare
+ * (`"01234567"`) — a string, so leading zeroes are preserved. Responses
+ * always write it with the `CERT-` prefix.
+ */
 export type CertificateReference = Schemas["CertificateReference"];
 
 /**
- * What one anonymize withheld from a document, the files it read and wrote, and
- * the policies it ran under.
+ * The document-scoped certificate: what one anonymize withheld from a document,
+ * the files it read and wrote, and the policies it ran under. Its `redaction`
+ * holds the `Certificate` the applied report was read from.
  */
+export type DocumentCertificate = Schemas["DocumentCertificate"];
+/** What an applied report withheld, what it left visible, and why. */
 export type Certificate = Schemas["Certificate"];
-/**
- * What an applied report withheld, what it left visible, and why. (Generated
- * name: the inner certificate payload, distinct from the outer `Certificate`.)
- */
-export type CertificatePayload = Schemas["Certificate2"];
 
 /** The file a certificate vouches for: the one anonymize read and the one it wrote. */
 export type DocumentRecord = Schemas["DocumentRecord"];

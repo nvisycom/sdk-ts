@@ -7130,17 +7130,8 @@ export interface paths {
 			requestBody?: never;
 			responses: {
 				/**
-				 * @description What analyze found in one document, as amended by review.
-				 *
-				 *     [`Serialize`] but not `Deserialize`: one is read back through
-				 *     [`Schema::read`], which checks it against the digest it had when
-				 *     written and reads its report's modalities under the host's
-				 *     registry. [`Schema::json_schema`] describes it under that
-				 *     registry, its own `JsonSchema` under [`Schema::builtin`].
-				 *
-				 *     [`Schema::read`]: elide::schema::Schema::read
-				 *     [`Schema::json_schema`]: elide::schema::Schema::json_schema
-				 *     [`Schema::builtin`]: elide::schema::Schema::builtin
+				 * @description What analyze found in one document, and every review decision
+				 *     recorded on it since: none, until a review is applied.
 				 */
 				200: {
 					headers: {
@@ -7637,7 +7628,7 @@ export interface paths {
 		};
 		/**
 		 * Get redaction certificate
-		 * @description Returns the certificate the redaction was issued with: what it withheld and what it left visible, and why, without the withheld values; the files it read and wrote by digest; the policies it ran under; and each reviewer decision behind it. Its `redaction.digest` matches the redaction's review audit. `redacted_by` and each decision's `by` are account ids, and `accounts` resolves every one of them.
+		 * @description Returns the certificate the redaction was issued with: what it withheld and what it left visible, and why; the files it read and wrote by digest; the policies it ran under; and each reviewer decision behind it. Its `redaction.digest` matches the redaction's review audit. `redacted_by` and each decision's `by` are account ids, and `accounts` resolves every one of them. Text callers wrote, such as `document.name` and each decision's `reason`, is carried as written and can hold a withheld value: check it before handing the certificate over.
 		 */
 		get: {
 			parameters: {
@@ -7717,7 +7708,7 @@ export interface paths {
 		};
 		/**
 		 * Download redaction certificate
-		 * @description Downloads the redaction's certificate as a PDF/A-2b document to hand over with the redacted file. It summarizes what was withheld by label, names who uploaded the file, ran the detection, reviewed, and redacted it by name and email, and holds no withheld value.
+		 * @description Downloads the redaction's certificate as a PDF/A-2b document to hand over with the redacted file. It summarizes what was withheld by label, and names who uploaded the file, ran the detection, reviewed, and redacted it by name and email. The file name and reviewers' reasons are printed as written and can hold a withheld value: check them before handing it over.
 		 */
 		get: {
 			parameters: {
@@ -12778,8 +12769,8 @@ export interface components {
 					/**
 					 * @description Where it sits, in the coordinates of the part it joins.
 					 *
-					 *     Each medium addresses its own way: text a character range
-					 *     over the decoded stream, images a bounding box, audio a time
+					 *     Each medium addresses its own way: text a span of UTF-8 byte
+					 *     offsets into the decoded stream, images a bounding box, audio a time
 					 *     span, tabular a row and column. A DOCX's
 					 *     `word/document.xml` text belongs to the document part
 					 *     itself, not to a nested one.
@@ -13201,17 +13192,8 @@ export interface components {
 			modality: "audio";
 		};
 		/**
-		 * @description What analyze found in one document, as amended by review.
-		 *
-		 *     [`Serialize`] but not `Deserialize`: one is read back through
-		 *     [`Schema::read`], which checks it against the digest it had when
-		 *     written and reads its report's modalities under the host's
-		 *     registry. [`Schema::json_schema`] describes it under that
-		 *     registry, its own `JsonSchema` under [`Schema::builtin`].
-		 *
-		 *     [`Schema::read`]: elide::schema::Schema::read
-		 *     [`Schema::json_schema`]: elide::schema::Schema::json_schema
-		 *     [`Schema::builtin`]: elide::schema::Schema::builtin
+		 * @description What analyze found in one document, and every review decision
+		 *     recorded on it since: none, until a review is applied.
 		 */
 		Audit: {
 			/** @description What anonymize runs under again. */
@@ -13376,51 +13358,6 @@ export interface components {
 			recognizer: components["schemas"]["ComponentId"];
 		};
 		/**
-		 * @description What one anonymize withheld from a document, the files it read
-		 *     and wrote, and the policies it ran under.
-		 *
-		 *     Issued by the engine's anonymize. It holds none of the values
-		 *     withheld, so it can be handed to whoever receives the redacted
-		 *     file: a court, a records requester, a regulator.
-		 *
-		 *     Each part can be checked against what it describes: the
-		 *     [document](Self::document)'s digests against the files, each
-		 *     [policy](Self::policies)'s digest against the policy, and the
-		 *     [redaction](Self::redaction)'s report digest against the stored
-		 *     [`AppliedReport`].
-		 *
-		 *     [`AppliedReport`]: elide::report::AppliedReport
-		 */
-		Certificate: {
-			/**
-			 * @description What the caller asserted about the document when it was
-			 *     analyzed: its languages, jurisdictions, and the request's
-			 *     purpose, audience, and tags.
-			 */
-			context: components["schemas"]["DocumentContext"];
-			/** @description The file anonymize read, and the file it wrote. */
-			document: components["schemas"]["DocumentRecord"];
-			/** @description When the certificate was issued: when anonymize finished. */
-			issued_at: string;
-			/**
-			 * @description Every policy anonymize ran under, in the order it was given
-			 *     them.
-			 */
-			policies: components["schemas"]["PolicyRecord"][];
-			/**
-			 * @description Who ran the redaction, as the caller named them when they
-			 *     asked for it: an account id, which the PDF's letterhead can
-			 *     print as a display name.
-			 */
-			redacted_by: string;
-			/**
-			 * @description What was withheld and left visible, and why: elide's
-			 *     certificate, naming the applied report it was read from by id
-			 *     and digest.
-			 */
-			redaction: components["schemas"]["Certificate2"];
-		};
-		/**
 		 * @description What an applied report withheld, what it left visible, and why.
 		 *
 		 *     The review behind both is in its [decisions](Self::decisions).
@@ -13437,7 +13374,7 @@ export interface components {
 		 *
 		 *     [`AppliedReport::certificate`]: crate::report::AppliedReport::certificate
 		 */
-		Certificate2: {
+		Certificate: {
 			/** @description Each decision a reviewer made about a finding, in the order made. */
 			decisions: components["schemas"]["Decision"][];
 			/** @description The [digest](crate::report::AppliedReport::digest) of that applied report. */
@@ -14333,6 +14270,53 @@ export interface components {
 			documentName: string;
 		};
 		/**
+		 * @description What one anonymize withheld from a document, the files it read
+		 *     and wrote, and the policies it ran under.
+		 *
+		 *     Issued by the engine's anonymize, to be handed to whoever
+		 *     receives the redacted file: a court, a records requester, a
+		 *     regulator. Nothing it is built from holds a value withheld but
+		 *     the reasons reviewers gave: free text, carried as written, so
+		 *     read them before handing it over.
+		 *
+		 *     Each part can be checked against what it describes: the
+		 *     [document](Self::document)'s digests against the files, each
+		 *     [policy](Self::policies)'s digest against the policy, and the
+		 *     [redaction](Self::redaction)'s report digest against the stored
+		 *     [`AppliedReport`].
+		 *
+		 *     [`AppliedReport`]: elide::report::AppliedReport
+		 */
+		DocumentCertificate: {
+			/**
+			 * @description What the caller asserted about the document when it was
+			 *     analyzed: its languages, jurisdictions, and the request's
+			 *     purpose, audience, and tags.
+			 */
+			context: components["schemas"]["DocumentContext"];
+			/** @description The file anonymize read, and the file it wrote. */
+			document: components["schemas"]["DocumentRecord"];
+			/** @description When the certificate was issued: when anonymize finished. */
+			issued_at: string;
+			/**
+			 * @description Every policy anonymize ran under, in the order it was given
+			 *     them.
+			 */
+			policies: components["schemas"]["PolicyRecord"][];
+			/**
+			 * @description Who ran the redaction, as the caller named them when they
+			 *     asked for it: an account id, which the PDF's letterhead can
+			 *     print as a display name.
+			 */
+			redacted_by: string;
+			/**
+			 * @description What was withheld and left visible, and why: elide's
+			 *     certificate, naming the applied report it was read from by id
+			 *     and digest.
+			 */
+			redaction: components["schemas"]["Certificate"];
+		};
+		/**
 		 * @description What a caller asserts about the document being processed.
 		 *
 		 *     Everything defaults to empty, so a caller asserting nothing
@@ -15198,8 +15182,8 @@ export interface components {
 					/**
 					 * @description Where it sits, in the coordinates of the part it joins.
 					 *
-					 *     Each medium addresses its own way: text a character range
-					 *     over the decoded stream, images a bounding box, audio a time
+					 *     Each medium addresses its own way: text a span of UTF-8 byte
+					 *     offsets into the decoded stream, images a bounding box, audio a time
 					 *     span, tabular a row and column. A DOCX's
 					 *     `word/document.xml` text belongs to the document part
 					 *     itself, not to a nested one.
@@ -17922,7 +17906,7 @@ export interface components {
 		 */
 		Source: {
 			/**
-			 * @description The salt the [certificate](crate::Certificate) seals the
+			 * @description The salt the [certificate](crate::DocumentCertificate) seals the
 			 *     file's digest with, drawn fresh by each analyze.
 			 *
 			 *     The certificate's recipient could confirm a guessed withheld
@@ -18357,8 +18341,8 @@ export interface components {
 					/**
 					 * @description Where it sits, in the coordinates of the part it joins.
 					 *
-					 *     Each medium addresses its own way: text a character range
-					 *     over the decoded stream, images a bounding box, audio a time
+					 *     Each medium addresses its own way: text a span of UTF-8 byte
+					 *     offsets into the decoded stream, images a bounding box, audio a time
 					 *     span, tabular a row and column. A DOCX's
 					 *     `word/document.xml` text belongs to the document part
 					 *     itself, not to a nested one.
@@ -19140,8 +19124,8 @@ export interface components {
 					/**
 					 * @description Where it sits, in the coordinates of the part it joins.
 					 *
-					 *     Each medium addresses its own way: text a character range
-					 *     over the decoded stream, images a bounding box, audio a time
+					 *     Each medium addresses its own way: text a span of UTF-8 byte
+					 *     offsets into the decoded stream, images a bounding box, audio a time
 					 *     span, tabular a row and column. A DOCX's
 					 *     `word/document.xml` text belongs to the document part
 					 *     itself, not to a nested one.
@@ -21312,12 +21296,13 @@ export interface components {
 			 */
 			accounts: components["schemas"]["AccountRef"][];
 			/**
-			 * @description What the redaction withheld and why, without the withheld values: the
-			 *     files it read and wrote by digest, the policies it ran under, and each
-			 *     reviewer decision behind it. `redacted_by` and each decision's `by` are
-			 *     account ids.
+			 * @description What the redaction withheld and why: the files it read and wrote by
+			 *     digest, the policies it ran under, and each reviewer decision behind
+			 *     it. `redacted_by` and each decision's `by` are account ids.
+			 *     `document.name` and each decision's `reason` are carried as written,
+			 *     so can hold a withheld value.
 			 */
-			certificate: components["schemas"]["Certificate"];
+			certificate: components["schemas"]["DocumentCertificate"];
 			/**
 			 * @description The certificate's public reference, printed on its PDF, by which anyone
 			 *     holding it can verify it.

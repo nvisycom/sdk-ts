@@ -237,9 +237,9 @@ export type TextPattern = Schemas["TextPattern"];
  */
 export type TextManual = Schemas["TextManual"];
 /**
- * One change to an analyzed document: a tagged union whose `add` and `retag`
- * variants carry an inclusion detection missed and a correction to an existing
- * one.
+ * One change to an analyzed document: a tagged union whose `add` carries an
+ * inclusion detection missed, `retag` a correction to an existing detection,
+ * and `suppress` a decision to leave the target entity alone.
  */
 export type TextEdit = Schemas["TextEdit"];
 /**
@@ -316,9 +316,9 @@ export type ImagePattern = Schemas["ImagePattern"];
  */
 export type ImageManual = Schemas["ImageManual"];
 /**
- * One change to an analyzed document: a tagged union whose `add` and `retag`
- * variants carry an inclusion detection missed and a correction to an existing
- * one.
+ * One change to an analyzed document: a tagged union whose `add` carries an
+ * inclusion detection missed, `retag` a correction to an existing detection,
+ * and `suppress` a decision to leave the target entity alone.
  */
 export type ImageEdit = Schemas["ImageEdit"];
 /**
@@ -395,9 +395,9 @@ export type AudioPattern = Schemas["AudioPattern"];
  */
 export type AudioManual = Schemas["AudioManual"];
 /**
- * One change to an analyzed document: a tagged union whose `add` and `retag`
- * variants carry an inclusion detection missed and a correction to an existing
- * one.
+ * One change to an analyzed document: a tagged union whose `add` carries an
+ * inclusion detection missed, `retag` a correction to an existing detection,
+ * and `suppress` a decision to leave the target entity alone.
  */
 export type AudioEdit = Schemas["AudioEdit"];
 /**
@@ -474,9 +474,9 @@ export type TabularPattern = Schemas["TabularPattern"];
  */
 export type TabularManual = Schemas["TabularManual"];
 /**
- * One change to an analyzed document: a tagged union whose `add` and `retag`
- * variants carry an inclusion detection missed and a correction to an existing
- * one.
+ * One change to an analyzed document: a tagged union whose `add` carries an
+ * inclusion detection missed, `retag` a correction to an existing detection,
+ * and `suppress` a decision to leave the target entity alone.
  */
 export type TabularEdit = Schemas["TabularEdit"];
 /**
