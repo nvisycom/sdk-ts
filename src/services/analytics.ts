@@ -18,8 +18,11 @@ export class Analytics {
 	/**
 	 * Get aggregate analytics for a workspace: detection health and storage.
 	 * @param workspaceId - Workspace id
-	 * @param query - Optional date window (`from` / `to`, YYYY-MM-DD) to bound
-	 *   the aggregate; omit it for the full history
+	 * @param query - Optional date window (`from` / `to`, YYYY-MM-DD) that bounds
+	 *   detection health only — the detections started within it; each bound
+	 *   applies only when given, and with neither it covers all time. Storage
+	 *   totals and the per-kind breakdown always reflect the live files now,
+	 *   regardless of the window.
 	 * @returns Promise that resolves with the workspace analytics
 	 * @throws {ApiError} if the request fails
 	 */
