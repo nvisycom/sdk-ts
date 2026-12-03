@@ -19,7 +19,7 @@
 		"sensitive-data",
 		"document-processing"
 	],
-	"author": "Nvisy <support@nvisy.com>",
+	"author": "Nvisy <hello@nvisy.com>",
 	"license": "MIT",
 	"homepage": "https://github.com/nvisycom/sdk-ts#readme",
 	"repository": {
