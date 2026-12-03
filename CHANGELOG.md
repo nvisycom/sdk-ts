@@ -8,6 +8,40 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- `Certificates.verify` (`GET /certificates/{reference}`), a new service that
+  verifies a redaction certificate by its public `CERT-` reference (or its bare
+  eight digits) with no account, returning a `CertificateVerification`
+- `Redactions.getCertificate` (`GET .../redactions/{id}/certificate`) and
+  `Redactions.downloadCertificate` (`.../certificate/pdf`, streamed), returning
+  a `WorkspaceRedactionCertificate` and the certificate PDF
+- The certificate datatypes (`certificate.ts`): `Certificate`,
+  `CertificatePayload`, `CertificateReference`, `CertificateVerification`,
+  `WorkspaceRedactionCertificate`, `DocumentRecord`, `PolicyRecord`, `Withheld`,
+  `Disclosed`, `Disclosure`, `Decision`, `Action`, `Sha256`, and `Salt`
+- The `WorkspaceDetectionEdit`, `WorkspaceRedactionReview`, `Source`, `Replay`,
+  `AppliedReport`, `Analyzed`, `HiddenContentPolicy`, `StrippedItem`,
+  `Disposition`, `RuleDispatch`, and `MatchOn` datatypes
+
+### Changed
+
+- Regenerated the API schema against the current platform spec
+- **Breaking:** `Redactions.getReview` now returns a `WorkspaceRedactionReview`
+  (the applied report plus the accounts its decisions name, resolved) rather
+  than an `Audit`
+- **Breaking:** renamed the enrichment-intermediates container `ArtifactSet` →
+  `Artifacts`; `Detections.getIntermediates` returns it
+- **Breaking:** renamed the registered-recognizer datatype
+  `RegisteredRecognizer` → `RegisteredComponent`
+- **Breaking:** a `WorkspaceDetection`'s `edits` is now an array of
+  `WorkspaceDetectionEdit`, one per reviewer decision with the reviewer who last
+  set it, rather than a single object
+- **Breaking:** removed the `Report`, `ComponentSelection`, `ComponentKeys`,
+  `Suppress`, and `Category` datatypes; the detection report is now reached
+  through `Audit`, and the per-modality `*Add` / `*Retag` datatypes are gone
+  (both are inline variants of each `*Edit` union)
+
 ## [0.64.0] - 2026-11-29
 
 ### Added
