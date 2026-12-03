@@ -11751,14 +11751,17 @@ export interface paths {
 		};
 		/**
 		 * Verify certificate
-		 * @description Verifies a redaction certificate by the reference printed on it (`CERT-48210375`), with no account: when and by whom it was issued, the SHA-256 of the redacted file, and how many findings were withheld and left visible, by label. A reader checks the file they were handed by comparing its `sha256sum` against `outputSha256`. It names no account, reason, policy, or document, and gives no digest of the original, which would let a holder of the redacted file confirm guesses at what was withheld. A reference no certificate has, or one whose certificate has passed its retention, is a 404.
+		 * @description Verifies a redaction certificate by the reference printed on it (`CERT-48210375`, or its bare eight digits), with no account: when and by whom it was issued, the SHA-256 of the redacted file, and how many findings were withheld and left visible, by label. A reader checks the file they were handed by comparing its `sha256sum` against `outputSha256`. It names no account, reason, policy, or document, and gives no digest of the original, which the certificate seals with a salt only the issuer holds. A reference that is not eight digits, optionally after `CERT-`, is a 400; one no certificate has, or one whose certificate has passed its retention, is a 404.
 		 */
 		get: {
 			parameters: {
 				query?: never;
 				header?: never;
 				path: {
-					/** @description The certificate's reference, as printed on it: `CERT-48210375`. */
+					/**
+					 * @description The certificate's reference, as printed on it (`CERT-48210375`) or as
+					 *     its bare eight digits.
+					 */
 					reference: components["schemas"]["CertificateReference"];
 				};
 				cookie?: never;
@@ -13406,7 +13409,8 @@ export interface components {
 			policies: components["schemas"]["PolicyRecord"][];
 			/**
 			 * @description Who ran the redaction, as the caller named them when they
-			 *     asked for it.
+			 *     asked for it: an account id, which the PDF's letterhead can
+			 *     print as a display name.
 			 */
 			redacted_by: string;
 			/**
@@ -13458,11 +13462,14 @@ export interface components {
 		};
 		/** @description Path parameters for verifying a certificate by its public reference. */
 		CertificatePathParams: {
-			/** @description The certificate's reference, as printed on it: `CERT-48210375`. */
+			/**
+			 * @description The certificate's reference, as printed on it (`CERT-48210375`) or as
+			 *     its bare eight digits.
+			 */
 			reference: components["schemas"]["CertificateReference"];
 		};
 		/**
-		 * @description A certificate's public reference: `CERT-` and its eight-digit number.
+		 * @description A certificate's public reference: `CERT-` and its eight-digit number. Read with or without `CERT-`; always written with it.
 		 * @example CERT-48210375
 		 */
 		CertificateReference: string;
@@ -13479,7 +13486,10 @@ export interface components {
 			disclosed: {
 				[key: string]: number;
 			};
-			/** @description When it was issued. */
+			/**
+			 * Format: date-time
+			 * @description When it was issued.
+			 */
 			issuedAt: string;
 			/** @description Who issued it. */
 			issuer: string;
@@ -15821,6 +15831,8 @@ export interface components {
 		 *     ids inline into the [`HipStr`]), and the full [`Label`], with its
 		 *     localized names and descriptions, is resolved on demand from a
 		 *     [`LabelCatalog`].
+		 *
+		 *     Ordered by id, and displayed as its id.
 		 *
 		 *     [`Label`]: crate::entity::Label
 		 *     [`LabelCatalog`]: crate::entity::LabelCatalog
