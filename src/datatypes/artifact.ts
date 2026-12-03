@@ -21,8 +21,11 @@ export type DetectionArtifactOutput = Schemas["DetectionArtifactOutput"];
 // `detections.getIntermediates()`: OCR layout for images, transcript for audio,
 // and token sequences for text.
 
-/** Container: a modality-tagged `parts` array of per-part artifacts. */
-export type ArtifactSet = Schemas["ArtifactSet"];
+/**
+ * Enrichment intermediates: the source digest and a modality-tagged `parts`
+ * array of per-part artifacts.
+ */
+export type Artifacts = Schemas["Artifacts"];
 
 // Image OCR layout: regions in reading order, each a recognized run of text.
 /** An image's recognized text, laid out in space. */

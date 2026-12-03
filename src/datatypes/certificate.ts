@@ -1,0 +1,49 @@
+import type { components } from "@/schema/api.js";
+
+type Schemas = components["schemas"];
+
+// Redaction certificates: the tamper-evident record of what one anonymize run
+// withheld from a document, the files it read and wrote, and the policies it
+// ran under — plus the public verification of a certificate by its reference.
+
+/** A SHA-256 digest, as 64 lowercase hex digits. */
+export type Sha256 = Schemas["Sha256"];
+/** 32 random bytes sealing a certificate's source digest, as 64 hex digits. */
+export type Salt = Schemas["Salt"];
+
+/** A certificate's public reference: `CERT-` and its eight-digit number. */
+export type CertificateReference = Schemas["CertificateReference"];
+
+/**
+ * What one anonymize withheld from a document, the files it read and wrote, and
+ * the policies it ran under.
+ */
+export type Certificate = Schemas["Certificate"];
+/**
+ * What an applied report withheld, what it left visible, and why. (Generated
+ * name: the inner certificate payload, distinct from the outer `Certificate`.)
+ */
+export type CertificatePayload = Schemas["Certificate2"];
+
+/** The file a certificate vouches for: the one anonymize read and the one it wrote. */
+export type DocumentRecord = Schemas["DocumentRecord"];
+/** One policy a certificate was issued under. */
+export type PolicyRecord = Schemas["PolicyRecord"];
+
+/** A finding the output hides, and the operator that hid it. */
+export type Withheld = Schemas["Withheld"];
+/** A finding the output leaves visible, and why it was not hidden. */
+export type Disclosed = Schemas["Disclosed"];
+/** Why a finding is left visible: suppressed, kept, or unmatched. */
+export type Disclosure = Schemas["Disclosure"];
+
+/** A reviewer's decision about one finding: what, by whom, and when. */
+export type Decision = Schemas["Decision"];
+/** What a reviewer decided about a finding, such as to suppress it. */
+export type Action = Schemas["Action"];
+
+/** Response type for verifying a certificate by its reference. */
+export type CertificateVerification = Schemas["CertificateVerification"];
+/** Response type for a redaction's certificate. */
+export type WorkspaceRedactionCertificate =
+	Schemas["WorkspaceRedactionCertificate"];

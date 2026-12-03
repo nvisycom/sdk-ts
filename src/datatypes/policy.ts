@@ -35,8 +35,12 @@ export type PromoteWorkspacePolicy = Schemas["PromoteWorkspacePolicy"];
  * are display-only. `dispatch` picks the selection strategy.
  */
 export type PolicyRule = Schemas["PolicyRule"];
+/** How a policy rule selects candidate entities and pairs them with operators. */
+export type RuleDispatch = Schemas["RuleDispatch"];
 /** How to detect one caller-authored label. */
 export type CustomMatcher = Schemas["CustomMatcher"];
+/** What a custom matcher scans for. */
+export type MatchOn = Schemas["MatchOn"];
 
 // Built-in policy template to base a new policy on.
 /** A regulatory posture this crate ships a `Template` for. */

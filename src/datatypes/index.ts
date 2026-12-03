@@ -7,6 +7,7 @@ export type * from "@/datatypes/artifact.js";
 export type * from "@/datatypes/audit.js";
 export type * from "@/datatypes/auth.js";
 export type * from "@/datatypes/capabilities.js";
+export type * from "@/datatypes/certificate.js";
 export type * from "@/datatypes/connection.js";
 export type * from "@/datatypes/detection.js";
 export type * from "@/datatypes/document.js";

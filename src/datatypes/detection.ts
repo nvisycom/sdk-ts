@@ -41,6 +41,11 @@ export type DetectionStatusEvent = Schemas["DetectionStatusEvent"];
  * value is rejected with 409.
  */
 export type EditWorkspaceDetection = Schemas["EditWorkspaceDetection"];
+/**
+ * One reviewer decision carried on a detection, with the reviewer who last set
+ * it (the redaction audit names them as its actor).
+ */
+export type WorkspaceDetectionEdit = Schemas["WorkspaceDetectionEdit"];
 
 // Redaction resources (applying a detection's stored analysis plus edits to
 // produce output).
@@ -64,3 +69,9 @@ export type WorkspaceRedactionResultPage =
 	Schemas["WorkspaceRedactionResultPage"];
 /** Query parameters for listing a workspace's redactions. */
 export type WorkspaceRedactionsQuery = Schemas["WorkspaceRedactionsQuery"];
+/**
+ * Response type for a redaction's review audit: the applied report (every
+ * entity's trail, from detection through the reviewer decisions in force at
+ * redaction) and the accounts those decisions name, resolved.
+ */
+export type WorkspaceRedactionReview = Schemas["WorkspaceRedactionReview"];

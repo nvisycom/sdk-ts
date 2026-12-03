@@ -4,6 +4,7 @@ export { Analytics } from "@/services/analytics.js";
 export { ApiTokens } from "@/services/api-tokens.js";
 export { Auth } from "@/services/auth.js";
 export { Capabilities } from "@/services/capabilities.js";
+export { Certificates } from "@/services/certificates.js";
 export { Connections } from "@/services/connections.js";
 export { Detections } from "@/services/detections.js";
 export { Documents } from "@/services/documents.js";

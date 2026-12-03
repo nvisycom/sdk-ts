@@ -13,7 +13,7 @@ export type LabelCatalog = Schemas["LabelCatalog"];
 /** The engine's registered recognizers, grouped by kind. */
 export type RecognizerCatalog = Schemas["RecognizerCatalog"];
 /** Public view of one recognizer in the engine's NER or LLM lineup. */
-export type RegisteredRecognizer = Schemas["RegisteredRecognizer"];
+export type RegisteredComponent = Schemas["RegisteredComponent"];
 
 // Which connector families and providers this deployment can create.
 /** Which connector families and providers this deployment can create. */

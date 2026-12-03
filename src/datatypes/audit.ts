@@ -9,6 +9,21 @@ type Schemas = components["schemas"];
 // Audit container.
 /** What detection found in one document. */
 export type Audit = Schemas["Audit"];
+/** The file an audit's detections were read from: its SHA-256 and salt. */
+export type Source = Schemas["Source"];
+/**
+ * What analyze ran under that anonymize runs under again, so the caller does
+ * not pass it twice and cannot pass it differently.
+ */
+export type Replay = Schemas["Replay"];
+/** The applied report every entity's trail folds into at redaction time. */
+export type AppliedReport = Schemas["AppliedReport"];
+/** A modality analyzed, with the recognizers and enrichers that ran over it. */
+export type Analyzed = Schemas["Analyzed"];
+/** What a codec does with the content a reader of the document never sees. */
+export type HiddenContentPolicy = Schemas["HiddenContentPolicy"];
+/** A kind of hidden content a codec stripped, named with how many it removed. */
+export type StrippedItem = Schemas["StrippedItem"];
 /** What a caller asserts about the document being processed. */
 export type DocumentContext = Schemas["DocumentContext"];
 /** How the codec decodes this document. */
@@ -18,8 +33,6 @@ export type CodecParams = Schemas["CodecParams"];
  * thing.
  */
 export type EntityCoRef = Schemas["EntityCoRef"];
-/** Detection result: a per-part, modality-tagged list of entities. */
-export type Report = Schemas["Report"];
 /** One text part of a detection report: its entities, tagged `text`. */
 export type TextReportPart = Schemas["TextReportPart"];
 /** One image part of a detection report: its entities, tagged `image`. */
@@ -32,10 +45,6 @@ export type TabularReportPart = Schemas["TabularReportPart"];
 export type MetadataReportPart = Schemas["MetadataReportPart"];
 /** Labels a request introduces, and how to detect them. */
 export type Recognition = Schemas["Recognition"];
-/** Which of the available components one request wants to run. */
-export type ComponentSelection = Schemas["ComponentSelection"];
-/** The names or tags a selection runs: at least one, never empty. */
-export type ComponentKeys = Schemas["ComponentKeys"];
 
 /** Reviewer edits for one document, one list per modality. */
 export type EditSet = Schemas["EditSet"];
@@ -56,6 +65,8 @@ export type HiddenContent = Schemas["HiddenContent"];
  * always stripped.
  */
 export type HiddenContentKind = Schemas["HiddenContentKind"];
+/** What happens to one kind of hidden content: stripped, scanned, or flagged. */
+export type Disposition = Schemas["Disposition"];
 /**
  * A reviewer's decisions about one document's hidden content. Empty by
  * default: with no decision, anonymize removes exactly the items analyze
@@ -76,8 +87,6 @@ export type RemoveAll = Schemas["RemoveAll"];
  * `*Redacted` event that applies it names this event by its hash.
  */
 export type Selected = Schemas["Selected"];
-/** Leave this entity alone: a reviewer calling it a false positive. */
-export type Suppress = Schemas["Suppress"];
 /** What a redacted output leaks about the original it replaced. */
 export type LeakProfile = Schemas["LeakProfile"];
 /**
@@ -142,11 +151,6 @@ export type Calibrated = Schemas["Calibrated"];
 // Audit-event digest and the coarse category a label belongs to.
 /** A 32-byte BLAKE3 digest that links and verifies an audit trail's events. */
 export type AuditHash = Schemas["AuditHash"];
-/**
- * The coarse group a `Label` belongs to, for organizing detected entities by
- * kind (`financial`, `health`, `identity`, …).
- */
-export type Category = Schemas["Category"];
 
 /** Half-open `[start, end)` index range. Generated name; a plain uint range. */
 export type RangeOfUint = Schemas["Range_of_uint"];
@@ -232,15 +236,12 @@ export type TextPattern = Schemas["TextPattern"];
  * `by` field), and *why* (an `Attribution`, when supplied).
  */
 export type TextManual = Schemas["TextManual"];
-/** One change to an analyzed document. */
-export type TextEdit = Schemas["TextEdit"];
-/** A detection recognition missed. */
-export type TextAdd = Schemas["TextAdd"];
 /**
- * Correct what an existing detection *is* or *covers*, then redact it under
- * the policy set as corrected.
+ * One change to an analyzed document: a tagged union whose `add` and `retag`
+ * variants carry an inclusion detection missed and a correction to an existing
+ * one.
  */
-export type TextRetag = Schemas["TextRetag"];
+export type TextEdit = Schemas["TextEdit"];
 /**
  * The redaction *execution*: the entity was hidden by applying the decision a
  * `Selected` event records, at a location. It names that selection event by
@@ -314,15 +315,12 @@ export type ImagePattern = Schemas["ImagePattern"];
  * `by` field), and *why* (an `Attribution`, when supplied).
  */
 export type ImageManual = Schemas["ImageManual"];
-/** One change to an analyzed document. */
-export type ImageEdit = Schemas["ImageEdit"];
-/** A detection recognition missed. */
-export type ImageAdd = Schemas["ImageAdd"];
 /**
- * Correct what an existing detection *is* or *covers*, then redact it under
- * the policy set as corrected.
+ * One change to an analyzed document: a tagged union whose `add` and `retag`
+ * variants carry an inclusion detection missed and a correction to an existing
+ * one.
  */
-export type ImageRetag = Schemas["ImageRetag"];
+export type ImageEdit = Schemas["ImageEdit"];
 /**
  * The redaction *execution*: the entity was hidden by applying the decision a
  * `Selected` event records, at a location. It names that selection event by
@@ -396,15 +394,12 @@ export type AudioPattern = Schemas["AudioPattern"];
  * `by` field), and *why* (an `Attribution`, when supplied).
  */
 export type AudioManual = Schemas["AudioManual"];
-/** One change to an analyzed document. */
-export type AudioEdit = Schemas["AudioEdit"];
-/** A detection recognition missed. */
-export type AudioAdd = Schemas["AudioAdd"];
 /**
- * Correct what an existing detection *is* or *covers*, then redact it under
- * the policy set as corrected.
+ * One change to an analyzed document: a tagged union whose `add` and `retag`
+ * variants carry an inclusion detection missed and a correction to an existing
+ * one.
  */
-export type AudioRetag = Schemas["AudioRetag"];
+export type AudioEdit = Schemas["AudioEdit"];
 /**
  * The redaction *execution*: the entity was hidden by applying the decision a
  * `Selected` event records, at a location. It names that selection event by
@@ -478,15 +473,12 @@ export type TabularPattern = Schemas["TabularPattern"];
  * `by` field), and *why* (an `Attribution`, when supplied).
  */
 export type TabularManual = Schemas["TabularManual"];
-/** One change to an analyzed document. */
-export type TabularEdit = Schemas["TabularEdit"];
-/** A detection recognition missed. */
-export type TabularAdd = Schemas["TabularAdd"];
 /**
- * Correct what an existing detection *is* or *covers*, then redact it under
- * the policy set as corrected.
+ * One change to an analyzed document: a tagged union whose `add` and `retag`
+ * variants carry an inclusion detection missed and a correction to an existing
+ * one.
  */
-export type TabularRetag = Schemas["TabularRetag"];
+export type TabularEdit = Schemas["TabularEdit"];
 /**
  * The redaction *execution*: the entity was hidden by applying the decision a
  * `Selected` event records, at a location. It names that selection event by
