@@ -18,14 +18,19 @@ export class Analytics {
 	/**
 	 * Get aggregate analytics for a workspace: detection health and storage.
 	 * @param workspaceId - Workspace id
+	 * @param query - Optional date window (`from` / `to`, YYYY-MM-DD) to bound
+	 *   the aggregate; omit it for the full history
 	 * @returns Promise that resolves with the workspace analytics
 	 * @throws {ApiError} if the request fails
 	 */
-	async getAnalytics(workspaceId: string): Promise<WorkspaceAnalytics> {
+	async getAnalytics(
+		workspaceId: string,
+		query?: DateWindow,
+	): Promise<WorkspaceAnalytics> {
 		const { data } = await this.#api.GET(
 			"/workspaces/{workspaceId}/analytics",
 			{
-				params: { path: { workspaceId } },
+				params: { path: { workspaceId }, query },
 			},
 		);
 		return data!;

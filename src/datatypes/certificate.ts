@@ -11,7 +11,12 @@ export type Sha256 = Schemas["Sha256"];
 /** 32 random bytes sealing a certificate's source digest, as 64 hex digits. */
 export type Salt = Schemas["Salt"];
 
-/** A certificate's public reference: `CERT-` and its eight-digit number. */
+/**
+ * A certificate's public reference, the eight-digit number printed on it.
+ * Accepted on input either prefixed (`"CERT-01234567"`) or bare
+ * (`"01234567"`) — a string, so leading zeroes are preserved. Responses
+ * always write it with the `CERT-` prefix.
+ */
 export type CertificateReference = Schemas["CertificateReference"];
 
 /**

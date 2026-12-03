@@ -9,7 +9,19 @@ import { NvisyApiError, NvisyError } from "@/errors.js";
 export const errorMiddleware: Middleware = {
 	async onResponse({ response }) {
 		if (!response.ok) {
-			const error = (await response.clone().json()) as ErrorResponse;
+			// Error bodies are JSON, but a gateway or proxy can return a non-JSON
+			// error (an HTML 502, an empty 504) the API never produced. Parsing
+			// that must not swallow the HTTP status: fall back to one built from
+			// the status so callers can still branch on it (isRetryable, etc.).
+			let error: ErrorResponse;
+			try {
+				error = (await response.clone().json()) as ErrorResponse;
+			} catch {
+				error = {
+					name: "HttpError",
+					message: response.statusText || `HTTP ${response.status}`,
+				};
+			}
 			throw new NvisyApiError(error, response.status);
 		}
 		return response;
