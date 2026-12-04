@@ -1,6 +1,6 @@
 {
 	"name": "@nvisy/sdk",
-	"version": "0.65.0",
+	"version": "0.66.0",
 	"description": "Official TypeScript SDK for Nvisy document processing platform",
 	"type": "module",
 	"private": false,

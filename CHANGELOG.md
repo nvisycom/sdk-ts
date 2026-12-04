@@ -8,6 +8,34 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.66.0] - 2026-12-04
+
+### Added
+
+- The certificate review workflow: `CertificateActivity`, `CertificateAction`,
+  `CertificateApproval`, and `CertificateStatus` (`certificate.ts`).
+  `WorkspaceRedactionCertificate` now carries `activity` (the file's timeline,
+  oldest first), `approval`, `status`, and `issuer`; `CertificateVerification`
+  now carries `approval` and `status`
+- The document workflow: `DocumentStage`, `WorkspaceDocumentSummary`, and
+  `WorkspaceDocumentDetection` (`document.ts`). `Documents.listDocuments` now
+  accepts `kind` and `stage` filters
+- `WorkspaceDetectionPolicy`: the policies a detection ran under, at the
+  versions it ran, surfaced on `WorkspaceDetection` and its summary
+- `CharsetItem` and `CharsetSource` on applied reports (`audit.ts`)
+
+### Changed
+
+- **Breaking:** removed `FileProviders`. `ConnectorCapabilities.fileServices`
+  is now a `FileServiceProvider[]` (the shared provider enum from
+  `connection.ts`), listing only the providers whose OAuth app the host
+  configured
+- **Breaking:** renamed `WorkspaceDocumentPage` to
+  `WorkspaceDocumentSummaryPage`; `Documents.listDocuments` returns it, with
+  workflow-aware `WorkspaceDocumentSummary` items
+- `ReviewSettings` now also carries `gateDownloads` (downloads gated on an
+  approved review) and `required` (every redaction needs an approved review)
+
 ## [0.65.0] - 2026-12-03
 
 ### Added
@@ -1542,7 +1570,8 @@ redaction an independent resource. This release renames the SDK to match.
 - Network error handling for timeouts, DNS resolution, and connection issues
 - Configuration validation with detailed error messages
 
-[Unreleased]: https://github.com/nvisycom/sdk-ts/compare/v0.65.0...HEAD
+[Unreleased]: https://github.com/nvisycom/sdk-ts/compare/v0.66.0...HEAD
+[0.66.0]: https://github.com/nvisycom/sdk-ts/compare/v0.65.0...v0.66.0
 [0.65.0]: https://github.com/nvisycom/sdk-ts/compare/v0.64.0...v0.65.0
 [0.64.0]: https://github.com/nvisycom/sdk-ts/compare/v0.63.0...v0.64.0
 [0.63.0]: https://github.com/nvisycom/sdk-ts/compare/v0.62.0...v0.63.0
