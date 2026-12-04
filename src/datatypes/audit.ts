@@ -12,6 +12,16 @@ export type Audit = Schemas["Audit"];
 /** The file an audit's detections were read from: its SHA-256 and salt. */
 export type Source = Schemas["Source"];
 /**
+ * The charset a text part was read in, when it was not UTF-8: where it applied,
+ * which charset, and how it was found.
+ */
+export type CharsetItem = Schemas["CharsetItem"];
+/**
+ * How a charset was found: a byte-order mark, the content type, the document's
+ * own declaration, assumed UTF-8, or guessed from the bytes.
+ */
+export type CharsetSource = Schemas["CharsetSource"];
+/**
  * What analyze ran under that anonymize runs under again, so the caller does
  * not pass it twice and cannot pass it differently.
  */

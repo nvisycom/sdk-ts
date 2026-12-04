@@ -5625,7 +5625,7 @@ export interface paths {
 		};
 		/**
 		 * List documents
-		 * @description Lists documents in a workspace with cursor-based pagination. Use the `after` parameter with the `nextCursor` value from the response to fetch subsequent pages. Use `kind=original` or `kind=redacted` to filter by role, and `search` to find a display name or original filename. Pass `hash` (a hex SHA-256) to find documents with identical content — a non-empty result means the document already exists, so an upload can be skipped.
+		 * @description Lists documents in a workspace with cursor-based pagination. Use the `after` parameter with the `nextCursor` value from the response to fetch subsequent pages. Originals only unless `kind` says otherwise (`kind=redacted`, or both by repeating it); `search` finds a display name or original filename. Each original carries its `stage` in the workflow, whether it has a redaction, and its latest detection with its finding count and policies; repeat `stage` to list the originals at any of several stages. Pass `hash` (a hex SHA-256) to find documents with identical content — a non-empty result means the document already exists, so an upload can be skipped.
 		 */
 		get: {
 			parameters: {
@@ -5641,12 +5641,20 @@ export interface paths {
 					 *     uploading it.
 					 */
 					hash?: components["schemas"]["DocumentHash"];
-					/** @description Filter by document role (`original` or `redacted`). Omit to include both. */
-					kind?: components["schemas"]["DocumentKind"];
+					/**
+					 * @description Filter by document role (`original`, `redacted`), one or more. Omit to
+					 *     list originals only: a redacted file is reached through its redaction.
+					 */
+					kind?: components["schemas"]["DocumentKind"][];
 					/** @description Filter by modality (`text`, `tabular`, `image`, `audio`). */
 					modality?: components["schemas"]["ModalityToken"][];
 					/** @description Search the display name or original filename (case-insensitive). */
 					search?: string;
+					/**
+					 * @description Filter by workflow stage, one or more. Matches originals only: a
+					 *     redacted document has no stage.
+					 */
+					stage?: components["schemas"]["DocumentStage"][];
 					/**
 					 * @description Cursor pointing to the last item of the previous page.
 					 *     Obtain this from the `nextCursor` field in the response.
@@ -5682,7 +5690,7 @@ export interface paths {
 						[name: string]: unknown;
 					};
 					content: {
-						"application/json": components["schemas"]["WorkspaceDocumentPage"];
+						"application/json": components["schemas"]["WorkspaceDocumentSummaryPage"];
 					};
 				};
 				/** @description Bad Request */
@@ -6167,7 +6175,7 @@ export interface paths {
 		};
 		/**
 		 * Download document
-		 * @description Downloads a document by ID. Returns the document content as a binary stream. The required permission depends on the document's kind: an original document needs DownloadOriginalDocuments, and a redacted output needs DownloadRedactedDocuments.
+		 * @description Downloads a document by ID. Returns the document content as a binary stream. The required permission depends on the document's kind: an original document needs DownloadOriginalDocuments, and a redacted output needs DownloadRedactedDocuments. Where the workspace gates downloads (`review.gateDownloads`), a redacted output downloads only once a review has approved the redaction that wrote it, and not once a review approved another redaction of the same document in its place: until then it is a 403.
 		 */
 		get: {
 			parameters: {
@@ -7130,8 +7138,9 @@ export interface paths {
 			requestBody?: never;
 			responses: {
 				/**
-				 * @description What analyze found in one document, and every review decision
-				 *     recorded on it since: none, until a review is applied.
+				 * @description What analyze found in one document, and every review decision since.
+				 *
+				 *     It holds no decisions until a review is applied.
 				 */
 				200: {
 					headers: {
@@ -7628,7 +7637,7 @@ export interface paths {
 		};
 		/**
 		 * Get redaction certificate
-		 * @description Returns the certificate the redaction was issued with: what it withheld and what it left visible, and why; the files it read and wrote by digest; the policies it ran under; and each reviewer decision behind it. Its `redaction.digest` matches the redaction's review audit. `redacted_by` and each decision's `by` are account ids, and `accounts` resolves every one of them. Text callers wrote, such as `document.name` and each decision's `reason`, is carried as written and can hold a withheld value: check it before handing the certificate over.
+		 * @description Returns the certificate the redaction was issued with: what it withheld and what it left visible, and why; the files it read and wrote by digest; the policies it ran under; and each reviewer decision behind it. Its `redaction.digest` matches the redaction's review audit. `status` is where it stands now, as its PDF and its verification show it: `superseded` once a review approved another redaction of the document after this one was made, `complete` once a review approved this one, `needs_review` while a review of the document is open or the workspace requires one, and otherwise `needs_review` only if a finding was left visible because no rule matched it. `approval` is the review state `status` follows (`approved`, `pending`, `untracked`, or `superseded`), which tells an approved release from one nothing was left to check. `activity` is everything that happened to the file, as the PDF prints it: the upload and the detection, which the certificate does not record, each reviewer's decisions, the redaction, and each approval of it by a review that reached its quorum with it. `redacted_by`, each decision's `by`, and each activity's `by` are account ids, which `accounts` resolves. Text callers wrote, such as `document.name` and each decision's `reason`, is carried as written and can hold a withheld value: check it before handing the certificate over.
 		 */
 		get: {
 			parameters: {
@@ -7708,7 +7717,7 @@ export interface paths {
 		};
 		/**
 		 * Download redaction certificate
-		 * @description Downloads the redaction's certificate as a PDF/A-2b document to hand over with the redacted file. It summarizes what was withheld by label, and names who uploaded the file, ran the detection, reviewed, and redacted it by name and email. The file name and reviewers' reasons are printed as written and can hold a withheld value: check them before handing it over.
+		 * @description Downloads the redaction's certificate as a PDF/A-2b document to hand over with the redacted file. It shows the certificate's status, summarizes what was withheld by label, and names who uploaded the file, ran the detection, reviewed, redacted, and approved it by name and email. The file name and reviewers' reasons are printed as written and can hold a withheld value: check them before handing it over.
 		 */
 		get: {
 			parameters: {
@@ -8482,7 +8491,7 @@ export interface paths {
 		};
 		/**
 		 * List connectors
-		 * @description Returns which connector families and providers this deployment can create: each OAuth file-service provider is available only when its app is configured on the server, while object-store and inference connections carry their own credentials and are always available. The inference section also reports whether a local Ollama backend can be used (self-hosted deployments only). Use it to render the connect UI without probing.
+		 * @description Returns which connector families and providers this deployment can create: `fileServices` lists the OAuth file-service providers whose app is configured on the server, each a `provider` the connect request takes, while object-store and inference connections carry their own credentials and are always available. The inference section also reports whether a local Ollama backend can be used (self-hosted deployments only). Use it to render the connect UI without probing.
 		 */
 		get: {
 			parameters: {
@@ -11742,7 +11751,7 @@ export interface paths {
 		};
 		/**
 		 * Verify certificate
-		 * @description Verifies a redaction certificate by the reference printed on it (`CERT-48210375`, or its bare eight digits), with no account: when and by whom it was issued, the SHA-256 of the redacted file, and how many findings were withheld and left visible, by label. A reader checks the file they were handed by comparing its `sha256sum` against `outputSha256`. It names no account, reason, policy, or document, and gives no digest of the original, which the certificate seals with a salt only the issuer holds. A reference that is not eight digits, optionally after `CERT-`, is a 400; one no certificate has, or one whose certificate has passed its retention, is a 404.
+		 * @description Verifies a redaction certificate by the reference printed on it (`CERT-48210375`, or its bare eight digits), with no account: when and by whom it was issued, where it stands now (`status`, as its PDF shows it, and the review state it follows, `approval`, which names no reviewer), the SHA-256 of the redacted file, and how many findings were withheld and left visible, by label. A reader checks the file they were handed by comparing its `sha256sum` against `outputSha256`. It names no account, reason, policy, or document, and gives no digest of the original, which the certificate seals with a salt only the issuer holds. A reference that is not eight digits, optionally after `CERT-`, is a 400; one no certificate has, or one whose certificate has passed its retention, is a 404. It needs no account, so a deployment should rate limit it in front of the server.
 		 */
 		get: {
 			parameters: {
@@ -11763,9 +11772,9 @@ export interface paths {
 				 * @description Response type for verifying a certificate by its reference.
 				 *
 				 *     What anyone holding a certificate can check without an account: that it was
-				 *     issued, when and by whom, for which redacted file, and how much it withheld.
-				 *     It names no account, reason, policy, or document, and gives no digest of the
-				 *     original.
+				 *     issued, when and by whom, where it stands now, for which redacted file, and
+				 *     how much it withheld. It names no account, reason, policy, or document, and
+				 *     gives no digest of the original.
 				 */
 				200: {
 					headers: {
@@ -12428,6 +12437,7 @@ export interface components {
 		ApiTokenType: "web" | "api" | "app";
 		AppliedReport: {
 			analyzed?: components["schemas"]["Analyzed"][];
+			charsets?: components["schemas"]["CharsetItem"][];
 			engine?: string;
 			format?: string;
 			/** Format: uuid */
@@ -12754,7 +12764,7 @@ export interface components {
 		 */
 		AudioAuditLog: components["schemas"]["AudioAuditEvent"][];
 		/**
-		 * @description One change to an analyzed document.
+		 * @description One change to an analyzed document: an add, a retag, or a suppress.
 		 *
 		 *     `Add` carries no id because the entity does not exist yet; the
 		 *     engine mints one when the edit is applied, so a client cannot
@@ -12794,10 +12804,11 @@ export interface components {
 					 */
 					location: components["schemas"]["AudioLocation"];
 					/**
-					 * @description The part this belongs to, as its path within the document:
-					 *     empty for the document's own content, `["word/media/image1.png"]`
-					 *     for media it embeds. Empty is the common case, and is left out
-					 *     of the wire form.
+					 * @description The part this belongs to, as its path within the document;
+					 *     empty for its own content.
+					 *
+					 *     `["word/media/image1.png"]` names media it embeds. Empty is the
+					 *     common case, and is left out of the wire form.
 					 *
 					 *     Nested media needs this: the report holds an embedded image
 					 *     as its own part, and an addition to one has nowhere to go
@@ -12807,9 +12818,11 @@ export interface components {
 					 */
 					part?: string[];
 					/**
-					 * @description Why the reviewer made this edit, when they said. The
-					 *     certificate shows it as written, to whoever the redacted document is
-					 *     handed: it should say why, never quote what was withheld.
+					 * @description Why the reviewer made this edit, when they said, shown on the
+					 *     certificate as written.
+					 *
+					 *     The certificate goes to whoever the redacted document is
+					 *     handed, so this should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  }
@@ -12829,9 +12842,11 @@ export interface components {
 					 */
 					location?: components["schemas"]["AudioLocation"];
 					/**
-					 * @description Why the reviewer made this edit, when they said. The
-					 *     certificate shows it as written, to whoever the redacted document is
-					 *     handed: it should say why, never quote what was withheld.
+					 * @description Why the reviewer made this edit, when they said, shown on the
+					 *     certificate as written.
+					 *
+					 *     The certificate goes to whoever the redacted document is
+					 *     handed, so this should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  }
@@ -12844,9 +12859,11 @@ export interface components {
 					/** @constant */
 					kind: "suppress";
 					/**
-					 * @description Why the reviewer made this edit, when they said. The
-					 *     certificate shows it as written, to whoever the redacted document is
-					 *     handed: it should say why, never quote what was withheld.
+					 * @description Why the reviewer made this edit, when they said, shown on the
+					 *     certificate as written.
+					 *
+					 *     The certificate goes to whoever the redacted document is
+					 *     handed, so this should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  };
@@ -13138,14 +13155,15 @@ export interface components {
 			| {
 					/**
 					 * Format: float
-					 * @description Peak amplitude in `0.0..=1.0` of full scale. Default 0.5:
-					 *     audible but not painful, and never clips.
+					 * @description Peak amplitude in `0.0..=1.0` of full scale, by default 0.5.
+					 *
+					 *     The default is audible but not painful, and never clips.
 					 * @default 0.5
 					 */
 					amplitude?: number;
 					/**
 					 * Format: float
-					 * @description Tone frequency in Hertz. Default 1 kHz, the broadcast
+					 * @description Tone frequency in Hertz, by default 1 kHz, the broadcast
 					 *     convention.
 					 * @default 1000
 					 */
@@ -13153,7 +13171,7 @@ export interface components {
 					/** @constant */
 					kind: "beep";
 					/**
-					 * @description Tone shape. Default sine.
+					 * @description Tone shape, by default sine.
 					 * @default sine
 					 */
 					waveform?: components["schemas"]["Waveform"];
@@ -13192,8 +13210,9 @@ export interface components {
 			modality: "audio";
 		};
 		/**
-		 * @description What analyze found in one document, and every review decision
-		 *     recorded on it since: none, until a review is applied.
+		 * @description What analyze found in one document, and every review decision since.
+		 *
+		 *     It holds no decisions until a review is applied.
 		 */
 		Audit: {
 			/** @description What anonymize runs under again. */
@@ -13209,6 +13228,7 @@ export interface components {
 			 */
 			report: {
 				analyzed?: components["schemas"]["Analyzed"][];
+				charsets?: components["schemas"]["CharsetItem"][];
 				engine?: string;
 				format?: string;
 				/** Format: uuid */
@@ -13397,6 +13417,59 @@ export interface components {
 			/** @description Each finding the output hides, with the operator that hid it. */
 			withheld: components["schemas"]["Withheld"][];
 		};
+		/**
+		 * @description What an account did to a redaction's file that the certificate itself does
+		 *     not record.
+		 */
+		CertificateAction: "uploaded" | "detected" | "approved";
+		/**
+		 * @description One entry in a document's activity: who did what, and when.
+		 *
+		 *     `A` is the host's action type, as its [`HistoryEvent`]s give it.
+		 *     It reads flat, its [kind](CertificateActivityKind) beside who and when:
+		 *     `{ "at", "by", "kind": "reviewed", "findings": 2 }`.
+		 */
+		CertificateActivity: {
+			/** @description When it happened. */
+			at: string;
+			/** @description Who did it: an account id. */
+			by: string;
+		} & (
+			| {
+					/**
+					 * Format: uint
+					 * @description How many findings they decided on, each counted once
+					 *     however many decisions they made about it.
+					 */
+					findings: number;
+					/** @constant */
+					kind: "reviewed";
+			  }
+			| {
+					/**
+					 * Format: uint
+					 * @description How many findings the redacted file withholds.
+					 */
+					findings: number;
+					/** @constant */
+					kind: "redacted";
+			  }
+			| {
+					/** @description What they did. */
+					kind: components["schemas"]["CertificateAction"];
+			  }
+		);
+		/**
+		 * @description Where a release stands in the host's review, as the host knows it.
+		 *
+		 *     Approval happens after the redaction runs, and the certificate is
+		 *     sealed when it is issued, so it is the host's to say, not the
+		 *     certificate's. It carries no data of its own: who approved, and
+		 *     when, is the host's own event in the
+		 *     [activity](DocumentCertificate::activity), so the two cannot
+		 *     disagree.
+		 */
+		CertificateApproval: "untracked" | "pending" | "approved" | "superseded";
 		/** @description Path parameters for verifying a certificate by its public reference. */
 		CertificatePathParams: {
 			/**
@@ -13410,15 +13483,23 @@ export interface components {
 		 * @example CERT-48210375
 		 */
 		CertificateReference: string;
+		/** @description The one status a certificate shows its reader. */
+		CertificateStatus: "complete" | "needs_review" | "superseded";
 		/**
 		 * @description Response type for verifying a certificate by its reference.
 		 *
 		 *     What anyone holding a certificate can check without an account: that it was
-		 *     issued, when and by whom, for which redacted file, and how much it withheld.
-		 *     It names no account, reason, policy, or document, and gives no digest of the
-		 *     original.
+		 *     issued, when and by whom, where it stands now, for which redacted file, and
+		 *     how much it withheld. It names no account, reason, policy, or document, and
+		 *     gives no digest of the original.
 		 */
 		CertificateVerification: {
+			/**
+			 * @description Where its redaction stands in its document's reviews, which `status`
+			 *     follows: it tells an approved release from one nothing was left to
+			 *     check, both `complete`. It names no reviewer.
+			 */
+			approval: components["schemas"]["CertificateApproval"];
 			/** @description How many findings were left visible, by label. */
 			disclosed: {
 				[key: string]: number;
@@ -13437,11 +13518,35 @@ export interface components {
 			outputSha256: string;
 			/** @description The certificate's reference. */
 			reference: components["schemas"]["CertificateReference"];
+			/** @description Where it stands now, as its PDF shows it. */
+			status: components["schemas"]["CertificateStatus"];
 			/** @description How many findings were withheld, by label. */
 			withheld: {
 				[key: string]: number;
 			};
 		};
+		/**
+		 * @description The charset a text part was read in, when it was not UTF-8: where, which,
+		 *     and how it was found.
+		 *
+		 *     As a [`Report`](super::Report) records it. It serializes as
+		 *     `{ id, charset, source }`, its part's path as `id`.
+		 */
+		CharsetItem: {
+			/** @description The charset's name (`windows-1252`, `Shift_JIS`). */
+			charset: string;
+			/** @description The part read in it. */
+			id: string[];
+			/** @description How it was found: declared, or guessed from the bytes. */
+			source: components["schemas"]["CharsetSource"];
+		};
+		/** @description How a [`Charset`] was found. */
+		CharsetSource:
+			| "byte_order_mark"
+			| "content_type"
+			| "document"
+			| "utf8"
+			| "guessed";
 		/**
 		 * @description A [`Cited`](Attribution::Cited) rationale: an authority and a citation in
 		 *     it.
@@ -13494,7 +13599,7 @@ export interface components {
 					[key: string]: string;
 			  };
 		/**
-		 * @description How the codec decodes this document.
+		 * @description How the codec decodes this document: raster mode, CSV header and delimiter.
 		 *
 		 *     Defaults to the codec's own behaviour, so a caller with no
 		 *     opinion passes [`CodecParams::default`].
@@ -13684,8 +13789,12 @@ export interface components {
 		 *     always available.
 		 */
 		ConnectorCapabilities: {
-			/** @description Availability of each OAuth file-service provider. */
-			fileServices: components["schemas"]["FileProviders"];
+			/**
+			 * @description The OAuth file-service providers whose app the host configured, the
+			 *     only ones a client can connect: each is a `provider` the connect request
+			 *     takes.
+			 */
+			fileServices: components["schemas"]["FileServiceProvider"][];
 			/** @description Which inference providers this deployment can connect to. */
 			inference: components["schemas"]["InferenceCapabilities"];
 			/**
@@ -13946,7 +14055,7 @@ export interface components {
 		CustomMatcher: {
 			/**
 			 * Format: float
-			 * @description Score stamped on every match. Defaults to `0.6`.
+			 * @description Score stamped on every match, defaulting to `0.6`.
 			 *
 			 *     Reconciliation keeps the higher-confidence entity when two
 			 *     detections overlap, so this is what decides whether a
@@ -13960,17 +14069,20 @@ export interface components {
 			 */
 			label: components["schemas"]["LabelRef"];
 			/**
-			 * @description What to match on, tagged by `kind`:
-			 *     `{ "kind": "pattern", "pattern": "..." }` or
+			 * @description What to match on: a pattern or a list of terms, tagged by
+			 *     `kind`.
+			 *
+			 *     The wire form is `{ "kind": "pattern", "pattern": "..." }` or
 			 *     `{ "kind": "terms", "terms": [...] }`. Nested rather than
-			 *     flattened into the matcher, so a matcher rejects a field it
-			 *     does not know.
+			 *     flattened into the matcher, so a matcher rejects a field it does
+			 *     not know.
 			 */
 			match_on: components["schemas"]["MatchOn"];
 			/**
-			 * @description Human-readable name, recorded in the audit as the
-			 *     recognizer that found the entity, so a trail distinguishes
-			 *     a caller's matcher from a shipped pattern.
+			 * @description Human-readable name, which the audit records as the entity's
+			 *     recognizer.
+			 *
+			 *     A trail can then tell a caller's matcher from a shipped pattern.
 			 */
 			name: string;
 		};
@@ -14270,8 +14382,10 @@ export interface components {
 			documentName: string;
 		};
 		/**
-		 * @description What one anonymize withheld from a document, the files it read
-		 *     and wrote, and the policies it ran under.
+		 * @description What one anonymize withheld from a document, and what it ran over.
+		 *
+		 *     It records the files anonymize read and wrote, and the policies it
+		 *     ran under.
 		 *
 		 *     Issued by the engine's anonymize, to be handed to whoever
 		 *     receives the redacted file: a court, a records requester, a
@@ -14289,9 +14403,10 @@ export interface components {
 		 */
 		DocumentCertificate: {
 			/**
-			 * @description What the caller asserted about the document when it was
-			 *     analyzed: its languages, jurisdictions, and the request's
-			 *     purpose, audience, and tags.
+			 * @description What the caller asserted about the document when it was analyzed.
+			 *
+			 *     It holds the document's languages and jurisdictions, and the
+			 *     request's purpose, audience, and tags.
 			 */
 			context: components["schemas"]["DocumentContext"];
 			/** @description The file anonymize read, and the file it wrote. */
@@ -14304,15 +14419,16 @@ export interface components {
 			 */
 			policies: components["schemas"]["PolicyRecord"][];
 			/**
-			 * @description Who ran the redaction, as the caller named them when they
-			 *     asked for it: an account id, which the PDF's letterhead can
-			 *     print as a display name.
+			 * @description Who ran the redaction, as the caller named them when they asked.
+			 *
+			 *     It is an account id, which the PDF's letterhead can print as a
+			 *     display name.
 			 */
 			redacted_by: string;
 			/**
-			 * @description What was withheld and left visible, and why: elide's
-			 *     certificate, naming the applied report it was read from by id
-			 *     and digest.
+			 * @description What was withheld and left visible, and why: elide's certificate.
+			 *
+			 *     It names the applied report it was read from by id and digest.
 			 */
 			redaction: components["schemas"]["Certificate"];
 		};
@@ -14345,8 +14461,10 @@ export interface components {
 			 */
 			languages?: components["schemas"]["LanguageTag"][];
 			/**
-			 * @description Free-form request context: document tags, request purpose,
-			 *     output audience. See elide's [`ScopeMetadata`].
+			 * @description Free-form request context: document tags, request purpose, and
+			 *     output audience.
+			 *
+			 *     See elide's [`ScopeMetadata`].
 			 */
 			metadata?: components["schemas"]["ScopeMetadata"];
 		};
@@ -14374,9 +14492,10 @@ export interface components {
 			/** @description The digest of the redacted file anonymize wrote. */
 			output: components["schemas"]["Sha256"];
 			/**
-			 * @description The digest of the file anonymize read, sealed with a salt
-			 *     the issuer keeps: SHA-256 of the salt's 32 bytes followed by
-			 *     the file.
+			 * @description The digest of the file anonymize read, sealed with a salt.
+			 *
+			 *     The issuer keeps the salt; the digest is SHA-256 of the salt's
+			 *     32 bytes followed by the file.
 			 *
 			 *     Not the plain digest: the recipient knows all of the file
 			 *     but the values withheld, and could confirm a guess at one
@@ -14386,6 +14505,22 @@ export interface components {
 			 */
 			sealed: components["schemas"]["Sha256"];
 		};
+		/**
+		 * @description Where an original document stands in its workflow.
+		 *
+		 *     Corresponds to the `DOCUMENT_STAGE` `PostgreSQL` enum. Database
+		 *     triggers keep each live original's stage current from its latest live
+		 *     detection, its reviews, and its redactions. A redacted document has
+		 *     none.
+		 */
+		DocumentStage:
+			| "uploaded"
+			| "detecting"
+			| "failed"
+			| "detected"
+			| "redacted"
+			| "in_review"
+			| "approved";
 		/**
 		 * Format: uint16
 		 * @description Dots-per-inch resolution for rasterizing vector content.
@@ -14428,8 +14563,9 @@ export interface components {
 			/** @description Edits to audio entities. */
 			audio?: components["schemas"]["AudioEdit"][];
 			/**
-			 * @description Decisions about hidden content: metadata fields and
-			 *     collaboration items, by id, whatever their modality.
+			 * @description Decisions about hidden content, by id, whatever their modality.
+			 *
+			 *     Hidden content is metadata fields and collaboration items.
 			 */
 			hidden?: components["schemas"]["HiddenContentEdits"];
 			/** @description Edits to image entities. */
@@ -14520,23 +14656,6 @@ export interface components {
 			 *     connection are exported again (a fresh copy).
 			 */
 			fileIds: string[];
-		};
-		/**
-		 * @description Per-provider availability for the OAuth file services. Each field is `true`
-		 *     only when that provider's OAuth app is configured on the server.
-		 */
-		FileProviders: {
-			/**
-			 * @description Whether Box can be connected. (`box` is a Rust keyword, hence the field
-			 *     name; the wire name is `box`.)
-			 */
-			box: boolean;
-			/** @description Whether Dropbox can be connected. */
-			dropbox: boolean;
-			/** @description Whether Google Drive can be connected. */
-			googleDrive: boolean;
-			/** @description Whether `OneDrive` can be connected. */
-			oneDrive: boolean;
 		};
 		/**
 		 * @description A fully-typed cloud file-service connection configuration: a provider and its
@@ -14704,9 +14823,11 @@ export interface components {
 			 */
 			id: string;
 			/**
-			 * @description Why the reviewer decided so, when they said. The
-			 *     certificate shows it as written, to whoever the redacted document is
-			 *     handed: it should say why, never quote what was withheld.
+			 * @description Why the reviewer decided so, when they said, shown on the
+			 *     certificate as written.
+			 *
+			 *     The certificate goes to whoever the redacted document is
+			 *     handed, so this should say why, never quote what was withheld.
 			 */
 			reason?: string;
 		};
@@ -15167,7 +15288,7 @@ export interface components {
 		 */
 		ImageAuditLog: components["schemas"]["ImageAuditEvent"][];
 		/**
-		 * @description One change to an analyzed document.
+		 * @description One change to an analyzed document: an add, a retag, or a suppress.
 		 *
 		 *     `Add` carries no id because the entity does not exist yet; the
 		 *     engine mints one when the edit is applied, so a client cannot
@@ -15207,10 +15328,11 @@ export interface components {
 					 */
 					location: components["schemas"]["ImageLocation"];
 					/**
-					 * @description The part this belongs to, as its path within the document:
-					 *     empty for the document's own content, `["word/media/image1.png"]`
-					 *     for media it embeds. Empty is the common case, and is left out
-					 *     of the wire form.
+					 * @description The part this belongs to, as its path within the document;
+					 *     empty for its own content.
+					 *
+					 *     `["word/media/image1.png"]` names media it embeds. Empty is the
+					 *     common case, and is left out of the wire form.
 					 *
 					 *     Nested media needs this: the report holds an embedded image
 					 *     as its own part, and an addition to one has nowhere to go
@@ -15220,9 +15342,11 @@ export interface components {
 					 */
 					part?: string[];
 					/**
-					 * @description Why the reviewer made this edit, when they said. The
-					 *     certificate shows it as written, to whoever the redacted document is
-					 *     handed: it should say why, never quote what was withheld.
+					 * @description Why the reviewer made this edit, when they said, shown on the
+					 *     certificate as written.
+					 *
+					 *     The certificate goes to whoever the redacted document is
+					 *     handed, so this should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  }
@@ -15242,9 +15366,11 @@ export interface components {
 					 */
 					location?: components["schemas"]["ImageLocation"];
 					/**
-					 * @description Why the reviewer made this edit, when they said. The
-					 *     certificate shows it as written, to whoever the redacted document is
-					 *     handed: it should say why, never quote what was withheld.
+					 * @description Why the reviewer made this edit, when they said, shown on the
+					 *     certificate as written.
+					 *
+					 *     The certificate goes to whoever the redacted document is
+					 *     handed, so this should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  }
@@ -15257,9 +15383,11 @@ export interface components {
 					/** @constant */
 					kind: "suppress";
 					/**
-					 * @description Why the reviewer made this edit, when they said. The
-					 *     certificate shows it as written, to whoever the redacted document is
-					 *     handed: it should say why, never quote what was withheld.
+					 * @description Why the reviewer made this edit, when they said, shown on the
+					 *     certificate as written.
+					 *
+					 *     The certificate goes to whoever the redacted document is
+					 *     handed, so this should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  };
@@ -15564,6 +15692,7 @@ export interface components {
 					/**
 					 * Format: float
 					 * @description Standard deviation of the Gaussian kernel, in pixels.
+					 *
 					 *     Larger is blurrier (and harder to reverse).
 					 * @default 16
 					 */
@@ -15572,8 +15701,9 @@ export interface components {
 			| {
 					/**
 					 * Format: uint32
-					 * @description Side length of each mosaic block, in pixels. Larger
-					 *     blocks are coarser (and harder to reverse).
+					 * @description Side length of each mosaic block, in pixels.
+					 *
+					 *     Larger blocks are coarser (and harder to reverse).
 					 * @default 16
 					 */
 					block_size?: number;
@@ -15772,8 +15902,8 @@ export interface components {
 			[key: string]: components["schemas"]["Label"];
 		};
 		/**
-		 * @description One entry inside a [`RuleDispatch::Table`]: the label to match
-		 *     plus the per-modality operators to run.
+		 * @description One entry inside a [`RuleDispatch::Table`]: a label and its
+		 *     per-modality operators.
 		 *
 		 *     Kept as a named struct rather than a `(LabelRef, ModalityRedactions)`
 		 *     tuple so the wire JSON reads `{"label": "email", "action": {…}}`
@@ -15823,7 +15953,8 @@ export interface components {
 		 */
 		LabelRef: string;
 		/**
-		 * @description A named set of labels a [`Policy`] detects.
+		 * @description A named set of labels a [`Policy`] detects and its rules can target
+		 *     by name.
 		 *
 		 *     Scopes live on the policy that declares them and are visible
 		 *     only to that policy's own rules. Two policies that both declare
@@ -15951,12 +16082,20 @@ export interface components {
 			 *     uploading it.
 			 */
 			hash?: components["schemas"]["DocumentHash"];
-			/** @description Filter by document role (`original` or `redacted`). Omit to include both. */
-			kind?: components["schemas"]["DocumentKind"];
+			/**
+			 * @description Filter by document role (`original`, `redacted`), one or more. Omit to
+			 *     list originals only: a redacted file is reached through its redaction.
+			 */
+			kind?: components["schemas"]["DocumentKind"][];
 			/** @description Filter by modality (`text`, `tabular`, `image`, `audio`). */
 			modality?: components["schemas"]["ModalityToken"][];
 			/** @description Search the display name or original filename (case-insensitive). */
 			search?: string;
+			/**
+			 * @description Filter by workflow stage, one or more. Matches originals only: a
+			 *     redacted document has no stage.
+			 */
+			stage?: components["schemas"]["DocumentStage"][];
 		};
 		/** @description Query parameters for listing workspace invites. */
 		ListWorkspaceInvites: {
@@ -16060,7 +16199,8 @@ export interface components {
 					rects: components["schemas"]["UnitBoundingBox"][];
 			  };
 		/**
-		 * @description What a [`CustomMatcher`] scans for.
+		 * @description What a [`CustomMatcher`] scans for: a regular expression or a list
+		 *     of terms.
 		 *
 		 *     An enum rather than two optional fields, so "neither supplied"
 		 *     cannot be expressed: a matcher that matches nothing would be
@@ -16884,7 +17024,8 @@ export interface components {
 			y: number;
 		};
 		/**
-		 * @description A named governance policy.
+		 * @description A named governance policy: what it detects and how it redacts each
+		 *     entity.
 		 *
 		 *     Identity is the UUID; `name` is display-only.
 		 */
@@ -16892,21 +17033,25 @@ export interface components {
 			/** @description Optional description for reviewers. */
 			description?: string;
 			/**
-			 * @description Per-policy catch-all, applied to any detected entity in
-			 *     the policy's vocabulary that no rule claimed. Fires when no
-			 *     rule in this policy matched. Presence halts the chain; absence falls through
-			 *     to the next policy. [`Option`] enforces "at most one
-			 *     fallback per policy" at the type level.
+			 * @description Per-policy catch-all, applied to any detected entity no rule
+			 *     claimed.
+			 *
+			 *     It covers the policy's vocabulary and fires when no rule in this
+			 *     policy matched. Presence halts the chain; absence falls through
+			 *     to the next policy. [`Option`] enforces "at most one fallback
+			 *     per policy" at the type level.
 			 */
 			fallback?: components["schemas"]["ModalityRedactions"];
 			/**
 			 * Format: uuid
-			 * @description Stable identifier. UUIDv7 recommended (time-ordered);
-			 *     customer-supplied so re-submissions carry the same id.
+			 * @description Stable identifier, customer-supplied so re-submissions carry the
+			 *     same id.
+			 *
+			 *     UUIDv7 (time-ordered) is recommended.
 			 */
 			id: string;
 			/**
-			 * @description Human-readable name. Display-only. Does not key anything.
+			 * @description Human-readable name, for display only; it does not key anything.
 			 *
 			 *     Names the policy in a redaction event's [`Attribution`]
 			 *     when a rule that fired carried no [`Attribution::Cited`]
@@ -16916,7 +17061,7 @@ export interface components {
 			 *     [`Attribution::Cited`]: elide::redaction::Attribution::Cited
 			 */
 			name: string;
-			/** @description Ordered rules. First match wins within this policy. */
+			/** @description Ordered rules, where the first match wins within this policy. */
 			rules?: components["schemas"]["PolicyRule"][];
 			/**
 			 * @description What this policy detects: one or more named, attributed
@@ -16997,9 +17142,10 @@ export interface components {
 		 */
 		PolicyRecord: {
 			/**
-			 * @description The digest of the policy as it ran: SHA-256 over its JSON
-			 *     form, with every object's keys sorted, so the same policy
-			 *     always digests the same.
+			 * @description The digest of the policy as it ran, which says which version ran.
+			 *
+			 *     It is SHA-256 over the policy's JSON form, with every object's
+			 *     keys sorted, so the same policy always digests the same.
 			 */
 			digest: components["schemas"]["Sha256"];
 			/**
@@ -17013,9 +17159,11 @@ export interface components {
 			template?: components["schemas"]["TemplateOrigin"];
 		};
 		/**
-		 * @description One rule inside a [`Policy`]. Identity is the UUID;
-		 *     `name` / `description` are display-only. `dispatch` picks the
-		 *     selection strategy.
+		 * @description One rule inside a [`Policy`]: which entities it claims and how it
+		 *     redacts them.
+		 *
+		 *     Identity is the UUID; `name` / `description` are display-only.
+		 *     `dispatch` picks the selection strategy.
 		 *
 		 *     [`Policy`]: super::Policy
 		 */
@@ -17038,23 +17186,26 @@ export interface components {
 			/** @description Optional description for reviewers. */
 			description?: string;
 			/**
-			 * @description How this rule selects targets and picks operators. See
-			 *     [`RuleDispatch`] for the two shipped strategies.
+			 * @description How this rule selects targets and picks operators for them.
+			 *
+			 *     See [`RuleDispatch`] for the two shipped strategies.
 			 */
 			dispatch: components["schemas"]["RuleDispatch"];
 			/**
 			 * Format: uuid
-			 * @description Stable identifier. UUIDv7 recommended. Every attachment a
-			 *     [`RuleDispatch::Table`] expands into shares this UUID, so
-			 *     one authored rule stays one rule however many labels it
-			 *     dispatches over.
+			 * @description Stable identifier, shared by every attachment this rule expands
+			 *     into.
+			 *
+			 *     UUIDv7 is recommended. A [`RuleDispatch::Table`] expands into
+			 *     one attachment per entry, all under this UUID, so one authored
+			 *     rule stays one rule however many labels it dispatches over.
 			 *
 			 *     Not carried onto the audit trail: a redaction event names
 			 *     the [`attribution`](Self::attribution) the rule declared, or
 			 *     its policy's, rather than the rule's own id.
 			 */
 			id: string;
-			/** @description Human-readable name. Display-only. */
+			/** @description Human-readable name, for display only. */
 			name: string;
 		};
 		/**
@@ -17084,19 +17235,20 @@ export interface components {
 		PolicyTemplate:
 			| {
 					/**
-					 * @description Which §(J) account-identifier labels to remove. Defaults
-					 *     to [`HipaaAccountNumbers::Standard`] (bank account +
-					 *     IBAN + payment card). Pick
-					 *     [`HipaaAccountNumbers::Extended`] to add crypto wallet
-					 *     addresses under the §(R) catch-all reading.
+					 * @description Which §(J) account-identifier labels to remove,
+					 *     [`HipaaAccountNumbers::Standard`] by default.
+					 *
+					 *     The default covers bank account, IBAN, and payment card.
+					 *     Pick [`HipaaAccountNumbers::Extended`] to add crypto
+					 *     wallet addresses under the §(R) catch-all reading.
 					 * @default standard
 					 */
 					accounts?: components["schemas"]["HipaaAccountNumbers"];
 					/** @constant */
 					kind: "hipaa_deidentification";
 					/**
-					 * @description Which §164.514 method to apply. See [`HipaaDeidMethod`]
-					 *     for the tradeoff.
+					 * @description Which §164.514 method to apply; [`HipaaDeidMethod`] sets
+					 *     out the tradeoff.
 					 */
 					method: components["schemas"]["HipaaDeidMethod"];
 			  }
@@ -17104,19 +17256,20 @@ export interface components {
 					/** @constant */
 					kind: "gdpr_article9";
 					/**
-					 * @description Which sensitive-data labels to cover. Defaults to
-					 *     [`GdprSensitiveScope::Article9`] (nine Article 9(1)
-					 *     categories only). Pick
-					 *     [`GdprSensitiveScope::Article9WithReidHardening`] to add
-					 *     the quasi-identifier set, or
+					 * @description Which sensitive-data labels to cover,
+					 *     [`GdprSensitiveScope::Article9`] by default.
+					 *
+					 *     The default covers the nine Article 9(1) categories only.
+					 *     Pick [`GdprSensitiveScope::Article9WithReidHardening`] to
+					 *     add the quasi-identifier set, or
 					 *     [`GdprSensitiveScope::Article9And10`] to also cover
 					 *     Article 10 criminal-justice data.
 					 * @default article9
 					 */
 					scope?: components["schemas"]["GdprSensitiveScope"];
 					/**
-					 * @description Which operator to apply to matches. See
-					 *     [`GdprArticle9Treatment`] for the tradeoff.
+					 * @description Which operator to apply to matches;
+					 *     [`GdprArticle9Treatment`] sets out the tradeoff.
 					 */
 					treatment: components["schemas"]["GdprArticle9Treatment"];
 			  }
@@ -17124,8 +17277,8 @@ export interface components {
 					/** @constant */
 					kind: "pci_dss";
 					/**
-					 * @description Which DSS subsection this template addresses. See
-					 *     [`PciDssPart`] for the shipped subsections.
+					 * @description Which DSS subsection this template addresses;
+					 *     [`PciDssPart`] lists the shipped ones.
 					 */
 					part: components["schemas"]["PciDssPart"];
 			  }
@@ -17135,8 +17288,10 @@ export interface components {
 			  };
 		PolygonF64: components["schemas"]["PointF64"][];
 		/**
-		 * @description Predicate over a recognised entity. The wire format uses an
-		 *     internally tagged enum so authors write
+		 * @description A predicate over a recognised entity, which decides whether a rule
+		 *     fires.
+		 *
+		 *     The wire format uses an internally tagged enum so authors write
 		 *     `{ "kind": "confidence", "min": 0.7 }` etc.
 		 */
 		Predicate:
@@ -17399,18 +17554,21 @@ export interface components {
 			 */
 			provider: string;
 			/**
-			 * @description The groupings the deployment tagged it with: what a request's
-			 *     selection and the deployment's availability match on besides
-			 *     the name.
+			 * @description The groupings the deployment tagged it with, to select it by.
+			 *
+			 *     They are what a request's selection and the deployment's
+			 *     availability match on besides the name.
 			 */
 			tags?: string[];
 		};
 		/** @description A reviewer's decision to remove every hidden-content item. */
 		RemoveAll: {
 			/**
-			 * @description Why the reviewer decided so, when they said. The
-			 *     certificate shows it as written, to whoever the redacted document is
-			 *     handed: it should say why, never quote what was withheld.
+			 * @description Why the reviewer decided so, when they said, shown on the
+			 *     certificate as written.
+			 *
+			 *     The certificate goes to whoever the redacted document is
+			 *     handed, so this should say why, never quote what was withheld.
 			 */
 			reason?: string;
 		};
@@ -17423,8 +17581,10 @@ export interface components {
 			displayName?: string;
 		};
 		/**
-		 * @description What analyze ran under that anonymize runs under again, so the
-		 *     caller does not pass it twice and cannot pass it differently.
+		 * @description What analyze ran under that anonymize runs under again, unchanged.
+		 *
+		 *     The caller does not pass it twice, so it cannot pass it
+		 *     differently.
 		 *
 		 *     Each would otherwise leave a detection unredacted: entities sit at
 		 *     offsets into one decode, and a custom label anonymize does not
@@ -17614,12 +17774,13 @@ export interface components {
 			| "review.approved"
 			| "review.reopened";
 		/**
-		 * @description A workspace's review approval policy: who may approve and how many approvals a
-		 *     review needs before it is signed off.
+		 * @description A workspace's review approval policy: who may approve, how many approvals a
+		 *     review needs before it is signed off, whether a redaction needs one, and
+		 *     whether its file waits for one.
 		 *
 		 *     The defaults reproduce the minimal behaviour — a single approver, the author
-		 *     allowed — so a workspace that configures nothing behaves as if reviews are a
-		 *     plain single sign-off.
+		 *     allowed, reviews optional, downloads ungated — so a workspace that configures
+		 *     nothing behaves as if reviews are a plain single sign-off.
 		 */
 		ReviewSettings: {
 			/**
@@ -17629,6 +17790,12 @@ export interface components {
 			 */
 			authorCanApprove?: boolean;
 			/**
+			 * @description Whether a redacted file can be downloaded only once a review has
+			 *     approved its redaction, and not once another redaction replaced it.
+			 * @default false
+			 */
+			gateDownloads?: boolean;
+			/**
 			 * Format: uint32
 			 * @description How many distinct reviewers must approve before a review reaches `approved`.
 			 *     `1` is a single sign-off; `2` or more is a multi-party rule, which makes the
@@ -17636,6 +17803,13 @@ export interface components {
 			 * @default 1
 			 */
 			minApprovals?: number;
+			/**
+			 * @description Whether every redaction needs an approved review before it is final: one
+			 *     no review has approved yet reads as needing review, even with no review
+			 *     open.
+			 * @default false
+			 */
+			required?: boolean;
 		};
 		/**
 		 * @description The lifecycle state of a review (a reviewer-opened discussion thread on a
@@ -17670,10 +17844,11 @@ export interface components {
 		RuleDispatch:
 			| {
 					/**
-					 * @description Per-modality redaction operators applied when the
-					 *     predicate matches. Modalities the rule doesn't cover
-					 *     fall through to the policy fallback (or the next
-					 *     policy in the chain).
+					 * @description Per-modality redaction operators applied when the predicate
+					 *     matches.
+					 *
+					 *     Modalities the rule doesn't cover fall through to the policy
+					 *     fallback (or the next policy in the chain).
 					 *
 					 *     Boxed to keep [`RuleDispatch`]'s stack footprint
 					 *     small: [`ModalityRedactions`] carries four optional
@@ -17686,9 +17861,10 @@ export interface components {
 					/** @constant */
 					kind: "predicated";
 					/**
-					 * @description Entity-level predicate that decides whether the rule
-					 *     fires on a given recognised entity. Composable; see
-					 *     [`Predicate`] for the full grammar.
+					 * @description Entity-level predicate deciding whether the rule fires on a
+					 *     recognised entity.
+					 *
+					 *     Predicates compose; see [`Predicate`] for the full grammar.
 					 */
 					predicate: components["schemas"]["Predicate"];
 			  }
@@ -17906,13 +18082,15 @@ export interface components {
 		 */
 		Source: {
 			/**
-			 * @description The salt the [certificate](crate::DocumentCertificate) seals the
-			 *     file's digest with, drawn fresh by each analyze.
+			 * @description The salt the [certificate] seals the file's digest with, drawn
+			 *     fresh by each analyze.
 			 *
 			 *     The certificate's recipient could confirm a guessed withheld
 			 *     value against a plain digest of the original, so it carries
 			 *     the [sealed](Salt::seal) one. Given this and the original,
 			 *     anyone can check it.
+			 *
+			 *     [certificate]: crate::certificate::DocumentCertificate
 			 */
 			salt: components["schemas"]["Salt"];
 			/**
@@ -18326,7 +18504,7 @@ export interface components {
 		 */
 		TabularAuditLog: components["schemas"]["TabularAuditEvent"][];
 		/**
-		 * @description One change to an analyzed document.
+		 * @description One change to an analyzed document: an add, a retag, or a suppress.
 		 *
 		 *     `Add` carries no id because the entity does not exist yet; the
 		 *     engine mints one when the edit is applied, so a client cannot
@@ -18366,10 +18544,11 @@ export interface components {
 					 */
 					location: components["schemas"]["TabularLocation"];
 					/**
-					 * @description The part this belongs to, as its path within the document:
-					 *     empty for the document's own content, `["word/media/image1.png"]`
-					 *     for media it embeds. Empty is the common case, and is left out
-					 *     of the wire form.
+					 * @description The part this belongs to, as its path within the document;
+					 *     empty for its own content.
+					 *
+					 *     `["word/media/image1.png"]` names media it embeds. Empty is the
+					 *     common case, and is left out of the wire form.
 					 *
 					 *     Nested media needs this: the report holds an embedded image
 					 *     as its own part, and an addition to one has nowhere to go
@@ -18379,9 +18558,11 @@ export interface components {
 					 */
 					part?: string[];
 					/**
-					 * @description Why the reviewer made this edit, when they said. The
-					 *     certificate shows it as written, to whoever the redacted document is
-					 *     handed: it should say why, never quote what was withheld.
+					 * @description Why the reviewer made this edit, when they said, shown on the
+					 *     certificate as written.
+					 *
+					 *     The certificate goes to whoever the redacted document is
+					 *     handed, so this should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  }
@@ -18401,9 +18582,11 @@ export interface components {
 					 */
 					location?: components["schemas"]["TabularLocation"];
 					/**
-					 * @description Why the reviewer made this edit, when they said. The
-					 *     certificate shows it as written, to whoever the redacted document is
-					 *     handed: it should say why, never quote what was withheld.
+					 * @description Why the reviewer made this edit, when they said, shown on the
+					 *     certificate as written.
+					 *
+					 *     The certificate goes to whoever the redacted document is
+					 *     handed, so this should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  }
@@ -18416,9 +18599,11 @@ export interface components {
 					/** @constant */
 					kind: "suppress";
 					/**
-					 * @description Why the reviewer made this edit, when they said. The
-					 *     certificate shows it as written, to whoever the redacted document is
-					 *     handed: it should say why, never quote what was withheld.
+					 * @description Why the reviewer made this edit, when they said, shown on the
+					 *     certificate as written.
+					 *
+					 *     The certificate goes to whoever the redacted document is
+					 *     handed, so this should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  };
@@ -18722,9 +18907,10 @@ export interface components {
 					/** @constant */
 					kind: "cell";
 					/**
-					 * @description The text operator to apply. Reuses the full text
-					 *     vocabulary (Remove, Keep, Mask, Replace, Hash,
-					 *     Pseudonymize, Encrypt).
+					 * @description The text operator to apply, from the full text vocabulary.
+					 *
+					 *     That vocabulary is reused as is: Remove, Keep, Mask,
+					 *     Replace, Hash, Pseudonymize, Encrypt.
 					 */
 					spec: components["schemas"]["TextRedaction"];
 			  }
@@ -18770,7 +18956,7 @@ export interface components {
 			modality: "tabular";
 		};
 		/**
-		 * @description The template a [`Policy`] was built from.
+		 * @description The shipped template a [`Policy`] was built from, by id and version.
 		 *
 		 *     Records **provenance, not fidelity**. Templates are plain data
 		 *     and callers are expected to mutate the returned policy before
@@ -18791,21 +18977,28 @@ export interface components {
 		 */
 		TemplateOrigin: {
 			/**
-			 * @description The template's machine key: `"hipaa_deid_safe_harbor"`,
-			 *     `"pci_dss_pan_hmac_sha256"`. Stable across version bumps.
+			 * @description The template's machine key, which stays stable across version
+			 *     bumps.
+			 *
+			 *     For example `"hipaa_deid_safe_harbor"` or
+			 *     `"pci_dss_pan_hmac_sha256"`.
 			 */
 			id: string;
 			/**
-			 * @description The template's own semver version, distinct from the
-			 *     crate's release version. A shipped template bumps this when
-			 *     its labelset or operator dispatch changes.
+			 * @description The template's own semver version, distinct from the crate's
+			 *     release version.
+			 *
+			 *     A shipped template bumps this when its labelset or operator
+			 *     dispatch changes.
 			 */
 			version: string;
 		};
 		/**
-		 * @description Fallback operator that runs when a declinable primary
-		 *     ([`TextRedaction::Clamp`], [`TextRedaction::GeneralizeDate`])
-		 *     doesn't apply to the entity value.
+		 * @description Fallback operator for a value a declinable primary operator doesn't
+		 *     apply to.
+		 *
+		 *     The declinable primaries are [`TextRedaction::Clamp`] and
+		 *     [`TextRedaction::GeneralizeDate`].
 		 *
 		 *     The four operators that always apply and produce a deterministic
 		 *     output without needing engine-side infrastructure (no key
@@ -18833,7 +19026,7 @@ export interface components {
 					/** @constant */
 					kind: "replace";
 					/**
-					 * @description Template string. Default `[{label}]`.
+					 * @description Template string, by default `[{label}]`.
 					 * @default [{label}]
 					 */
 					template?: string;
@@ -19109,7 +19302,7 @@ export interface components {
 		 */
 		TextAuditLog: components["schemas"]["TextAuditEvent"][];
 		/**
-		 * @description One change to an analyzed document.
+		 * @description One change to an analyzed document: an add, a retag, or a suppress.
 		 *
 		 *     `Add` carries no id because the entity does not exist yet; the
 		 *     engine mints one when the edit is applied, so a client cannot
@@ -19149,10 +19342,11 @@ export interface components {
 					 */
 					location: components["schemas"]["TextLocation"];
 					/**
-					 * @description The part this belongs to, as its path within the document:
-					 *     empty for the document's own content, `["word/media/image1.png"]`
-					 *     for media it embeds. Empty is the common case, and is left out
-					 *     of the wire form.
+					 * @description The part this belongs to, as its path within the document;
+					 *     empty for its own content.
+					 *
+					 *     `["word/media/image1.png"]` names media it embeds. Empty is the
+					 *     common case, and is left out of the wire form.
 					 *
 					 *     Nested media needs this: the report holds an embedded image
 					 *     as its own part, and an addition to one has nowhere to go
@@ -19162,9 +19356,11 @@ export interface components {
 					 */
 					part?: string[];
 					/**
-					 * @description Why the reviewer made this edit, when they said. The
-					 *     certificate shows it as written, to whoever the redacted document is
-					 *     handed: it should say why, never quote what was withheld.
+					 * @description Why the reviewer made this edit, when they said, shown on the
+					 *     certificate as written.
+					 *
+					 *     The certificate goes to whoever the redacted document is
+					 *     handed, so this should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  }
@@ -19184,9 +19380,11 @@ export interface components {
 					 */
 					location?: components["schemas"]["TextLocation"];
 					/**
-					 * @description Why the reviewer made this edit, when they said. The
-					 *     certificate shows it as written, to whoever the redacted document is
-					 *     handed: it should say why, never quote what was withheld.
+					 * @description Why the reviewer made this edit, when they said, shown on the
+					 *     certificate as written.
+					 *
+					 *     The certificate goes to whoever the redacted document is
+					 *     handed, so this should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  }
@@ -19199,9 +19397,11 @@ export interface components {
 					/** @constant */
 					kind: "suppress";
 					/**
-					 * @description Why the reviewer made this edit, when they said. The
-					 *     certificate shows it as written, to whoever the redacted document is
-					 *     handed: it should say why, never quote what was withheld.
+					 * @description Why the reviewer made this edit, when they said, shown on the
+					 *     certificate as written.
+					 *
+					 *     The certificate goes to whoever the redacted document is
+					 *     handed, so this should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  };
@@ -19518,7 +19718,7 @@ export interface components {
 					/** @constant */
 					kind: "replace";
 					/**
-					 * @description Template string. Default `[{label}]`.
+					 * @description Template string, by default `[{label}]`.
 					 * @default [{label}]
 					 */
 					template?: string;
@@ -19536,13 +19736,14 @@ export interface components {
 			  }
 			| {
 					/**
-					 * @description BCP-47 tag used when the entity carries no language of
-					 *     its own. Defaults to English (`"en"`).
+					 * @description BCP-47 tag for an entity carrying no language of its own, by
+					 *     default English (`"en"`).
 					 */
 					default_language?: components["schemas"]["LanguageTag"];
 					/**
-					 * @description Template used for entity labels outside the built-in
-					 *     PII catalogue (which `Fake` can't generate for).
+					 * @description Template for entity labels outside the built-in PII
+					 *     catalogue, which `Fake` can't generate.
+					 *
 					 *     Supports the same `{label}` / `{value}` / `{coref}`
 					 *     placeholders as [`Replace`]. Defaults to `[{label}]`.
 					 *
@@ -19554,9 +19755,11 @@ export interface components {
 					kind: "fake";
 					/**
 					 * Format: uint64
-					 * @description Seed mixed into per-entity RNG state. Two runs with the
-					 *     same seed and the same input entities produce the same
-					 *     surrogates. Defaults to `0`.
+					 * @description Seed mixed into per-entity RNG state, which makes surrogates
+					 *     reproducible.
+					 *
+					 *     Two runs with the same seed and the same input entities
+					 *     produce the same surrogates. Defaults to `0`.
 					 */
 					seed?: number;
 			  }
@@ -19595,28 +19798,28 @@ export interface components {
 					/**
 					 * Format: double
 					 * @description Threshold at or above which values collapse to
-					 *     `ceiling_bucket`. `None` disables the ceiling.
+					 *     `ceiling_bucket`; `None` disables it.
 					 */
 					ceiling?: number;
 					/**
-					 * @description Bucket label for values at or above `ceiling`. Required
-					 *     when `ceiling` is set; ignored otherwise.
+					 * @description Bucket label for values at or above `ceiling`: required when
+					 *     it is set, else ignored.
 					 */
 					ceiling_bucket?: components["schemas"]["ClampBucket"];
 					/**
-					 * @description Operator that runs when the entity value isn't a
-					 *     finite number. `None` removes (elide's default).
+					 * @description Operator for a value that isn't a finite number; `None`
+					 *     removes it, elide's default.
 					 */
 					fallback?: components["schemas"]["TerminalFallback"];
 					/**
 					 * Format: double
 					 * @description Threshold at or below which values collapse to
-					 *     `floor_bucket`. `None` disables the floor.
+					 *     `floor_bucket`; `None` disables it.
 					 */
 					floor?: number;
 					/**
-					 * @description Bucket label for values at or below `floor`. Required
-					 *     when `floor` is set; ignored otherwise.
+					 * @description Bucket label for values at or below `floor`: required when
+					 *     it is set, else ignored.
 					 */
 					floor_bucket?: components["schemas"]["ClampBucket"];
 					/** @constant */
@@ -19624,19 +19827,19 @@ export interface components {
 			  }
 			| {
 					/**
-					 * @description Operator that runs when the entity value isn't a
-					 *     parseable date. `None` removes (elide's default).
+					 * @description Operator for a value that isn't a parseable date; `None`
+					 *     removes it, elide's default.
 					 */
 					fallback?: components["schemas"]["TerminalFallback"];
 					/**
-					 * @description Coarseness of the output. Default `Year`.
+					 * @description Coarseness of the output, by default `Year`.
 					 * @default year
 					 */
 					granularity?: components["schemas"]["DateGranularity"];
 					/** @constant */
 					kind: "generalize_date";
 					/**
-					 * @description Which input convention to accept. Default `Iso`.
+					 * @description Which input convention to accept, by default `Iso`.
 					 * @default iso
 					 */
 					style?: components["schemas"]["DateStyle"];
@@ -20491,6 +20694,11 @@ export interface components {
 			/** @description Non-encrypted metadata for filtering/display. */
 			metadata: components["schemas"]["DetectionMetadata"];
 			/**
+			 * @description The policies the analysis ran under, at the versions it ran, by display
+			 *     name. Empty until the analysis completes.
+			 */
+			policies: components["schemas"]["WorkspaceDetectionPolicy"][];
+			/**
 			 * Format: date-time
 			 * @description When the detection started.
 			 */
@@ -20592,6 +20800,29 @@ export interface components {
 			/** @description Opaque identifier of the detection. */
 			detectionId: components["schemas"]["DetectionId"];
 		};
+		/** @description A policy a detection ran under, at the version it ran. */
+		WorkspaceDetectionPolicy: {
+			/**
+			 * @description The policy's display name now. A derived policy's is a content hash,
+			 *     not a name to show.
+			 */
+			displayName: string;
+			/**
+			 * Format: uuid
+			 * @description The policy's id.
+			 */
+			id: string;
+			/**
+			 * @description How the policy came to exist: `derived` when minted from the label list
+			 *     the detection was started with, `authored` otherwise.
+			 */
+			kind: components["schemas"]["PolicyKind"];
+			/**
+			 * Format: int32
+			 * @description The version the analysis ran.
+			 */
+			versionNumber: number;
+		};
 		/** @description One status's share of a workspace's detections. */
 		WorkspaceDetectionStatusEntry: {
 			/**
@@ -20625,6 +20856,11 @@ export interface components {
 			inputDocumentId: string;
 			/** @description Input display name, omitted if the document was deleted. */
 			inputDocumentName?: string;
+			/**
+			 * @description The policies the analysis ran under, at the versions it ran, by display
+			 *     name. Empty until the analysis completes.
+			 */
+			policies: components["schemas"]["WorkspaceDetectionPolicy"][];
 			/**
 			 * Format: int64
 			 * @description Number of live redacted output files in the artifacts view.
@@ -20794,23 +21030,27 @@ export interface components {
 			 */
 			workspaceId: string;
 		};
-		/**
-		 * @description Generic paginated response wrapper.
-		 *
-		 *     Provides a consistent structure for all paginated API responses with
-		 *     cursor-based pagination support. When `next_cursor` is present, there
-		 *     are more items to fetch.
-		 */
-		WorkspaceDocumentPage: {
-			/** @description Items in this page. */
-			items: components["schemas"]["WorkspaceDocument"][];
-			/** @description Cursor to fetch the next page. Present only when more items exist. */
-			nextCursor?: string;
+		/** @description A document's latest detection, as its list entry shows it. */
+		WorkspaceDocumentDetection: {
 			/**
-			 * Format: int64
-			 * @description Total count of items matching the query (if requested).
+			 * Format: date-time
+			 * @description When its analysis finished; absent until it does.
 			 */
-			total?: number;
+			completedAt?: string;
+			/**
+			 * Format: int32
+			 * @description How many findings stand with its reviewer edits applied: entities the
+			 *     analysis found that neither it nor a reviewer dropped. Absent until the
+			 *     analysis finishes.
+			 */
+			findingCount?: number;
+			/** @description The detection's id. */
+			id: components["schemas"]["DetectionId"];
+			/**
+			 * @description The policies its analysis ran under, at the versions it ran: none until
+			 *     it finishes.
+			 */
+			policies: components["schemas"]["WorkspaceDetectionPolicy"][];
 		};
 		/** @description Path parameters for document operations within a workspace context. */
 		WorkspaceDocumentPathParams: {
@@ -20819,6 +21059,83 @@ export interface components {
 			 * @description Unique identifier of the document.
 			 */
 			documentId: string;
+		};
+		/** @description A document in a list, with where it stands in its workflow. */
+		WorkspaceDocumentSummary: {
+			/**
+			 * Format: date-time
+			 * @description Creation timestamp.
+			 */
+			createdAt: string;
+			/** @description Display name. */
+			displayName: string;
+			/** @description File extension (without dot). Owned by the document. */
+			extension: string;
+			/** @description Whether any of its detections has a redaction. */
+			hasRedaction: boolean;
+			/**
+			 * @description Lowercase hex-encoded SHA-256 of the document's plaintext content. Resolved
+			 *     from the backing blob.
+			 */
+			hash: string;
+			/**
+			 * Format: uuid
+			 * @description Unique document identifier.
+			 */
+			id: string;
+			/** @description The document's role (original or redacted). */
+			kind: components["schemas"]["DocumentKind"];
+			/** @description Its latest detection, which its stage follows; omitted with none. */
+			latestDetection?: components["schemas"]["WorkspaceDocumentDetection"];
+			/** @description Original filename when uploaded. */
+			originalFilename: string;
+			/**
+			 * Format: int64
+			 * @description Size in bytes. Resolved from the backing blob.
+			 */
+			size: number;
+			/**
+			 * @description Where an original stands in its workflow, the first that holds:
+			 *     `failed` or `detecting` while its latest detection failed or has not
+			 *     finished, `in_review` while a review of it awaits a decision,
+			 *     `approved` once its latest approved review approved a redaction of its
+			 *     latest detection, `redacted` once its latest detection has a redaction,
+			 *     `detected` once that detection finished, and `uploaded` with no
+			 *     detection. A redacted document has none, and omits it.
+			 */
+			stage?: components["schemas"]["DocumentStage"];
+			/**
+			 * Format: date-time
+			 * @description Last update timestamp.
+			 */
+			updatedAt: string;
+			/** @description Account that uploaded/created the document. */
+			uploadedBy: components["schemas"]["AccountRef"];
+			/** @description URL-safe workspace handle. Display-only. */
+			workspaceHandle: components["schemas"]["Handle"];
+			/**
+			 * Format: uuid
+			 * @description Unique identifier of the workspace.
+			 */
+			workspaceId: string;
+		};
+		/**
+		 * @description Generic paginated response wrapper.
+		 *
+		 *     Provides a consistent structure for all paginated API responses with
+		 *     cursor-based pagination support. When `next_cursor` is present, there
+		 *     are more items to fetch.
+		 */
+		WorkspaceDocumentSummaryPage: {
+			/** @description Items in this page. */
+			items: components["schemas"]["WorkspaceDocumentSummary"][];
+			/** @description Cursor to fetch the next page. Present only when more items exist. */
+			nextCursor?: string;
+			/**
+			 * Format: int64
+			 * @description Total count of items matching the query (if requested).
+			 */
+			total?: number;
 		};
 		/**
 		 * @description Workspace invite with complete information.
@@ -21290,11 +21607,25 @@ export interface components {
 		/** @description Response type for a redaction's certificate. */
 		WorkspaceRedactionCertificate: {
 			/**
-			 * @description The accounts the certificate names, resolved so a client can show who
-			 *     redacted and who decided without a lookup: who redacted, then each
-			 *     reviewer. An account since deleted still resolves.
+			 * @description The accounts the activity names, resolved so a client can show who did
+			 *     each without a lookup, in the order the activity first names them. An
+			 *     account since deleted still resolves.
 			 */
 			accounts: components["schemas"]["AccountRef"][];
+			/**
+			 * @description Everything that happened to the file, oldest first, as the PDF's
+			 *     activity prints it: its upload, the detection, each reviewer's
+			 *     decisions, the redaction, and each approval of it by a review that
+			 *     reached its quorum with it. A document or
+			 *     detection since deleted leaves its entry out.
+			 */
+			activity: components["schemas"]["CertificateActivity"][];
+			/**
+			 * @description Where its redaction stands in its document's reviews, which `status`
+			 *     follows: it tells an approved release from one nothing was left to
+			 *     check, both `complete`.
+			 */
+			approval: components["schemas"]["CertificateApproval"];
 			/**
 			 * @description What the redaction withheld and why: the files it read and wrote by
 			 *     digest, the policies it ran under, and each reviewer decision behind
@@ -21303,11 +21634,15 @@ export interface components {
 			 *     so can hold a withheld value.
 			 */
 			certificate: components["schemas"]["DocumentCertificate"];
+			/** @description Who issued it, as its PDF prints it. */
+			issuer: string;
 			/**
 			 * @description The certificate's public reference, printed on its PDF, by which anyone
 			 *     holding it can verify it.
 			 */
 			reference: components["schemas"]["CertificateReference"];
+			/** @description Where it stands now, as its PDF and its verification show it. */
+			status: components["schemas"]["CertificateStatus"];
 		};
 		/**
 		 * @description Path parameters for a redaction.
@@ -21660,7 +21995,9 @@ export interface components {
 			 * @description The review approval policy (who may approve, how many approvals are needed).
 			 * @default {
 			 *       "authorCanApprove": true,
-			 *       "minApprovals": 1
+			 *       "gateDownloads": false,
+			 *       "minApprovals": 1,
+			 *       "required": false
 			 *     }
 			 */
 			review?: components["schemas"]["ReviewSettings"];
