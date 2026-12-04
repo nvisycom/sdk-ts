@@ -50,3 +50,15 @@ export type CertificateVerification = Schemas["CertificateVerification"];
 /** Response type for a redaction's certificate. */
 export type WorkspaceRedactionCertificate =
 	Schemas["WorkspaceRedactionCertificate"];
+/**
+ * One thing that happened to the file over its life, oldest first — uploaded,
+ * detected, reviewed, redacted — as the certificate's PDF prints it. The
+ * certificate itself does not record it.
+ */
+export type CertificateActivity = Schemas["CertificateActivity"];
+/** What an account did to a redaction's file: uploaded, detected, or approved. */
+export type CertificateAction = Schemas["CertificateAction"];
+/** Where a redaction's release stands in its document's review. */
+export type CertificateApproval = Schemas["CertificateApproval"];
+/** The one status a certificate shows its reader. */
+export type CertificateStatus = Schemas["CertificateStatus"];

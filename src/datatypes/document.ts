@@ -11,8 +11,15 @@ export type WorkspaceDocumentDetails = Schemas["WorkspaceDocumentDetails"];
 export type UpdateWorkspaceDocument = Schemas["UpdateWorkspaceDocument"];
 /** Query parameters for listing documents. */
 export type ListWorkspaceDocuments = Schemas["ListWorkspaceDocuments"];
-/** Generic paginated response wrapper. */
-export type WorkspaceDocumentPage = Schemas["WorkspaceDocumentPage"];
+/** A document in a list, with where it stands in its workflow. */
+export type WorkspaceDocumentSummary = Schemas["WorkspaceDocumentSummary"];
+/** A document's latest detection, as its list entry shows it. */
+export type WorkspaceDocumentDetection = Schemas["WorkspaceDocumentDetection"];
+/** Where an original document stands in its workflow. */
+export type DocumentStage = Schemas["DocumentStage"];
+/** Paginated document summaries. */
+export type WorkspaceDocumentSummaryPage =
+	Schemas["WorkspaceDocumentSummaryPage"];
 /** The kind of a human-facing document. */
 export type DocumentKind = Schemas["DocumentKind"];
 /** A SHA-256 content hash as a 64-character hex string. */

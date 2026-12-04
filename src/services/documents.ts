@@ -6,7 +6,7 @@ import type {
 	WorkspaceDeletedDocuments,
 	WorkspaceDocument,
 	WorkspaceDocumentDetails,
-	WorkspaceDocumentPage,
+	WorkspaceDocumentSummaryPage,
 } from "@/datatypes/index.js";
 
 /**
@@ -56,15 +56,15 @@ export class Documents {
 	/**
 	 * List documents in a workspace
 	 * @param workspaceId - Workspace id
-	 * @param query - Optional query parameters (formats, modality, hash, search,
-	 *   limit, after)
+	 * @param query - Optional query parameters (formats, modality, kind, hash,
+	 *   search, stage, limit, after)
 	 * @returns Promise that resolves with a paginated list of documents
 	 * @throws {ApiError} if the request fails
 	 */
 	async listDocuments(
 		workspaceId: string,
 		query?: ListWorkspaceDocuments & CursorPagination,
-	): Promise<WorkspaceDocumentPage> {
+	): Promise<WorkspaceDocumentSummaryPage> {
 		const { data } = await this.#api.GET(
 			"/workspaces/{workspaceId}/documents",
 			{

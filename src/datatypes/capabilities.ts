@@ -16,13 +16,11 @@ export type RecognizerCatalog = Schemas["RecognizerCatalog"];
 export type RegisteredComponent = Schemas["RegisteredComponent"];
 
 // Which connector families and providers this deployment can create.
+// `ConnectorCapabilities.fileServices` lists the `FileServiceProvider`s (see
+// `connection.ts`) whose OAuth app the host configured — the only ones a
+// client can connect.
 /** Which connector families and providers this deployment can create. */
 export type ConnectorCapabilities = Schemas["ConnectorCapabilities"];
-/**
- * Per-provider availability for the OAuth file services. Each field is
- * `true` only when that provider's OAuth app is configured on the server.
- */
-export type FileProviders = Schemas["FileProviders"];
 /**
  * What inference providers this deployment can connect to. Inference
  * providers carry their own credentials, so creating one is always

@@ -16,8 +16,9 @@ export class Certificates {
 	 * Verify a certificate by its public reference.
 	 *
 	 * Resolves the `CERT-`-prefixed reference to what the redaction withheld and
-	 * disclosed, the output it vouches for, and who issued it — so a recipient
-	 * can confirm a document was redacted as its certificate claims.
+	 * disclosed, the output it vouches for, who issued it, and where it stands
+	 * now (`status`, `approval`) — so a recipient can confirm a document was
+	 * redacted as its certificate claims.
 	 *
 	 * @param reference - The certificate's public reference (`CERT-########`)
 	 * @returns Promise that resolves with the certificate verification

@@ -69,7 +69,9 @@ export class Redactions {
 	 *
 	 * The tamper-evident record of what the redaction withheld, what it left
 	 * visible and why, the files it read and wrote, and the policies it ran
-	 * under — with the accounts its decisions name resolved.
+	 * under — plus where it stands now (`status`), where its review stands
+	 * (`approval`), the activity timeline over the file's life, and the issuer,
+	 * with the accounts it names resolved.
 	 *
 	 * @param workspaceId - Workspace id
 	 * @param redactionId - Redaction ID

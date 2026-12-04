@@ -17,6 +17,11 @@ export type DetectionMetadata = Schemas["DetectionMetadata"];
 export type CreateWorkspaceDetection = Schemas["CreateWorkspaceDetection"];
 /** The execution status of a detection (one analysis pass of a file). */
 export type DetectionStatus = Schemas["DetectionStatus"];
+/**
+ * One policy a detection ran under, at the version it ran, by display name. A
+ * derived policy's `displayName` is a content hash, not a name to show.
+ */
+export type WorkspaceDetectionPolicy = Schemas["WorkspaceDetectionPolicy"];
 /** Compact detection list item. */
 export type WorkspaceDetectionSummary = Schemas["WorkspaceDetectionSummary"];
 /** Paginated detection summaries. */

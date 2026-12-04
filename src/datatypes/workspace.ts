@@ -43,8 +43,10 @@ export type RetentionOverride = Schemas["RetentionOverride"];
 
 // Review approval policy: who may approve and how many approvals are needed.
 /**
- * The review approval policy: whether a review's author may approve it
- * (`authorCanApprove`) and how many distinct reviewers must approve before a
- * review reaches `approved` (`minApprovals`).
+ * The review approval policy: whether every redaction needs an approved review
+ * before it is final (`required`), whether a review's author may approve it
+ * (`authorCanApprove`), how many distinct reviewers must approve before a
+ * review reaches `approved` (`minApprovals`), and whether a redacted file can
+ * be downloaded only once a review has approved it (`gateDownloads`).
  */
 export type ReviewSettings = Schemas["ReviewSettings"];
