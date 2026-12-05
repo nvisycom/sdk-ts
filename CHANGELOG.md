@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.67.0] - 2026-12-05
+
 ### Added
 
 - `Documents.countDocumentStages` (`GET .../documents/stages`), returning a
@@ -1588,7 +1590,8 @@ redaction an independent resource. This release renames the SDK to match.
 - Network error handling for timeouts, DNS resolution, and connection issues
 - Configuration validation with detailed error messages
 
-[Unreleased]: https://github.com/nvisycom/sdk-ts/compare/v0.66.0...HEAD
+[Unreleased]: https://github.com/nvisycom/sdk-ts/compare/v0.67.0...HEAD
+[0.67.0]: https://github.com/nvisycom/sdk-ts/compare/v0.66.0...v0.67.0
 [0.66.0]: https://github.com/nvisycom/sdk-ts/compare/v0.65.0...v0.66.0
 [0.65.0]: https://github.com/nvisycom/sdk-ts/compare/v0.64.0...v0.65.0
 [0.64.0]: https://github.com/nvisycom/sdk-ts/compare/v0.63.0...v0.64.0
