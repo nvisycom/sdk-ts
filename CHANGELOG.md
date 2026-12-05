@@ -8,6 +8,24 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- `Documents.countDocumentStages` (`GET .../documents/stages`), returning a
+  `WorkspaceDocumentStageCounts` — how many of a workspace's originals stand at
+  each workflow stage — narrowed by the `CountWorkspaceDocumentStages` list
+  filters (`formats`, `modality`, `search`)
+- A `workspace` filter (`AccountNotificationsQuery`) scoping notifications to
+  one workspace, on `Notifications.listNotifications`,
+  `getUnreadNotificationsStatus`, and `markAllRead`
+- `AccountNotification` now carries `workspaceId` and `workspaceHandle`
+
+### Changed
+
+- **Breaking:** removed `workspaceId` from `MemberJoinedParams`. The workspace a
+  `member.joined` notification belongs to now lives on the enclosing
+  `AccountNotification` (`workspaceId` / `workspaceHandle`); read it there
+  instead of from `payload.data`
+
 ## [0.66.0] - 2026-12-04
 
 ### Added
