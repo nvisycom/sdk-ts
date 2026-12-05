@@ -20,6 +20,15 @@ export type DocumentStage = Schemas["DocumentStage"];
 /** Paginated document summaries. */
 export type WorkspaceDocumentSummaryPage =
 	Schemas["WorkspaceDocumentSummaryPage"];
+/** How many of a workspace's originals stand at each workflow stage. */
+export type WorkspaceDocumentStageCounts =
+	Schemas["WorkspaceDocumentStageCounts"];
+/**
+ * Query parameters for counting a workspace's originals by stage: the list
+ * filters (`formats`, `modality`, `search`) that narrow what is counted.
+ */
+export type CountWorkspaceDocumentStages =
+	Schemas["CountWorkspaceDocumentStages"];
 /** The kind of a human-facing document. */
 export type DocumentKind = Schemas["DocumentKind"];
 /** A SHA-256 content hash as a 64-character hex string. */

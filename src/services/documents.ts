@@ -1,11 +1,13 @@
 import type { ApiClient } from "@/client.js";
 import type {
+	CountWorkspaceDocumentStages,
 	CursorPagination,
 	ListWorkspaceDocuments,
 	UpdateWorkspaceDocument,
 	WorkspaceDeletedDocuments,
 	WorkspaceDocument,
 	WorkspaceDocumentDetails,
+	WorkspaceDocumentStageCounts,
 	WorkspaceDocumentSummaryPage,
 } from "@/datatypes/index.js";
 
@@ -67,6 +69,31 @@ export class Documents {
 	): Promise<WorkspaceDocumentSummaryPage> {
 		const { data } = await this.#api.GET(
 			"/workspaces/{workspaceId}/documents",
+			{
+				params: { path: { workspaceId }, query },
+			},
+		);
+		return data!;
+	}
+
+	/**
+	 * Count a workspace's original documents by workflow stage.
+	 *
+	 * Returns every stage with its count (zero when none stands there). The
+	 * optional filters (`formats`, `modality`, `search`) narrow what is counted
+	 * exactly as they narrow {@link listDocuments}.
+	 *
+	 * @param workspaceId - Workspace id
+	 * @param query - Optional filters (formats, modality, search)
+	 * @returns Promise that resolves with the per-stage counts
+	 * @throws {ApiError} if the request fails
+	 */
+	async countDocumentStages(
+		workspaceId: string,
+		query?: CountWorkspaceDocumentStages,
+	): Promise<WorkspaceDocumentStageCounts> {
+		const { data } = await this.#api.GET(
+			"/workspaces/{workspaceId}/documents/stages",
 			{
 				params: { path: { workspaceId }, query },
 			},

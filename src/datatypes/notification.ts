@@ -17,6 +17,8 @@ export type UpdateWorkspaceNotificationSettings =
 export type AccountUnreadStatus = Schemas["AccountUnreadStatus"];
 /** Generic paginated response wrapper. */
 export type AccountNotificationPage = Schemas["AccountNotificationPage"];
+/** Query parameters scoping an account's notifications to one workspace. */
+export type AccountNotificationsQuery = Schemas["AccountNotificationsQuery"];
 /** Response type for a mark-all-read action. */
 export type AccountMarkedReadStatus = Schemas["AccountMarkedReadStatus"];
 /**

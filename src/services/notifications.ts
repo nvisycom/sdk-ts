@@ -2,6 +2,7 @@ import type { ApiClient } from "@/client.js";
 import type {
 	AccountMarkedReadStatus,
 	AccountNotificationPage,
+	AccountNotificationsQuery,
 	AccountUnreadStatus,
 	CursorPagination,
 	UnreadCountEvent,
@@ -21,12 +22,13 @@ export class Notifications {
 
 	/**
 	 * List notifications for the authenticated account
-	 * @param query - Optional pagination parameters (limit, after)
+	 * @param query - Optional workspace filter (`workspace`) and pagination
+	 *   parameters (limit, after)
 	 * @returns Promise that resolves with a paginated list of notifications
 	 * @throws {ApiError} if the request fails
 	 */
 	async listNotifications(
-		query?: CursorPagination,
+		query?: AccountNotificationsQuery & CursorPagination,
 	): Promise<AccountNotificationPage> {
 		const { data } = await this.#api.GET("/notifications", {
 			params: { query },
@@ -36,21 +38,33 @@ export class Notifications {
 
 	/**
 	 * Get the unread notifications count for the authenticated account
+	 * @param query - Optional workspace filter (`workspace`) scoping the count
+	 *   to one workspace; omit to count across the account
 	 * @returns Promise that resolves with the unread status
 	 * @throws {ApiError} if the request fails
 	 */
-	async getUnreadNotificationsStatus(): Promise<AccountUnreadStatus> {
-		const { data } = await this.#api.GET("/notifications/unread");
+	async getUnreadNotificationsStatus(
+		query?: AccountNotificationsQuery,
+	): Promise<AccountUnreadStatus> {
+		const { data } = await this.#api.GET("/notifications/unread", {
+			params: { query },
+		});
 		return data!;
 	}
 
 	/**
 	 * Mark every unread notification for the authenticated account as read
+	 * @param query - Optional workspace filter (`workspace`) scoping the action
+	 *   to one workspace; omit to mark every unread notification read
 	 * @returns Promise that resolves with how many were marked read
 	 * @throws {ApiError} if the request fails
 	 */
-	async markAllRead(): Promise<AccountMarkedReadStatus> {
-		const { data } = await this.#api.POST("/notifications/read");
+	async markAllRead(
+		query?: AccountNotificationsQuery,
+	): Promise<AccountMarkedReadStatus> {
+		const { data } = await this.#api.POST("/notifications/read", {
+			params: { query },
+		});
 		return data!;
 	}
 
