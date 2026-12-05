@@ -2,6 +2,7 @@ import type { ApiClient } from "@/client.js";
 import type {
 	AccountMarkedReadStatus,
 	AccountNotificationPage,
+	AccountNotificationsQuery,
 	AccountUnreadStatus,
 	CursorPagination,
 	UnreadCountEvent,
@@ -21,12 +22,13 @@ export class Notifications {
 
 	/**
 	 * List notifications for the authenticated account
-	 * @param query - Optional pagination parameters (limit, after)
+	 * @param query - Optional workspace filter (`workspace`) and pagination
+	 *   parameters (limit, after)
 	 * @returns Promise that resolves with a paginated list of notifications
 	 * @throws {ApiError} if the request fails
 	 */
 	async listNotifications(
-		query?: CursorPagination,
+		query?: AccountNotificationsQuery & CursorPagination,
 	): Promise<AccountNotificationPage> {
 		const { data } = await this.#api.GET("/notifications", {
 			params: { query },

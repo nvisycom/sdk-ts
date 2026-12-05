@@ -5824,6 +5824,94 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	"/workspaces/{workspaceId}/documents/stages": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Count documents by stage
+		 * @description Counts the workspace's originals at each stage of the workflow, every stage present (zero when none is there). `search`, `formats`, and `modality` narrow what is counted as they narrow the documents list, so each stage's count is the total that listing it with the same filters pages through.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/**
+					 * @description Filter by file extension. Each entry expands to its format's full
+					 *     extension set (so `jpg` also matches `jpeg`).
+					 */
+					formats?: components["schemas"]["FormatToken"][];
+					/** @description Filter by modality (`text`, `tabular`, `image`, `audio`). */
+					modality?: components["schemas"]["ModalityToken"][];
+					/** @description Search the display name or original filename (case-insensitive). */
+					search?: string;
+				};
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description How many of a workspace's originals stand at each stage. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceDocumentStageCounts"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	"/workspaces/{workspaceId}/documents/delete": {
 		parameters: {
 			query?: never;
@@ -8932,11 +9020,16 @@ export interface paths {
 		};
 		/**
 		 * List notifications
-		 * @description Returns the authenticated account's notifications, most recent first. Read-only — use POST /notifications/read/ or POST /notifications/{notificationId}/read/ to mark them read.
+		 * @description Returns the authenticated account's notifications, most recent first, each naming the workspace it is about; `workspace` keeps only one workspace's. Read-only — use POST /notifications/read/ or POST /notifications/{notificationId}/read/ to mark them read.
 		 */
 		get: {
 			parameters: {
 				query?: {
+					/**
+					 * @description Keep only the notifications about this workspace (workspace id). Omit
+					 *     for every workspace.
+					 */
+					workspace?: string;
 					/**
 					 * @description Cursor pointing to the last item of the previous page.
 					 *     Obtain this from the `nextCursor` field in the response.
@@ -9009,11 +9102,17 @@ export interface paths {
 		};
 		/**
 		 * Get unread notifications count
-		 * @description Returns the number of unread notifications for the authenticated account.
+		 * @description Returns the number of unread notifications for the authenticated account; `workspace` counts only one workspace's.
 		 */
 		get: {
 			parameters: {
-				query?: never;
+				query?: {
+					/**
+					 * @description Keep only the notifications about this workspace (workspace id). Omit
+					 *     for every workspace.
+					 */
+					workspace?: string;
+				};
 				header?: never;
 				path?: never;
 				cookie?: never;
@@ -9027,6 +9126,15 @@ export interface paths {
 					};
 					content: {
 						"application/json": components["schemas"]["AccountUnreadStatus"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
 					};
 				};
 				/** @description Unauthorized */
@@ -9107,11 +9215,17 @@ export interface paths {
 		put?: never;
 		/**
 		 * Mark all notifications as read
-		 * @description Marks every unread notification for the authenticated account as read and returns how many it marked.
+		 * @description Marks every unread notification for the authenticated account as read (only one workspace's with `workspace`) and returns how many it marked.
 		 */
 		post: {
 			parameters: {
-				query?: never;
+				query?: {
+					/**
+					 * @description Keep only the notifications about this workspace (workspace id). Omit
+					 *     for every workspace.
+					 */
+					workspace?: string;
+				};
 				header?: never;
 				path?: never;
 				cookie?: never;
@@ -9125,6 +9239,15 @@ export interface paths {
 					};
 					content: {
 						"application/json": components["schemas"]["AccountMarkedReadStatus"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
 					};
 				};
 				/**
@@ -12008,7 +12131,8 @@ export interface components {
 		 * @description Response type for an account notification.
 		 *
 		 *     The typed payload is nested under `payload`, so a notification is
-		 *     `{ id, payload: { notifyType, <params...> }, readAt, ... }`.
+		 *     `{ id, workspaceId, workspaceHandle, payload: { notifyType, <params...> },
+		 *     readAt, ... }`.
 		 */
 		AccountNotification: {
 			/**
@@ -12036,6 +12160,13 @@ export interface components {
 			 * @description When the notification was read; absent means unread.
 			 */
 			readAt?: string;
+			/** @description URL-safe workspace handle. Display-only. */
+			workspaceHandle: components["schemas"]["Handle"];
+			/**
+			 * Format: uuid
+			 * @description Unique identifier of the workspace.
+			 */
+			workspaceId: string;
 		};
 		/**
 		 * @description Generic paginated response wrapper.
@@ -12067,6 +12198,15 @@ export interface components {
 			 * @description Unique identifier of the notification.
 			 */
 			notificationId: string;
+		};
+		/** @description Query parameters scoping an account's notifications to one workspace. */
+		AccountNotificationsQuery: {
+			/**
+			 * Format: uuid
+			 * @description Keep only the notifications about this workspace (workspace id). Omit
+			 *     for every workspace.
+			 */
+			workspace?: string;
 		};
 		/**
 		 * @description Path parameters for account operations.
@@ -13823,6 +13963,21 @@ export interface components {
 			competing_label: components["schemas"]["LabelRef"];
 			/** @description The reconciler that flagged the contest. */
 			flagged_by: components["schemas"]["ComponentId"];
+		};
+		/**
+		 * @description Query parameters for counting a workspace's originals by stage: the list's
+		 *     filters that narrow which documents are counted.
+		 */
+		CountWorkspaceDocumentStages: {
+			/**
+			 * @description Filter by file extension. Each entry expands to its format's full
+			 *     extension set (so `jpg` also matches `jpeg`).
+			 */
+			formats?: components["schemas"]["FormatToken"][];
+			/** @description Filter by modality (`text`, `tabular`, `image`, `audio`). */
+			modality?: components["schemas"]["ModalityToken"][];
+			/** @description Search the display name or original filename (case-insensitive). */
+			search?: string;
 		};
 		/**
 		 * @description An [ISO 3166-1] country, identified by its alpha-2 code, like `DE`.
@@ -16234,11 +16389,6 @@ export interface components {
 			 * @description Id of the member's account.
 			 */
 			memberId: string;
-			/**
-			 * Format: uuid
-			 * @description Id of the workspace the member joined.
-			 */
-			workspaceId: string;
 		};
 		/** @description Fields available for sorting workspace members. */
 		MemberSortField: "name" | "date";
@@ -21059,6 +21209,44 @@ export interface components {
 			 * @description Unique identifier of the document.
 			 */
 			documentId: string;
+		};
+		/** @description How many of a workspace's originals stand at each stage. */
+		WorkspaceDocumentStageCounts: {
+			/**
+			 * Format: int64
+			 * @description Originals whose latest approved review approved a live redaction.
+			 */
+			approved: number;
+			/**
+			 * Format: int64
+			 * @description Originals detected, with nothing further.
+			 */
+			detected: number;
+			/**
+			 * Format: int64
+			 * @description Originals whose latest detection has not finished.
+			 */
+			detecting: number;
+			/**
+			 * Format: int64
+			 * @description Originals whose latest detection failed.
+			 */
+			failed: number;
+			/**
+			 * Format: int64
+			 * @description Originals with a review awaiting a decision.
+			 */
+			inReview: number;
+			/**
+			 * Format: int64
+			 * @description Originals whose latest detection has a live redaction.
+			 */
+			redacted: number;
+			/**
+			 * Format: int64
+			 * @description Originals with no live detection.
+			 */
+			uploaded: number;
 		};
 		/** @description A document in a list, with where it stands in its workflow. */
 		WorkspaceDocumentSummary: {
