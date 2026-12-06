@@ -13240,8 +13240,9 @@ export interface components {
 			 * @description The public URL of the deployment's web console, such as
 			 *     `https://app.example.com`. Links someone else opens in a browser (a
 			 *     certificate's verification page, an invite, the desktop sign-in page)
-			 *     are built from it. Absent when the deployment does not set it; a
-			 *     client then uses its own address.
+			 *     are built from it. Absent when the deployment does not set it; a client
+			 *     then needs the console's URL from elsewhere, and without one builds no
+			 *     such links. The API's own address is not the console's.
 			 */
 			consoleUrl?: string;
 			/**
