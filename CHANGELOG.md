@@ -8,6 +8,14 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- `AuthCapabilities.consoleUrl` — the deployment's public web-console URL, used
+  to build links someone opens in a browser (a certificate's verification page,
+  an invite, the desktop sign-in page); absent when the deployment does not set
+  it. Surfaced automatically by `Capabilities.getAuthCapabilities` and
+  `GuestCapabilities.getAuthCapabilities`
+
 ## [0.67.0] - 2026-12-05
 
 ### Added

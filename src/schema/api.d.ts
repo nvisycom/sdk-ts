@@ -77,14 +77,12 @@ export interface paths {
 				};
 				/**
 				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
+				 *     that `Error` renders to at the response boundary.
 				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
+				 *     It carries no builder logic — `Error` is the type handlers construct and
 				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
 				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
 				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
 				 */
 				404: {
 					headers: {
@@ -151,14 +149,12 @@ export interface paths {
 				};
 				/**
 				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
+				 *     that `Error` renders to at the response boundary.
 				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
+				 *     It carries no builder logic — `Error` is the type handlers construct and
 				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
 				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
 				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
 				 */
 				409: {
 					headers: {
@@ -188,6 +184,395 @@ export interface paths {
 				};
 			};
 		};
+		trace?: never;
+	};
+	"/account/identities": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List sign-in methods
+		 * @description Returns the authenticated account's identities: its password and any linked providers.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description The account's sign-in methods. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["AccountIdentities"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/account/identities/password": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Set or change password
+		 * @description Sets or changes the account's password. Changing an existing password requires the current password; setting a first password on an account that has none requires a step-up re-authentication proof.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/**
+			 * @description A password set or change.
+			 *
+			 *     When the account already has a password, `current_password` is required and
+			 *     verified before the change is applied, so a hijacked session or CSRF cannot
+			 *     silently reset it (and lock out the real owner). When the account has no
+			 *     password yet (an SSO-only account setting its first one), there is nothing to
+			 *     re-authenticate against, so a fresh step-up `reauth_proof` is required instead
+			 *     — a live session alone must not mint a durable new credential.
+			 */
+			requestBody: {
+				content: {
+					"application/json": components["schemas"]["SetPassword"];
+				};
+			};
+			responses: {
+				/** @description Password set. */
+				204: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content?: never;
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		post?: never;
+		/**
+		 * Remove password
+		 * @description Removes the account's password, leaving it able to sign in only through its linked providers. Refused if the password is the account's only sign-in method.
+		 */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description Password removed. */
+				204: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content?: never;
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/account/identities/{provider}": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Link a provider
+		 * @description Begins linking the given OpenID Connect provider to the authenticated account and returns the provider authorize URL. Requires a step-up re-authentication proof (`reauthProof`, from the reauth endpoint). On consent, the callback attaches the verified provider identity to the caller's account.
+		 */
+		post: {
+			parameters: {
+				query?: {
+					/**
+					 * @description A step-up re-authentication proof. Required to start a *link* (adding a
+					 *     provider is a credential-adding action, so a live session alone is not
+					 *     enough); ignored for sign-in and reauth.
+					 */
+					reauthProof?: string;
+					/**
+					 * @description Frontend URL to return to once done. Carried through the flow and used to
+					 *     build the callback's redirect.
+					 */
+					redirectUri?: string;
+				};
+				header?: never;
+				path: {
+					/** @description The identity provider to act on. */
+					provider: components["schemas"]["IdentityProvider"];
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description The response to starting an OAuth or OIDC flow: where to send the user. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["AuthorizeRedirect"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				503: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		/**
+		 * Unlink a provider
+		 * @description Removes a linked OIDC provider from the account. Refused if the provider is the account's only sign-in method.
+		 */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description The identity provider to act on. */
+					provider: components["schemas"]["IdentityProvider"];
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description Provider unlinked. */
+				204: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content?: never;
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
 		trace?: never;
 	};
 	"/accounts/{accountId}": {
@@ -247,14 +632,12 @@ export interface paths {
 				};
 				/**
 				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
+				 *     that `Error` renders to at the response boundary.
 				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
+				 *     It carries no builder logic — `Error` is the type handlers construct and
 				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
 				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
 				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
 				 */
 				403: {
 					headers: {
@@ -266,14 +649,12 @@ export interface paths {
 				};
 				/**
 				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
+				 *     that `Error` renders to at the response boundary.
 				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
+				 *     It carries no builder logic — `Error` is the type handlers construct and
 				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
 				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
 				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
 				 */
 				404: {
 					headers: {
@@ -351,14 +732,12 @@ export interface paths {
 				};
 				/**
 				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
+				 *     that `Error` renders to at the response boundary.
 				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
+				 *     It carries no builder logic — `Error` is the type handlers construct and
 				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
 				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
 				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
 				 */
 				403: {
 					headers: {
@@ -370,14 +749,12 @@ export interface paths {
 				};
 				/**
 				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
+				 *     that `Error` renders to at the response boundary.
 				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
+				 *     It carries no builder logic — `Error` is the type handlers construct and
 				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
 				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
 				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
 				 */
 				404: {
 					headers: {
@@ -442,14 +819,12 @@ export interface paths {
 				};
 				/**
 				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
+				 *     that `Error` renders to at the response boundary.
 				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
+				 *     It carries no builder logic — `Error` is the type handlers construct and
 				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
 				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
 				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
 				 */
 				403: {
 					headers: {
@@ -461,14 +836,12 @@ export interface paths {
 				};
 				/**
 				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
+				 *     that `Error` renders to at the response boundary.
 				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
+				 *     It carries no builder logic — `Error` is the type handlers construct and
 				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
 				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
 				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
 				 */
 				404: {
 					headers: {
@@ -480,6 +853,2073 @@ export interface paths {
 				};
 			};
 		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/api-tokens": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List API tokens
+		 * @description Returns all API tokens for the authenticated account.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/**
+					 * @description Cursor pointing to the last item of the previous page.
+					 *     Obtain this from the `nextCursor` field in the response.
+					 */
+					after?: string;
+					/**
+					 * @description Whether to include the total item count in the response's `total` field.
+					 *     Defaults to `false`, since counting is an extra query; set it to `true`
+					 *     only when the count is actually needed.
+					 */
+					includeCount?: boolean;
+					/** @description The maximum number of records to return (1-100, default: 20). */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description Generic paginated response wrapper.
+				 *
+				 *     Provides a consistent structure for all paginated API responses with
+				 *     cursor-based pagination support. When `next_cursor` is present, there
+				 *     are more items to fetch.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["AccountApiTokenPage"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Create API token
+		 * @description Creates a new API token. The JWT token is only shown once upon creation.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Request to create a new API token. */
+			requestBody: {
+				content: {
+					"application/json": components["schemas"]["CreateAccountApiToken"];
+				};
+			};
+			responses: {
+				/** @description API token with JWT token string (only returned on creation). */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["AccountApiTokenWithJwt"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/api-tokens/{tokenId}": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Get API token
+		 * @description Returns details for a specific API token.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Unique identifier of the API token. */
+					tokenId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description API token response structure. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["AccountApiToken"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		/**
+		 * Revoke API token
+		 * @description Revokes an API token. This action cannot be undone.
+		 */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Unique identifier of the API token. */
+					tokenId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description no content */
+				204: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content?: never;
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		/**
+		 * Update API token
+		 * @description Updates an existing API token's name.
+		 */
+		patch: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Unique identifier of the API token. */
+					tokenId: string;
+				};
+				cookie?: never;
+			};
+			/** @description Request to update an existing API token. */
+			requestBody: {
+				content: {
+					"application/json": components["schemas"]["UpdateAccountApiToken"];
+				};
+			};
+			responses: {
+				/** @description API token response structure. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["AccountApiToken"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		trace?: never;
+	};
+	"/auth/desktop/token": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Mint a desktop app token
+		 * @description Mints a long-lived native-app session token for the authenticated account, to be delivered to the desktop app via the given desktop deep-link. Requires an active browser session (the desktop login completes in the browser first). The `redirectUri` must be a configured desktop scheme.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/**
+			 * @description Request payload to mint a native-app (desktop) session token.
+			 *
+			 *     Called by the frontend after a normal browser (cookie) login when the login
+			 *     was initiated by the desktop app: it exchanges the just-established session for
+			 *     a long-lived `app` token the frontend then hands to the app via the
+			 *     `redirectUri` deep-link. The `redirectUri` must be a registered desktop scheme
+			 *     (e.g. `nvisy://…`), so a token cannot be minted toward a web origin.
+			 */
+			requestBody: {
+				content: {
+					"application/json": components["schemas"]["DesktopTokenRequest"];
+				};
+			};
+			responses: {
+				/**
+				 * @description The result of minting a native-app (desktop) session token.
+				 *
+				 *     The frontend hands `apiToken` to the desktop app via the `redirectUri`
+				 *     deep-link (`{redirectUri}?token={apiToken}`); the app stores it and sends it as
+				 *     an `Authorization: Bearer` credential. Browser web sessions use cookies
+				 *     instead and return no token.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["AccountDesktopToken"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/auth/login": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Login
+		 * @description Authenticates a user and starts a browser session: sets an HttpOnly session cookie and a CSRF cookie, returning no body. (Programmatic clients authenticate with an API token created via the tokens endpoint, not this one.)
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Request payload for login. */
+			requestBody: {
+				content: {
+					"application/json": components["schemas"]["Login"];
+				};
+			};
+			responses: {
+				/** @description no content */
+				204: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content?: never;
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/auth/logout": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Logout
+		 * @description Invalidates the current session and clears session cookies.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description Logged out. */
+				204: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content?: never;
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/auth/signup": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Signup
+		 * @description Creates a new account and starts a browser session: sets an HttpOnly session cookie and a CSRF cookie, returning no body. Returns 403 when the deployment has sign-up disabled; `/capabilities/auth` reports this as `signupEnabled`.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Request payload for signup. */
+			requestBody: {
+				content: {
+					"application/json": components["schemas"]["Signup"];
+				};
+			};
+			responses: {
+				/** @description no content */
+				204: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content?: never;
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/auth/{provider}/reauth": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Start OIDC step-up re-authentication
+		 * @description Begins a step-up re-authentication with a provider already linked to the authenticated account, and returns the provider authorize URL. On consent, the callback mints a short-lived, single-use proof required to add a credential (set a first password, or link a new provider).
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/**
+					 * @description A step-up re-authentication proof. Required to start a *link* (adding a
+					 *     provider is a credential-adding action, so a live session alone is not
+					 *     enough); ignored for sign-in and reauth.
+					 */
+					reauthProof?: string;
+					/**
+					 * @description Frontend URL to return to once done. Carried through the flow and used to
+					 *     build the callback's redirect.
+					 */
+					redirectUri?: string;
+				};
+				header?: never;
+				path: {
+					/** @description The identity provider to act on. */
+					provider: components["schemas"]["IdentityProvider"];
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description The response to starting an OAuth or OIDC flow: where to send the user. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["AuthorizeRedirect"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				503: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/auth/{provider}/start": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Start OIDC sign-in
+		 * @description Begins an OpenID Connect sign-in with the given provider and returns the provider authorize URL to redirect the user to. On consent, the provider redirects to the callback, which signs the user in.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/**
+					 * @description A step-up re-authentication proof. Required to start a *link* (adding a
+					 *     provider is a credential-adding action, so a live session alone is not
+					 *     enough); ignored for sign-in and reauth.
+					 */
+					reauthProof?: string;
+					/**
+					 * @description Frontend URL to return to once done. Carried through the flow and used to
+					 *     build the callback's redirect.
+					 */
+					redirectUri?: string;
+				};
+				header?: never;
+				path: {
+					/** @description The identity provider to act on. */
+					provider: components["schemas"]["IdentityProvider"];
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description The response to starting an OAuth or OIDC flow: where to send the user. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["AuthorizeRedirect"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				503: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/avatars/accounts/{id}/{version}": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Get avatar
+		 * @description Returns the owner's avatar image (WebP), publicly. 404 when unset.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Opaque id of the avatar's owner. */
+					id: string;
+					/** @description Version segment identifying the exact stored object. */
+					version: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description The owner's avatar image. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"image/webp": unknown;
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/avatars/workspaces/{id}/{version}": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Get avatar
+		 * @description Returns the owner's avatar image (WebP), publicly. 404 when unset.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Opaque id of the avatar's owner. */
+					id: string;
+					/** @description Version segment identifying the exact stored object. */
+					version: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description The owner's avatar image. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"image/webp": unknown;
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/capabilities/auth": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List sign-in methods
+		 * @description Returns the deployment's available sign-in methods: whether password sign-in is enabled and which OIDC providers are configured, and whether new accounts can be created (`signupEnabled`), and where the deployment's web console lives (`consoleUrl`). Unauthenticated, so a login screen can render the right buttons, and hide sign-up when it is disabled, before anyone signs in.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description The sign-in methods this deployment offers, and whether it accepts sign-ups.
+				 *
+				 *     Lets a client render the login screen without probing: one ordered list of
+				 *     the identity providers a person can sign in with — `password`, plus exactly
+				 *     the OIDC providers (`google`, `microsoft`, ...) whose apps are configured on
+				 *     the server — and whether new accounts can be created. This is
+				 *     pre-authentication reference data, so the endpoint is unauthenticated.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["AuthCapabilities"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/capabilities/connectors": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List connectors
+		 * @description Returns which connector families and providers this deployment can create: `fileServices` lists the OAuth file-service providers whose app is configured on the server, each a `provider` the connect request takes, while object-store and inference connections carry their own credentials and are always available. The inference section also reports whether a local Ollama backend can be used (self-hosted deployments only). Use it to render the connect UI without probing.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description Which connector families and providers this deployment can create.
+				 *
+				 *     Lets a client render the connect UI without probing: a file-service provider
+				 *     is only offered when the host has configured its OAuth app, whereas
+				 *     object-store and inference connections carry their own credentials and are
+				 *     always available.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ConnectorCapabilities"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/capabilities/formats": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List supported file formats
+		 * @description Returns the file formats this deployment can process, each with its modality, file extensions, and content types. Uploading or importing any other format is rejected, so build a file picker's accept list from this.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description The file formats this deployment can process.
+				 *
+				 *     Uploads and imports of any other format are rejected, so a client builds its
+				 *     file picker's accept list from this rather than a list of its own.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["FormatCapabilities"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/capabilities/labels": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List labels
+		 * @description Returns the deployment's built-in label taxonomy: the categories of sensitive data (PII, PHI, PCI, ...) that policies can target.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description A registry of `Label`s keyed by id: the entity types a call detects.
+				 *
+				 *     Holds the authoritative definitions (localized names + descriptions)
+				 *     for a run, and iterates them in id order, so a prompt or request built
+				 *     from it is the same on every run.
+				 *     A `LabelRef` carried on a detection or entity is resolved back to
+				 *     its full `Label` with `get`.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["LabelCatalog"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/capabilities/recognizers": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List recognizers
+		 * @description Returns the recognizers the engine has registered, grouped into NER and LLM — each with its name, optional description, and provider. Connection details and credentials are never exposed.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description The engine's registered recognizers, grouped by kind. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["RecognizerCatalog"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/certificates/{reference}": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Verify certificate
+		 * @description Verifies a redaction certificate by the reference printed on it (`CERT-48210375`, or its bare eight digits), with no account: when and by whom it was issued, where it stands now (`status`, as its PDF shows it, and the review state it follows, `approval`, which names no reviewer), the SHA-256 of the redacted file, and how many findings were withheld and left visible, by label. A reader checks the file they were handed by comparing its `sha256sum` against `outputSha256`. It names no account, reason, policy, or document, and gives no digest of the original, which the certificate seals with a salt only the issuer holds. A reference that is not eight digits, optionally after `CERT-`, is a 400; one no certificate has, or one whose certificate has passed its retention, is a 404. It needs no account, so a deployment should rate limit it in front of the server.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/**
+					 * @description The certificate's reference, as printed on it (`CERT-48210375`) or as
+					 *     its bare eight digits.
+					 */
+					reference: components["schemas"]["CertificateReference"];
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description Response type for verifying a certificate by its reference.
+				 *
+				 *     What anyone holding a certificate can check without an account: that it was
+				 *     issued, when and by whom, where it stands now, for which redacted file, and
+				 *     how much it withheld. It names no account, reason, policy, or document, and
+				 *     gives no digest of the original.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["CertificateVerification"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/health": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Readiness probe
+		 * @description Reports the server's health and that of its dependencies, served from a short-lived cache. 200 when healthy or degraded, 503 when unhealthy. Safe to poll frequently.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description Response body for `GET /health/`. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["Health"];
+					};
+				};
+				/** @description Response body for `GET /health/`. */
+				503: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["Health"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/health/live": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Liveness probe
+		 * @description Returns 200 if the process is running. Probes no dependencies.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description no content */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content?: never;
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/health/ready": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Readiness probe
+		 * @description Reports the server's health and that of its dependencies, served from a short-lived cache. 200 when healthy or degraded, 503 when unhealthy. Safe to poll frequently.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description Response body for `GET /health/`. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["Health"];
+					};
+				};
+				/** @description Response body for `GET /health/`. */
+				503: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["Health"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/invites/code/{inviteCode}": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Preview invite
+		 * @description Returns workspace information for an invite code, allowing users to preview the workspace before joining. Requires authentication but not workspace membership.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description The invite code to use for joining the workspace. */
+					inviteCode: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description Preview of an invite with workspace details for display before joining.
+				 *
+				 *     This is a public-facing response that shows workspace information
+				 *     to help users decide whether to join via an invite code.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["InvitePreview"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Reply to invite code
+		 * @description Accepts or declines a workspace invite code. If accepted (the default when no body is provided), the user becomes a member with the role specified in the code. If declined, no action is taken.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description The invite code to use for joining the workspace. */
+					inviteCode: string;
+				};
+				cookie?: never;
+			};
+			/** @description Request to respond to a workspace invitation. */
+			requestBody?: {
+				content: {
+					"application/json": components["schemas"]["ReplyWorkspaceInvite"];
+				};
+			};
+			responses: {
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceMember"] | null;
+					};
+				};
+				/** @description Represents a workspace member. */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceMember"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/notifications": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List notifications
+		 * @description Returns the authenticated account's notifications, most recent first, each naming the workspace it is about; `workspace` keeps only one workspace's. Read-only — use POST /notifications/read/ or POST /notifications/{notificationId}/read/ to mark them read.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/**
+					 * @description Keep only the notifications about this workspace (workspace id). Omit
+					 *     for every workspace.
+					 */
+					workspace?: string;
+					/**
+					 * @description Cursor pointing to the last item of the previous page.
+					 *     Obtain this from the `nextCursor` field in the response.
+					 */
+					after?: string;
+					/**
+					 * @description Whether to include the total item count in the response's `total` field.
+					 *     Defaults to `false`, since counting is an extra query; set it to `true`
+					 *     only when the count is actually needed.
+					 */
+					includeCount?: boolean;
+					/** @description The maximum number of records to return (1-100, default: 20). */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description Generic paginated response wrapper.
+				 *
+				 *     Provides a consistent structure for all paginated API responses with
+				 *     cursor-based pagination support. When `next_cursor` is present, there
+				 *     are more items to fetch.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["AccountNotificationPage"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/notifications/read": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Mark all notifications as read
+		 * @description Marks every unread notification for the authenticated account as read (only one workspace's with `workspace`) and returns how many it marked.
+		 */
+		post: {
+			parameters: {
+				query?: {
+					/**
+					 * @description Keep only the notifications about this workspace (workspace id). Omit
+					 *     for every workspace.
+					 */
+					workspace?: string;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description Response type for a mark-all-read action. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["AccountMarkedReadStatus"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/notifications/unread": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Get unread notifications count
+		 * @description Returns the number of unread notifications for the authenticated account; `workspace` counts only one workspace's.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/**
+					 * @description Keep only the notifications about this workspace (workspace id). Omit
+					 *     for every workspace.
+					 */
+					workspace?: string;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description Response type for unread notifications status. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["AccountUnreadStatus"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/notifications/unread/events": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Stream unread notifications count
+		 * @description Opens a Server-Sent Events stream of the account's unread notification count. Emits the current count immediately, then each change as notifications arrive or are marked read, until the client disconnects. Each event's `data` is an `UnreadCountEvent` (see the response schema). Authenticate with a Bearer token via a `fetch`-based client; the native `EventSource` cannot send an `Authorization` header.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description Server-sent event stream; each event's `data` is the payload below. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"text/event-stream": components["schemas"]["UnreadCountEvent"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/notifications/{notificationId}/read": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Mark notification as read
+		 * @description Marks a single notification of the authenticated account as read.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Unique identifier of the notification. */
+					notificationId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description no content */
+				204: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content?: never;
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
 		options?: never;
 		head?: never;
 		patch?: never;
@@ -859,331 +3299,6 @@ export interface paths {
 		};
 		trace?: never;
 	};
-	"/workspaces/{workspaceId}/avatar": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		/**
-		 * Upload workspace avatar
-		 * @description Uploads and normalizes the workspace's avatar. Requires UpdateWorkspace.
-		 */
-		put: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-				};
-				cookie?: never;
-			};
-			/** @description multipart form data */
-			requestBody: {
-				content: {
-					"multipart/form-data": unknown[];
-				};
-			};
-			responses: {
-				/** @description no content */
-				204: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content?: never;
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		post?: never;
-		/**
-		 * Delete workspace avatar
-		 * @description Removes the workspace's avatar. Requires UpdateWorkspace.
-		 */
-		delete: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description no content */
-				204: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content?: never;
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/notifications": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Get notification settings
-		 * @description Returns the notification settings for the authenticated user in a workspace.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description Response for notification settings within a workspace. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceNotificationSettings"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		/**
-		 * Update notification settings
-		 * @description Updates the notification settings for the authenticated user in a workspace.
-		 */
-		patch: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-				};
-				cookie?: never;
-			};
-			/** @description Request payload for updating notification settings. */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["UpdateWorkspaceNotificationSettings"];
-				};
-			};
-			responses: {
-				/** @description Response for notification settings within a workspace. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceNotificationSettings"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		trace?: never;
-	};
 	"/workspaces/{workspaceId}/activities": {
 		parameters: {
 			query?: never;
@@ -1348,8 +3463,8 @@ export interface paths {
 						[name: string]: unknown;
 					};
 					content: {
-						"text/csv": unknown;
 						"application/json": unknown;
+						"text/csv": unknown;
 					};
 				};
 				/** @description Bad Request */
@@ -1446,14 +3561,12 @@ export interface paths {
 				};
 				/**
 				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
+				 *     that `Error` renders to at the response boundary.
 				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
+				 *     It carries no builder logic — `Error` is the type handlers construct and
 				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
 				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
 				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
 				 */
 				400: {
 					headers: {
@@ -1593,111 +3706,7 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
-	"/workspaces/{workspaceId}/members": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List members
-		 * @description Returns a paginated list of workspace members with their roles and status.
-		 */
-		get: {
-			parameters: {
-				query?: {
-					/** @description Sort order (asc or desc). */
-					order?: components["schemas"]["Direction"];
-					/** @description Filter by workspace role. */
-					role?: components["schemas"]["WorkspaceRole"];
-					/** @description Sort by field. */
-					sortBy?: components["schemas"]["MemberSortField"];
-					/**
-					 * @description Cursor pointing to the last item of the previous page.
-					 *     Obtain this from the `nextCursor` field in the response.
-					 */
-					after?: string;
-					/**
-					 * @description Whether to include the total item count in the response's `total` field.
-					 *     Defaults to `false`, since counting is an extra query; set it to `true`
-					 *     only when the count is actually needed.
-					 */
-					includeCount?: boolean;
-					/** @description The maximum number of records to return (1-100, default: 20). */
-					limit?: number;
-				};
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Generic paginated response wrapper.
-				 *
-				 *     Provides a consistent structure for all paginated API responses with
-				 *     cursor-based pagination support. When `next_cursor` is present, there
-				 *     are more items to fetch.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceMemberPage"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/members/leave": {
+	"/workspaces/{workspaceId}/avatar": {
 		parameters: {
 			query?: never;
 			header?: never;
@@ -1705,12 +3714,11 @@ export interface paths {
 			cookie?: never;
 		};
 		get?: never;
-		put?: never;
 		/**
-		 * Leave workspace
-		 * @description Allows a member to voluntarily leave a workspace.
+		 * Upload workspace avatar
+		 * @description Uploads and normalizes the workspace's avatar. Requires UpdateWorkspace.
 		 */
-		post: {
+		put: {
 			parameters: {
 				query?: never;
 				header?: never;
@@ -1720,7 +3728,12 @@ export interface paths {
 				};
 				cookie?: never;
 			};
-			requestBody?: never;
+			/** @description multipart form data */
+			requestBody: {
+				content: {
+					"multipart/form-data": unknown[];
+				};
+			};
 			responses: {
 				/** @description no content */
 				204: {
@@ -1747,94 +3760,6 @@ export interface paths {
 						"application/json": components["schemas"]["ErrorResponse"];
 					};
 				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/members/{accountId}": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Get member
-		 * @description Returns detailed information about a specific workspace member.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Id of the member's account. */
-					accountId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description Represents a workspace member. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceMember"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
 				/** @description Forbidden */
 				403: {
 					headers: {
@@ -1853,13 +3778,21 @@ export interface paths {
 						"application/json": components["schemas"]["ErrorResponse"];
 					};
 				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
 			};
 		};
-		put?: never;
 		post?: never;
 		/**
-		 * Remove member
-		 * @description Permanently removes a member from the workspace. Cannot remove owners or yourself.
+		 * Delete workspace avatar
+		 * @description Removes the workspace's avatar. Requires UpdateWorkspace.
 		 */
 		delete: {
 			parameters: {
@@ -1868,8 +3801,6 @@ export interface paths {
 				path: {
 					/** @description Workspace identifier. */
 					workspaceId: string;
-					/** @description Id of the member's account. */
-					accountId: string;
 				};
 				cookie?: never;
 			};
@@ -1920,744 +3851,6 @@ export interface paths {
 				};
 			};
 		};
-		options?: never;
-		head?: never;
-		/**
-		 * Update member role
-		 * @description Updates a workspace member's role. Cannot update your own role or demote owners.
-		 */
-		patch: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Id of the member's account. */
-					accountId: string;
-				};
-				cookie?: never;
-			};
-			/** @description Request to update a member's role. */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["UpdateWorkspaceMember"];
-				};
-			};
-			responses: {
-				/** @description Represents a workspace member. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceMember"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/reviews": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List reviews
-		 * @description Returns the workspace's reviews, most recent first, with optional document, author, assignee, and review-status filters (the review queue). Requires ViewReviews.
-		 */
-		get: {
-			parameters: {
-				query?: {
-					/**
-					 * @description Cursor pointing to the last item of the previous page.
-					 *     Obtain this from the `nextCursor` field in the response.
-					 */
-					after?: string;
-					/**
-					 * @description Whether to include the total item count in the response's `total` field.
-					 *     Defaults to `false`, since counting is an extra query; set it to `true`
-					 *     only when the count is actually needed.
-					 */
-					includeCount?: boolean;
-					/** @description The maximum number of records to return (1-100, default: 20). */
-					limit?: number;
-					/** @description Filter by the assigned reviewer (account id). */
-					assignee?: string;
-					/** @description Filter by the review's opening author (account id). */
-					author?: string;
-					/**
-					 * @description Filter to the reviews awaiting this account's approval (account id): it
-					 *     is assigned, the review is `in_review` or `partially_approved`, and it has
-					 *     not approved yet.
-					 */
-					awaitingApprovalBy?: string;
-					/** @description Filter to the reviews of a specific document. */
-					documentId?: string;
-					/** @description Filter by review status. */
-					reviewStatus?: components["schemas"]["ReviewStatus"];
-				};
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Generic paginated response wrapper.
-				 *
-				 *     Provides a consistent structure for all paginated API responses with
-				 *     cursor-based pagination support. When `next_cursor` is present, there
-				 *     are more items to fetch.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceReviewPage"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/documents/{documentId}/reviews": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List a document's reviews
-		 * @description Returns a document's reviews, most recent first. Requires ViewReviews.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Unique identifier of the document. */
-					documentId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceReview"][];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		/**
-		 * Open a review
-		 * @description Opens a review on a document, with a title. A document may have many reviews. Requires Review.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Unique identifier of the document. */
-					documentId: string;
-				};
-				cookie?: never;
-			};
-			/** @description Request payload to open a review on a document. */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["CreateWorkspaceReview"];
-				};
-			};
-			responses: {
-				/**
-				 * @description Response type for a review: a named discussion on a document with an explicit
-				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
-				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
-				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
-				 *     any; its stream is a [`WorkspaceReviewEntry`] timeline.
-				 */
-				201: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceReview"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/reviews/{reviewId}": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Get a review
-		 * @description Returns a review by id. Requires ViewReviews.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Unique identifier of the review. */
-					reviewId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Response type for a review: a named discussion on a document with an explicit
-				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
-				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
-				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
-				 *     any; its stream is a [`WorkspaceReviewEntry`] timeline.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceReview"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		/**
-		 * Delete a review
-		 * @description Soft-deletes a review and all of its comments. Requires ManageReviews.
-		 */
-		delete: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Unique identifier of the review. */
-					reviewId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description no content */
-				204: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content?: never;
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		options?: never;
-		head?: never;
-		/**
-		 * Rename a review
-		 * @description Sets a review's title. Requires ManageReviews.
-		 */
-		patch: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Unique identifier of the review. */
-					reviewId: string;
-				};
-				cookie?: never;
-			};
-			/** @description Request payload to rename a review (set its title). */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["RenameWorkspaceReview"];
-				};
-			};
-			responses: {
-				/**
-				 * @description Response type for a review: a named discussion on a document with an explicit
-				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
-				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
-				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
-				 *     any; its stream is a [`WorkspaceReviewEntry`] timeline.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceReview"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/reviews/{reviewId}/comments": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Post a comment
-		 * @description Posts a comment (message) in a review. @username mentions notify those members. Requires the Review permission. Returns 409 if the review is approved.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Unique identifier of the review. */
-					reviewId: string;
-				};
-				cookie?: never;
-			};
-			/**
-			 * @description Request payload to post a comment (message) in a review.
-			 *
-			 *     `@username` mentions in the body notify those workspace members.
-			 */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["CreateWorkspaceComment"];
-				};
-			};
-			responses: {
-				/** @description Response type for a comment: one message within a review's discussion. */
-				201: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceComment"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
 		options?: never;
 		head?: never;
 		patch?: never;
@@ -2828,829 +4021,6 @@ export interface paths {
 		};
 		trace?: never;
 	};
-	"/workspaces/{workspaceId}/reviews/{reviewId}/timeline": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List a review's timeline
-		 * @description Returns the review's timeline — comments and lifecycle events (opened, renamed, assigned, unassigned, submitted, changes requested, approved, reopened) interleaved, oldest first, with cursor pagination. Requires ViewReviews.
-		 */
-		get: {
-			parameters: {
-				query?: {
-					/**
-					 * @description Cursor pointing to the last item of the previous page.
-					 *     Obtain this from the `nextCursor` field in the response.
-					 */
-					after?: string;
-					/**
-					 * @description Whether to include the total item count in the response's `total` field.
-					 *     Defaults to `false`, since counting is an extra query; set it to `true`
-					 *     only when the count is actually needed.
-					 */
-					includeCount?: boolean;
-					/** @description The maximum number of records to return (1-100, default: 20). */
-					limit?: number;
-				};
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Unique identifier of the review. */
-					reviewId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Generic paginated response wrapper.
-				 *
-				 *     Provides a consistent structure for all paginated API responses with
-				 *     cursor-based pagination support. When `next_cursor` is present, there
-				 *     are more items to fetch.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceReviewEntryPage"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/reviews/{reviewId}/events": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List a review's events
-		 * @description Returns a review's activity events only (assignment, submission, change requests, approvals, reopen), oldest first. Requires ViewReviews.
-		 */
-		get: {
-			parameters: {
-				query?: {
-					/**
-					 * @description Cursor pointing to the last item of the previous page.
-					 *     Obtain this from the `nextCursor` field in the response.
-					 */
-					after?: string;
-					/**
-					 * @description Whether to include the total item count in the response's `total` field.
-					 *     Defaults to `false`, since counting is an extra query; set it to `true`
-					 *     only when the count is actually needed.
-					 */
-					includeCount?: boolean;
-					/** @description The maximum number of records to return (1-100, default: 20). */
-					limit?: number;
-				};
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Unique identifier of the review. */
-					reviewId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Generic paginated response wrapper.
-				 *
-				 *     Provides a consistent structure for all paginated API responses with
-				 *     cursor-based pagination support. When `next_cursor` is present, there
-				 *     are more items to fetch.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceReviewEventPage"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/reviews/{reviewId}/submit": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Submit a review
-		 * @description Submits (or resubmits) a review for review, moving it to `in_review`. 409 unless it is a draft or has changes requested. Requires Review.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Unique identifier of the review. */
-					reviewId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Response type for a review: a named discussion on a document with an explicit
-				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
-				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
-				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
-				 *     any; its stream is a [`WorkspaceReviewEntry`] timeline.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceReview"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/reviews/{reviewId}/request-changes": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Request changes on a review
-		 * @description Requests changes on a review, moving it to `changes_requested` and clearing any accumulated approvals. 409 unless it is awaiting a decision. Requires Review.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Unique identifier of the review. */
-					reviewId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Response type for a review: a named discussion on a document with an explicit
-				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
-				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
-				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
-				 *     any; its stream is a [`WorkspaceReviewEntry`] timeline.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceReview"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/reviews/{reviewId}/approve": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Approve a review
-		 * @description Records the caller's approval of one redaction of the review's document (`redactionId`), the exact output they reviewed. The review reaches `approved`, with that redaction as its output, once the workspace's required number of assignees approve the same redaction; until then it is `partially_approved`. A reviewer holds one approval, so approving another redaction moves theirs. 409 unless the review is awaiting a decision; 403 unless the caller is an assignee, or if the author approves their own review where the workspace forbids it; 400 if the redaction is of another document. Requires Review.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Unique identifier of the review. */
-					reviewId: string;
-				};
-				cookie?: never;
-			};
-			/** @description Request payload to approve a review: the redaction the reviewer endorses. */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["ApproveWorkspaceReview"];
-				};
-			};
-			responses: {
-				/**
-				 * @description Response type for a review: a named discussion on a document with an explicit
-				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
-				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
-				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
-				 *     any; its stream is a [`WorkspaceReviewEntry`] timeline.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceReview"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/reviews/{reviewId}/reopen": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Reopen a review
-		 * @description Reopens an approved review back to `in_review`, clearing its approvals and approved output. 409 unless it is approved. Requires Review.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Unique identifier of the review. */
-					reviewId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Response type for a review: a named discussion on a document with an explicit
-				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
-				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
-				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
-				 *     any; its stream is a [`WorkspaceReviewEntry`] timeline.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceReview"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/reviews/{reviewId}/assignees/{accountId}": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Assign a reviewer
-		 * @description Assigns a workspace member as a reviewer of a review (idempotent). Assignment is metadata (who is responsible) and does not change the review's status. Requires AssignReviews.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Account id of the reviewer to assign or unassign. */
-					accountId: string;
-					/** @description Unique identifier of the review. */
-					reviewId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Response type for a review: a named discussion on a document with an explicit
-				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
-				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
-				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
-				 *     any; its stream is a [`WorkspaceReviewEntry`] timeline.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceReview"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		/**
-		 * Unassign a reviewer
-		 * @description Removes a reviewer from a review, deleting their approval if they gave one. Losing an approval can only demote: an approved review whose redaction falls below the required number of approvals returns to partially_approved (or in_review when none are left) and drops its output, and a partially_approved review with none left returns to in_review. Requires AssignReviews.
-		 */
-		delete: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Account id of the reviewer to assign or unassign. */
-					accountId: string;
-					/** @description Unique identifier of the review. */
-					reviewId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Response type for a review: a named discussion on a document with an explicit
-				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
-				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
-				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
-				 *     any; its stream is a [`WorkspaceReviewEntry`] timeline.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceReview"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
 	"/workspaces/{workspaceId}/connections": {
 		parameters: {
 			query?: never;
@@ -3780,6 +4150,109 @@ export interface paths {
 					};
 					content: {
 						"application/json": components["schemas"]["WorkspaceConnection"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/connections/oauth/{provider}/start": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Start cloud file OAuth
+		 * @description Begins the OAuth authorization for a cloud file-service connection and returns the provider authorize URL to redirect the user to. On the user's consent, the provider redirects to the callback, which creates the connection.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description The cloud file provider to connect. */
+					provider: components["schemas"]["FileServiceProvider"];
+				};
+				cookie?: never;
+			};
+			/** @description Request payload for starting a cloud file-service OAuth authorization. */
+			requestBody: {
+				content: {
+					"application/json": components["schemas"]["StartFileServiceOAuth"];
+				};
+			};
+			responses: {
+				/** @description The response to starting an OAuth or OIDC flow: where to send the user. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["AuthorizeRedirect"];
 					};
 				};
 				/** @description Bad Request */
@@ -4083,6 +4556,731 @@ export interface paths {
 		};
 		trace?: never;
 	};
+	"/workspaces/{workspaceId}/connections/{connectionId}/export": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Export files to connection
+		 * @description Exports the selected workspace files to the connection, each as a new provider file. Returns the created sync; poll it for completion.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Opaque identifier of the connection. */
+					connectionId: components["schemas"]["ConnectionId"];
+				};
+				cookie?: never;
+			};
+			/**
+			 * @description Request payload to export a caller-selected set of workspace files to a
+			 *     connection. Each is written as a new provider file, never overwriting a
+			 *     source. Mirrors `ImportWorkspaceFiles` on the export side.
+			 */
+			requestBody: {
+				content: {
+					"application/json": components["schemas"]["ExportWorkspaceFiles"];
+				};
+			};
+			responses: {
+				/** @description A connection sync (import or export). */
+				202: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceConnectionSync"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/connections/{connectionId}/import": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Import selected files
+		 * @description Imports the files selected in the provider's picker (file services only). Already-imported files are skipped. Returns the created sync; poll it for completion.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Opaque identifier of the connection. */
+					connectionId: components["schemas"]["ConnectionId"];
+				};
+				cookie?: never;
+			};
+			/**
+			 * @description Request payload to import a caller-selected set of files from a file-service
+			 *     connection (the provider picker returns id + name per file).
+			 */
+			requestBody: {
+				content: {
+					"application/json": components["schemas"]["ImportWorkspaceFiles"];
+				};
+			};
+			responses: {
+				/** @description A connection sync (import or export). */
+				202: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceConnectionSync"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/connections/{connectionId}/picker-token": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Mint picker token
+		 * @description Returns a short-lived provider access token for a browser file picker (file services with a token-based picker only). The refresh token is never returned. An optional body `{ resource }` names the resource the picker requested (used by the OneDrive picker, which requires a SharePoint-audience token); providers whose picker takes a single token ignore it. The OneDrive picker is available only for work or school (OneDrive for Business) accounts.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Opaque identifier of the connection. */
+					connectionId: components["schemas"]["ConnectionId"];
+				};
+				cookie?: never;
+			};
+			/**
+			 * @description Body for minting a browser file-picker token.
+			 *
+			 *     The `OneDrive` v8 picker requests a token per resource (it names the resource in
+			 *     each `authenticate` command); the caller passes that `resource` so the server
+			 *     mints a token scoped to exactly it. Ignored by providers whose picker takes a
+			 *     single provider token (Google Drive, Box); omit it for those.
+			 */
+			requestBody?: {
+				content: {
+					"application/json": components["schemas"]["WorkspacePickerTokenRequest"];
+				};
+			};
+			responses: {
+				/**
+				 * @description A short-lived provider OAuth access token for a browser file picker.
+				 *
+				 *     Carries only the access token and its expiry — never the refresh token, which
+				 *     stays server-side. The token is minted from the connection's stored
+				 *     credentials and is short-lived (the provider's access-token lifetime), so the
+				 *     browser holds a narrow, expiring credential rather than a durable one.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspacePickerToken"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/connections/{connectionId}/sync": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Sync connection
+		 * @description Runs the object-store connection's configured direction: imports every new object, or exports every redacted output not yet exported. File services use the picker import and per-file export instead. Returns the created sync; poll it for completion.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Opaque identifier of the connection. */
+					connectionId: components["schemas"]["ConnectionId"];
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description A connection sync (import or export). */
+				202: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceConnectionSync"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/connections/{connectionId}/syncs": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List connection syncs
+		 * @description Returns the connection's sync history, most recent first.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/**
+					 * @description Cursor pointing to the last item of the previous page.
+					 *     Obtain this from the `nextCursor` field in the response.
+					 */
+					after?: string;
+					/**
+					 * @description Whether to include the total item count in the response's `total` field.
+					 *     Defaults to `false`, since counting is an extra query; set it to `true`
+					 *     only when the count is actually needed.
+					 */
+					includeCount?: boolean;
+					/** @description The maximum number of records to return (1-100, default: 20). */
+					limit?: number;
+				};
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Opaque identifier of the connection. */
+					connectionId: components["schemas"]["ConnectionId"];
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description Generic paginated response wrapper.
+				 *
+				 *     Provides a consistent structure for all paginated API responses with
+				 *     cursor-based pagination support. When `next_cursor` is present, there
+				 *     are more items to fetch.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceConnectionSyncPage"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/connections/{connectionId}/syncs/{syncId}": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Get connection sync
+		 * @description Returns a single sync run for the connection.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Opaque identifier of the connection. */
+					connectionId: components["schemas"]["ConnectionId"];
+					/** @description Unique identifier of the sync run. */
+					syncId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description A connection sync (import or export). */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceConnectionSync"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/connections/{connectionId}/syncs/{syncId}/cancel": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Cancel connection sync
+		 * @description Cancels an in-progress sync run. A run that already finished returns 409.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Opaque identifier of the connection. */
+					connectionId: components["schemas"]["ConnectionId"];
+					/** @description Unique identifier of the sync run. */
+					syncId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description A connection sync (import or export). */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceConnectionSync"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	"/workspaces/{workspaceId}/connections/{connectionId}/verify": {
 		parameters: {
 			query?: never;
@@ -4163,7 +5361,1368 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
-	"/workspaces/{workspaceId}/connections/{connectionId}/picker-token": {
+	"/workspaces/{workspaceId}/detections": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List workspace detections
+		 * @description Returns all detections across the workspace, most recent first, with optional status, document, policy, trigger-account, and input filename search filters. Returns compact summaries and artifact indicators; fetch an individual detection for full metadata and reviewer edits.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/**
+					 * @description Cursor pointing to the last item of the previous page.
+					 *     Obtain this from the `nextCursor` field in the response.
+					 */
+					after?: string;
+					/**
+					 * @description Whether to include the total item count in the response's `total` field.
+					 *     Defaults to `false`, since counting is an extra query; set it to `true`
+					 *     only when the count is actually needed.
+					 */
+					includeCount?: boolean;
+					/** @description The maximum number of records to return (1-100, default: 20). */
+					limit?: number;
+					/** @description Filter by the source document the detection analyzes. */
+					documentId?: string;
+					/** @description Filter to detections that ran against a specific policy (any version). */
+					policyId?: string;
+					/** @description Case-insensitive substring search of the input display name or original filename. */
+					search?: string;
+					/** @description Filter by detection status. */
+					status?: components["schemas"]["DetectionStatus"];
+					/** @description Filter by the account that triggered the detection. */
+					triggeredBy?: string;
+				};
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description Generic paginated response wrapper.
+				 *
+				 *     Provides a consistent structure for all paginated API responses with
+				 *     cursor-based pagination support. When `next_cursor` is present, there
+				 *     are more items to fetch.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceDetectionSummaryPage"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Start a detection
+		 * @description Starts analysis for a document against named policies (a `policies` source) or a list of built-in labels (a `labels` source, run as a derived policy that an identical label list reuses), and returns 202 with the detection in the `pending` state; the analysis runs in the background. Watch the detection's status via the SSE stream at `.../detections/{detectionId}/events` (or re-read the detection) and fetch the findings from `.../detections/{detectionId}/analysis` once it reaches `complete`. A repeated Idempotency-Key returns the existing detection.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: {
+					/** @description An optional client-chosen key: a repeat of the request with the same key returns the original outcome instead of performing the action again. */
+					"Idempotency-Key"?: string;
+				};
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+				};
+				cookie?: never;
+			};
+			/**
+			 * @description Request payload to start a detection over a document, against named policies
+			 *     or a list of built-in labels.
+			 *
+			 *     Analyzes the document and returns the detection, which holds the findings for
+			 *     review before redaction.
+			 */
+			requestBody: {
+				content: {
+					"application/json": components["schemas"]["CreateWorkspaceDetection"];
+				};
+			};
+			responses: {
+				/**
+				 * @description Response type for a detection.
+				 *
+				 *     A detection is addressed by its own opaque id; the workspace handle is carried
+				 *     for context. Redacted outputs are not here — a detection produces many
+				 *     redactions, each fetched from its `redactions` endpoint.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceDetection"];
+					};
+				};
+				/**
+				 * @description Response type for a detection.
+				 *
+				 *     A detection is addressed by its own opaque id; the workspace handle is carried
+				 *     for context. Redacted outputs are not here — a detection produces many
+				 *     redactions, each fetched from its `redactions` endpoint.
+				 */
+				202: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceDetection"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/detections/trees": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List detection trees
+		 * @description Lists detection trees newest first with the same cursor pagination and status, document, policy, account, and filename search filters as the detection list. Each root contains its detection ID, live input metadata, intermediate availability, and all live redacted outputs newest first. Deleted input files are omitted; deleted or reclaimed outputs are omitted. Totals count detections, not child files. No file content is embedded.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/**
+					 * @description Cursor pointing to the last item of the previous page.
+					 *     Obtain this from the `nextCursor` field in the response.
+					 */
+					after?: string;
+					/**
+					 * @description Whether to include the total item count in the response's `total` field.
+					 *     Defaults to `false`, since counting is an extra query; set it to `true`
+					 *     only when the count is actually needed.
+					 */
+					includeCount?: boolean;
+					/** @description The maximum number of records to return (1-100, default: 20). */
+					limit?: number;
+					/** @description Filter by the source document the detection analyzes. */
+					documentId?: string;
+					/** @description Filter to detections that ran against a specific policy (any version). */
+					policyId?: string;
+					/** @description Case-insensitive substring search of the input display name or original filename. */
+					search?: string;
+					/** @description Filter by detection status. */
+					status?: components["schemas"]["DetectionStatus"];
+					/** @description Filter by the account that triggered the detection. */
+					triggeredBy?: string;
+				};
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description Generic paginated response wrapper.
+				 *
+				 *     Provides a consistent structure for all paginated API responses with
+				 *     cursor-based pagination support. When `next_cursor` is present, there
+				 *     are more items to fetch.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["DetectionTreePage"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/detections/{detectionId}": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Get detection
+		 * @description Returns the detection and its status for review.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Opaque identifier of the detection. */
+					detectionId: components["schemas"]["DetectionId"];
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description Response type for a detection.
+				 *
+				 *     A detection is addressed by its own opaque id; the workspace handle is carried
+				 *     for context. Redacted outputs are not here — a detection produces many
+				 *     redactions, each fetched from its `redactions` endpoint.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceDetection"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		/**
+		 * Edit a detection
+		 * @description Replaces the detection's reviewer edits (suppress a false positive, retag a detection, or add one the analysis missed), or clears them when `edits` is omitted. Send the whole set: join every `edit` of the detection's `edits`, revised. Each decision is credited to the reviewer who set it: one left unchanged keeps its author, and a new or changed one is credited to the caller, so at redact time each audit event names the reviewer who made that decision. A retag's label and location are separate decisions. The edits are validated against the detection's analysis before being stored (400 on an unknown target, a modality mismatch, or a contradiction), persist on the detection, and are layered over its base analysis at redact time so they survive between redactions. Text spans are UTF-8 byte offsets into the decoded text, not character offsets. Pass the `editSetRev` you last read; a stale value is rejected with 409. Requires RunRedactions.
+		 */
+		patch: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Opaque identifier of the detection. */
+					detectionId: components["schemas"]["DetectionId"];
+				};
+				cookie?: never;
+			};
+			/**
+			 * @description Request payload to set a detection's reviewer edits.
+			 *
+			 *     The edits (suppress a false positive, retag a detection, add one the analysis
+			 *     missed) persist on the detection and are layered over its base analysis at redact
+			 *     time, so they survive between redactions. They replace the detection's edits as a
+			 *     whole: a decision left unchanged keeps its author, and a new or changed one is
+			 *     credited to the caller. Omit `edits` to clear them.
+			 */
+			requestBody: {
+				content: {
+					"application/json": components["schemas"]["EditWorkspaceDetection"];
+				};
+			};
+			responses: {
+				/**
+				 * @description Response type for a detection.
+				 *
+				 *     A detection is addressed by its own opaque id; the workspace handle is carried
+				 *     for context. Redacted outputs are not here — a detection produces many
+				 *     redactions, each fetched from its `redactions` endpoint.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceDetection"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/detections/{detectionId}/analysis": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Get detection findings
+		 * @description Returns the detection's base analysis: what detection found, without reviewer edits. The edits are stored on the detection (`edits`) and applied at redact time; a redaction's applied result is its review audit.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Opaque identifier of the detection. */
+					detectionId: components["schemas"]["DetectionId"];
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description What analyze found in one document, and every review decision since.
+				 *
+				 *     It holds no decisions until a review is applied.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["Audit"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/detections/{detectionId}/audit": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Download detection audit
+		 * @description Downloads the detection's audit as a file. `format` is `csv` (default) — a zip of entities.csv, provenance.csv, and reviews.csv — or `json`, a pretty-printed JSON file.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Output format; defaults to `csv`. */
+					format?: components["schemas"]["ExportFormat"];
+				};
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Opaque identifier of the detection. */
+					detectionId: components["schemas"]["DetectionId"];
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description The detection's exported audit. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": unknown;
+						"application/zip": unknown;
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/detections/{detectionId}/events": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Stream detection status
+		 * @description Opens a Server-Sent Events stream of the detection's status changes. Emits the current status immediately, then each transition, and ends once the detection settles (complete or failed). Each event's `data` is a `DetectionStatusEvent` (see the response schema). Authenticate with a Bearer token via a `fetch`-based client; the native `EventSource` cannot send an `Authorization` header.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Opaque identifier of the detection. */
+					detectionId: components["schemas"]["DetectionId"];
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description Server-sent event stream; each event's `data` is the payload below. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"text/event-stream": components["schemas"]["DetectionStatusEvent"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/detections/{detectionId}/intermediates": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Get detection intermediates
+		 * @description Returns the detection's enrichment intermediates — an image's OCR layout, an audio clip's transcript, or tokenized text — as an object with a `parts` list, each part carrying its path `id`, `modality`, and the extracted `artifact`, so a client can search the content and add entities the analysis missed. A detection whose analysis ran no enricher has no intermediates (404).
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Opaque identifier of the detection. */
+					detectionId: components["schemas"]["DetectionId"];
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["Artifacts"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/detections/{detectionId}/redactions": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List detection redactions
+		 * @description Returns a detection's redactions, most recent first, cursor-paginated. Each redaction is one redact pass with its own reviewer edits, output document, and review audit.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/**
+					 * @description Cursor pointing to the last item of the previous page.
+					 *     Obtain this from the `nextCursor` field in the response.
+					 */
+					after?: string;
+					/**
+					 * @description Whether to include the total item count in the response's `total` field.
+					 *     Defaults to `false`, since counting is an extra query; set it to `true`
+					 *     only when the count is actually needed.
+					 */
+					includeCount?: boolean;
+					/** @description The maximum number of records to return (1-100, default: 20). */
+					limit?: number;
+				};
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Opaque identifier of the detection. */
+					detectionId: components["schemas"]["DetectionId"];
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description Generic paginated response wrapper.
+				 *
+				 *     Provides a consistent structure for all paginated API responses with
+				 *     cursor-based pagination support. When `next_cursor` is present, there
+				 *     are more items to fetch.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceRedactionResultPage"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Redact a detection
+		 * @description Applies the detection's policies to its stored analysis — with the detection's reviewer edits layered on first (set via the edit endpoint), each under the reviewer who set it — and produces a new redaction: a redacted document plus a review audit recording what was redacted and who decided each edit. A detection can be redacted more than once. The body is optional; a policy using the `encrypt` or `hmac_hash` operator needs its `key` (32 bytes, base64), which is used for this request only and never stored, so only its holder can decrypt the values or match the pseudonyms. Requires RunRedactions.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Opaque identifier of the detection. */
+					detectionId: components["schemas"]["DetectionId"];
+				};
+				cookie?: never;
+			};
+			/**
+			 * @description Request payload to redact a detection. The body is optional: omitting it
+			 *     redacts with no key.
+			 */
+			requestBody?: {
+				content: {
+					"application/json": components["schemas"]["RedactWorkspaceDetection"];
+				};
+			};
+			responses: {
+				/**
+				 * @description Response type for a redaction.
+				 *
+				 *     A redaction is one redact pass over a detection, produced with a specific set
+				 *     of reviewer edits. It owns the redacted output document (downloadable through
+				 *     the normal file endpoints) and a review audit recording what was redacted and
+				 *     why (fetched from the redaction's `review` endpoint).
+				 *
+				 *     Named `WorkspaceRedactionResult` rather than `Redaction` because the engine's audit
+				 *     schema already carries a `Redaction` (an audit event), and the two must not
+				 *     collide in the generated `OpenAPI`.
+				 */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceRedactionResult"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/documents": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List documents
+		 * @description Lists documents in a workspace with cursor-based pagination. Use the `after` parameter with the `nextCursor` value from the response to fetch subsequent pages. Originals only unless `kind` says otherwise (`kind=redacted`, or both by repeating it); `search` finds a display name or original filename. Each original carries its `stage` in the workflow, whether it has a redaction, and its latest detection with its finding count and policies; repeat `stage` to list the originals at any of several stages. Pass `hash` (a hex SHA-256) to find documents with identical content — a non-empty result means the document already exists, so an upload can be skipped.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/**
+					 * @description Filter by file extension. Each entry expands to its format's full
+					 *     extension set (so `jpg` also matches `jpeg`).
+					 */
+					formats?: components["schemas"]["FormatToken"][];
+					/**
+					 * @description Filter to documents whose content is exactly this SHA-256. Lets a client
+					 *     check whether identical content already exists in the workspace before
+					 *     uploading it.
+					 */
+					hash?: components["schemas"]["DocumentHash"];
+					/**
+					 * @description Filter by document role (`original`, `redacted`), one or more. Omit to
+					 *     list originals only: a redacted file is reached through its redaction.
+					 */
+					kind?: components["schemas"]["DocumentKind"][];
+					/** @description Filter by modality (`text`, `tabular`, `image`, `audio`). */
+					modality?: components["schemas"]["ModalityToken"][];
+					/** @description Search the display name or original filename (case-insensitive). */
+					search?: string;
+					/**
+					 * @description Filter by workflow stage, one or more. Matches originals only: a
+					 *     redacted document has no stage.
+					 */
+					stage?: components["schemas"]["DocumentStage"][];
+					/**
+					 * @description Cursor pointing to the last item of the previous page.
+					 *     Obtain this from the `nextCursor` field in the response.
+					 */
+					after?: string;
+					/**
+					 * @description Whether to include the total item count in the response's `total` field.
+					 *     Defaults to `false`, since counting is an extra query; set it to `true`
+					 *     only when the count is actually needed.
+					 */
+					includeCount?: boolean;
+					/** @description The maximum number of records to return (1-100, default: 20). */
+					limit?: number;
+				};
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description Generic paginated response wrapper.
+				 *
+				 *     Provides a consistent structure for all paginated API responses with
+				 *     cursor-based pagination support. When `next_cursor` is present, there
+				 *     are more items to fetch.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceDocumentSummaryPage"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Upload documents
+		 * @description Uploads one or more documents to a workspace. Each document is encrypted and streamed to storage. The batch is atomic: either every document is recorded, or on any failure none are and the request fails.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+				};
+				cookie?: never;
+			};
+			/** @description multipart form data */
+			requestBody: {
+				content: {
+					"multipart/form-data": unknown[];
+				};
+			};
+			responses: {
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceDocument"][];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/documents/delete": {
 		parameters: {
 			query?: never;
 			header?: never;
@@ -4173,8 +6732,8 @@ export interface paths {
 		get?: never;
 		put?: never;
 		/**
-		 * Mint picker token
-		 * @description Returns a short-lived provider access token for a browser file picker (file services with a token-based picker only). The refresh token is never returned. An optional body `{ resource }` names the resource the picker requested (used by the OneDrive picker, which requires a SharePoint-audience token); providers whose picker takes a single token ignore it. The OneDrive picker is available only for work or school (OneDrive for Business) accounts.
+		 * Delete documents
+		 * @description Deletes several documents in one call. Idempotent: ids that resolve to live documents in the workspace are removed and returned in `deleted`; ids that are unknown, already deleted, or in another workspace are returned in `skipped`. Deletion is permanent — the documents' content cannot be recovered.
 		 */
 		post: {
 			parameters: {
@@ -4183,39 +6742,2238 @@ export interface paths {
 				path: {
 					/** @description Workspace identifier. */
 					workspaceId: string;
-					/** @description Opaque identifier of the connection. */
-					connectionId: components["schemas"]["ConnectionId"];
 				};
 				cookie?: never;
 			};
 			/**
-			 * @description Body for minting a browser file-picker token.
+			 * @description Request to delete several documents in one call.
 			 *
-			 *     The `OneDrive` v8 picker requests a token per resource (it names the resource in
-			 *     each `authenticate` command); the caller passes that `resource` so the server
-			 *     mints a token scoped to exactly it. Ignored by providers whose picker takes a
-			 *     single provider token (Google Drive, Box); omit it for those.
+			 *     The `100`-id cap bounds the work one call fans out into: the resolve query and
+			 *     the delete transaction.
 			 */
-			requestBody?: {
+			requestBody: {
 				content: {
-					"application/json": components["schemas"]["WorkspacePickerTokenRequest"];
+					"application/json": components["schemas"]["DeleteWorkspaceDocuments"];
 				};
 			};
 			responses: {
 				/**
-				 * @description A short-lived provider OAuth access token for a browser file picker.
+				 * @description Result of a bulk document deletion.
 				 *
-				 *     Carries only the access token and its expiry — never the refresh token, which
-				 *     stays server-side. The token is minted from the connection's stored
-				 *     credentials and is short-lived (the provider's access-token lifetime), so the
-				 *     browser holds a narrow, expiring credential rather than a durable one.
+				 *     The deletion is idempotent: `deleted` holds the ids that resolved to live
+				 *     documents in the workspace and were removed, and `skipped` holds the requested
+				 *     ids that did not — unknown, already deleted, in another workspace, or held by
+				 *     an in-progress detection that still needs the document.
 				 */
 				200: {
 					headers: {
 						[name: string]: unknown;
 					};
 					content: {
-						"application/json": components["schemas"]["WorkspacePickerToken"];
+						"application/json": components["schemas"]["WorkspaceDeletedDocuments"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/documents/stages": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Count documents by stage
+		 * @description Counts the workspace's originals at each stage of the workflow, every stage present (zero when none is there). `search`, `formats`, and `modality` narrow what is counted as they narrow the documents list, so each stage's count is the total that listing it with the same filters pages through.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/**
+					 * @description Filter by file extension. Each entry expands to its format's full
+					 *     extension set (so `jpg` also matches `jpeg`).
+					 */
+					formats?: components["schemas"]["FormatToken"][];
+					/** @description Filter by modality (`text`, `tabular`, `image`, `audio`). */
+					modality?: components["schemas"]["ModalityToken"][];
+					/** @description Search the display name or original filename (case-insensitive). */
+					search?: string;
+				};
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description How many of a workspace's originals stand at each stage. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceDocumentStageCounts"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/documents/{documentId}": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Get document metadata
+		 * @description Returns document metadata without downloading the document content.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Unique identifier of the document. */
+					documentId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description Full document metadata, returned by the read and update endpoints. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceDocumentDetails"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		/**
+		 * Delete document
+		 * @description Deletes a document: the record is retired and its blob reference dropped. The stored content is reclaimed later, once no other document references it and its retention window has passed. This is permanent — the document cannot be restored.
+		 */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Unique identifier of the document. */
+					documentId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description no content */
+				204: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content?: never;
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		/**
+		 * Update document
+		 * @description Updates the display name or replaces custom metadata; returns the updated metadata.
+		 */
+		patch: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Unique identifier of the document. */
+					documentId: string;
+				};
+				cookie?: never;
+			};
+			/** @description Request to update document metadata. */
+			requestBody: {
+				content: {
+					"application/json": components["schemas"]["UpdateWorkspaceDocument"];
+				};
+			};
+			responses: {
+				/** @description Full document metadata, returned by the read and update endpoints. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceDocumentDetails"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/documents/{documentId}/content": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Download document
+		 * @description Downloads a document by ID. Returns the document content as a binary stream. The required permission depends on the document's kind: an original document needs DownloadOriginalDocuments, and a redacted output needs DownloadRedactedDocuments. Where the workspace gates downloads (`review.gateDownloads`), a redacted output downloads only once a review has approved the redaction that wrote it, and not once a review approved another redaction of the same document in its place: until then it is a 403.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Unique identifier of the document. */
+					documentId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description The document content. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/octet-stream": unknown;
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/documents/{documentId}/reviews": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List a document's reviews
+		 * @description Returns a document's reviews, most recent first. Requires ViewReviews.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Unique identifier of the document. */
+					documentId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceReview"][];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Open a review
+		 * @description Opens a review on a document, with a title. A document may have many reviews. Requires Review.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Unique identifier of the document. */
+					documentId: string;
+				};
+				cookie?: never;
+			};
+			/** @description Request payload to open a review on a document. */
+			requestBody: {
+				content: {
+					"application/json": components["schemas"]["CreateWorkspaceReview"];
+				};
+			};
+			responses: {
+				/**
+				 * @description Response type for a review: a named discussion on a document with an explicit
+				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
+				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
+				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
+				 *     any; its stream is a `WorkspaceReviewEntry` timeline.
+				 */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceReview"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/invites": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List invitations
+		 * @description Returns a paginated list of workspace invitations with their current status.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Sort order (asc or desc). */
+					order?: components["schemas"]["Direction"];
+					/** @description Filter by invited role. */
+					role?: components["schemas"]["WorkspaceRole"];
+					/** @description Sort by field. */
+					sortBy?: components["schemas"]["InviteSortField"];
+					/**
+					 * @description Cursor pointing to the last item of the previous page.
+					 *     Obtain this from the `nextCursor` field in the response.
+					 */
+					after?: string;
+					/**
+					 * @description Whether to include the total item count in the response's `total` field.
+					 *     Defaults to `false`, since counting is an extra query; set it to `true`
+					 *     only when the count is actually needed.
+					 */
+					includeCount?: boolean;
+					/** @description The maximum number of records to return (1-100, default: 20). */
+					limit?: number;
+				};
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description Generic paginated response wrapper.
+				 *
+				 *     Provides a consistent structure for all paginated API responses with
+				 *     cursor-based pagination support. When `next_cursor` is present, there
+				 *     are more items to fetch.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceInvitePage"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Send invitation
+		 * @description Invites an existing platform user to the workspace. No email is sent by this server. The response is identical whether or not the address belongs to a known account, so it cannot be used to determine whether an account exists.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+				};
+				cookie?: never;
+			};
+			/** @description Request payload for creating a new workspace invite. */
+			requestBody: {
+				content: {
+					"application/json": components["schemas"]["CreateWorkspaceInvite"];
+				};
+			};
+			responses: {
+				/**
+				 * @description Acknowledgement returned after sending a workspace invitation.
+				 *
+				 *     The response is deliberately uniform: it carries no invite identifier or
+				 *     status, so it is identical whether or not the address belonged to a known
+				 *     account and cannot be used to probe for account existence.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceInviteSent"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/invites/code": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Generate invite code
+		 * @description Creates a shareable, single-use invite code that lets one person join the workspace. The code is consumed on first acceptance and expires if unused. The response carries the raw code (shown once, never returned again) alongside the full invite — including its `inviteId` and `inviteStatus`, so a client can correlate the code to its listing row and tell an active code from a consumed one.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+				};
+				cookie?: never;
+			};
+			/** @description Request to generate a shareable invite code for a workspace. */
+			requestBody: {
+				content: {
+					"application/json": components["schemas"]["GenerateWorkspaceInviteCode"];
+				};
+			};
+			responses: {
+				/**
+				 * @description Response for a freshly generated shareable invite code: the full invite plus
+				 *     its raw, show-once code.
+				 *
+				 *     The `inviteCode` is a single-use bearer secret returned **only here**, never
+				 *     from the list or any other endpoint — treat it like the webhook signing
+				 *     secret and store it at once. The flattened invite fields (notably `inviteId`
+				 *     and `inviteStatus`) let a client correlate this code to its listing row and
+				 *     track its lifecycle: once redeemed the code is consumed, and the row's
+				 *     `inviteStatus` becomes `accepted` (with `respondedAt` set) — so a client can
+				 *     tell an active code from a spent one without ever re-fetching the secret.
+				 */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceInviteCode"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/invites/{inviteId}": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Reply to invitation
+		 * @description Accepts or declines a workspace invitation. On accept the user becomes a member and the new membership is returned; on decline no membership is created.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Unique identifier of the invite. */
+					inviteId: string;
+				};
+				cookie?: never;
+			};
+			/** @description Request to respond to a workspace invitation. */
+			requestBody: {
+				content: {
+					"application/json": components["schemas"]["ReplyWorkspaceInvite"];
+				};
+			};
+			responses: {
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceMember"] | null;
+					};
+				};
+				/** @description Represents a workspace member. */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceMember"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		/**
+		 * Cancel invitation
+		 * @description Permanently cancels a pending invitation. The invitee will no longer be able to accept it.
+		 */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Unique identifier of the invite. */
+					inviteId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description no content */
+				204: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content?: never;
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/members": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List members
+		 * @description Returns a paginated list of workspace members with their roles and status.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Sort order (asc or desc). */
+					order?: components["schemas"]["Direction"];
+					/** @description Filter by workspace role. */
+					role?: components["schemas"]["WorkspaceRole"];
+					/** @description Sort by field. */
+					sortBy?: components["schemas"]["MemberSortField"];
+					/**
+					 * @description Cursor pointing to the last item of the previous page.
+					 *     Obtain this from the `nextCursor` field in the response.
+					 */
+					after?: string;
+					/**
+					 * @description Whether to include the total item count in the response's `total` field.
+					 *     Defaults to `false`, since counting is an extra query; set it to `true`
+					 *     only when the count is actually needed.
+					 */
+					includeCount?: boolean;
+					/** @description The maximum number of records to return (1-100, default: 20). */
+					limit?: number;
+				};
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description Generic paginated response wrapper.
+				 *
+				 *     Provides a consistent structure for all paginated API responses with
+				 *     cursor-based pagination support. When `next_cursor` is present, there
+				 *     are more items to fetch.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceMemberPage"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/members/leave": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Leave workspace
+		 * @description Allows a member to voluntarily leave a workspace.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description no content */
+				204: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content?: never;
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/members/{accountId}": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Get member
+		 * @description Returns detailed information about a specific workspace member.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Id of the member's account. */
+					accountId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description Represents a workspace member. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceMember"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		/**
+		 * Remove member
+		 * @description Permanently removes a member from the workspace. Cannot remove owners or yourself.
+		 */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Id of the member's account. */
+					accountId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description no content */
+				204: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content?: never;
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		/**
+		 * Update member role
+		 * @description Updates a workspace member's role. Cannot update your own role or demote owners.
+		 */
+		patch: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Id of the member's account. */
+					accountId: string;
+				};
+				cookie?: never;
+			};
+			/** @description Request to update a member's role. */
+			requestBody: {
+				content: {
+					"application/json": components["schemas"]["UpdateWorkspaceMember"];
+				};
+			};
+			responses: {
+				/** @description Represents a workspace member. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceMember"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/notifications": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Get notification settings
+		 * @description Returns the notification settings for the authenticated user in a workspace.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description Response for notification settings within a workspace. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceNotificationSettings"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		/**
+		 * Update notification settings
+		 * @description Updates the notification settings for the authenticated user in a workspace.
+		 */
+		patch: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+				};
+				cookie?: never;
+			};
+			/** @description Request payload for updating notification settings. */
+			requestBody: {
+				content: {
+					"application/json": components["schemas"]["UpdateWorkspaceNotificationSettings"];
+				};
+			};
+			responses: {
+				/** @description Response for notification settings within a workspace. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceNotificationSettings"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/policies": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List policies
+		 * @description Returns the workspace's policies. The optional `kind` query parameter narrows to a single kind (`authored` or `derived`).
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/**
+					 * @description Cursor pointing to the last item of the previous page.
+					 *     Obtain this from the `nextCursor` field in the response.
+					 */
+					after?: string;
+					/**
+					 * @description Whether to include the total item count in the response's `total` field.
+					 *     Defaults to `false`, since counting is an extra query; set it to `true`
+					 *     only when the count is actually needed.
+					 */
+					includeCount?: boolean;
+					/** @description The maximum number of records to return (1-100, default: 20). */
+					limit?: number;
+					/** @description Narrow the list to a single policy kind (`authored` or `derived`). */
+					kind?: components["schemas"]["PolicyKind"];
+				};
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description Generic paginated response wrapper.
+				 *
+				 *     Provides a consistent structure for all paginated API responses with
+				 *     cursor-based pagination support. When `next_cursor` is present, there
+				 *     are more items to fetch.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspacePolicySummaryPage"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Create policy
+		 * @description Creates an authored redaction policy for the workspace from a template or an inline definition. To detect by a list of labels without authoring a policy, start a detection with a `labels` source instead.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+				};
+				cookie?: never;
+			};
+			/**
+			 * @description Request payload for creating a new workspace policy.
+			 *
+			 *     The body comes from a template or an inline definition (see `PolicyBody`).
+			 *     The body's `name` and `description` drive the stored columns unless
+			 *     overridden here.
+			 */
+			requestBody: {
+				content: {
+					"application/json": components["schemas"]["CreateWorkspacePolicy"];
+				};
+			};
+			responses: {
+				/** @description Response type for a workspace policy. */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspacePolicy"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/policies/{policyId}": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Get policy
+		 * @description Returns a single policy.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Id of the policy. */
+					policyId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description Response type for a workspace policy. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspacePolicy"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		/**
+		 * Delete policy
+		 * @description Soft-deletes the policy from the workspace.
+		 */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Id of the policy. */
+					policyId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description no content */
+				204: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content?: never;
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		/**
+		 * Update policy
+		 * @description Updates policy fields. Replacing the definition replaces the whole body.
+		 */
+		patch: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Id of the policy. */
+					policyId: string;
+				};
+				cookie?: never;
+			};
+			/**
+			 * @description Request payload for updating an existing workspace policy.
+			 *
+			 *     Replacing the `definition` replaces the whole policy body. The policy's
+			 *     template origin is server-owned and preserved across updates — it is not
+			 *     settable here.
+			 */
+			requestBody: {
+				content: {
+					"application/json": components["schemas"]["UpdateWorkspacePolicy"];
+				};
+			};
+			responses: {
+				/** @description Response type for a workspace policy. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspacePolicy"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Payload Too Large */
+				413: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unsupported Media Type */
+				415: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/policies/{policyId}/promote": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Promote policy
+		 * @description Promotes a derived (ad-hoc) policy to an authored one: clears its content hash and makes it an editable, reusable policy selectable for detections, keeping its id and current definition. A `displayName` is required and replaces the policy's generated hash name. Returns 400 if the policy is already authored.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Id of the policy. */
+					policyId: string;
+				};
+				cookie?: never;
+			};
+			/**
+			 * @description Request payload for promoting a derived policy to an authored one.
+			 *
+			 *     A derived policy carries a neutral, generated hash name, so promotion requires a
+			 *     human-readable title to replace it — the server never synthesizes one (that would
+			 *     store unlocalizable prose; the client names it in the user's language).
+			 */
+			requestBody: {
+				content: {
+					"application/json": components["schemas"]["PromoteWorkspacePolicy"];
+				};
+			};
+			responses: {
+				/** @description Response type for a workspace policy. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspacePolicy"];
 					};
 				};
 				/** @description Bad Request */
@@ -4793,2728 +9551,6 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
-	"/workspaces/{workspaceId}/connections/oauth/{provider}/start": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Start cloud file OAuth
-		 * @description Begins the OAuth authorization for a cloud file-service connection and returns the provider authorize URL to redirect the user to. On the user's consent, the provider redirects to the callback, which creates the connection.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description The cloud file provider to connect. */
-					provider: components["schemas"]["FileServiceProvider"];
-				};
-				cookie?: never;
-			};
-			/** @description Request payload for starting a cloud file-service OAuth authorization. */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["StartFileServiceOAuth"];
-				};
-			};
-			responses: {
-				/** @description The response to starting an OAuth or OIDC flow: where to send the user. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["AuthorizeRedirect"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/syncs": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List workspace syncs
-		 * @description Returns all sync runs across the workspace's connections, most recent first, with optional status and provider filters.
-		 */
-		get: {
-			parameters: {
-				query?: {
-					/**
-					 * @description Cursor pointing to the last item of the previous page.
-					 *     Obtain this from the `nextCursor` field in the response.
-					 */
-					after?: string;
-					/**
-					 * @description Whether to include the total item count in the response's `total` field.
-					 *     Defaults to `false`, since counting is an extra query; set it to `true`
-					 *     only when the count is actually needed.
-					 */
-					includeCount?: boolean;
-					/** @description The maximum number of records to return (1-100, default: 20). */
-					limit?: number;
-					/**
-					 * @description Filter by connection provider (`s3`, `azure`, `gcs`). Repeatable; a sync
-					 *     matches if its connection uses any of the given providers. Empty means no
-					 *     provider filter.
-					 */
-					provider?: string[];
-					/** @description Filter by sync status. */
-					status?: components["schemas"]["SyncStatus"];
-				};
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Generic paginated response wrapper.
-				 *
-				 *     Provides a consistent structure for all paginated API responses with
-				 *     cursor-based pagination support. When `next_cursor` is present, there
-				 *     are more items to fetch.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceConnectionSyncPage"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/connections/{connectionId}/sync": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Sync connection
-		 * @description Runs the object-store connection's configured direction: imports every new object, or exports every redacted output not yet exported. File services use the picker import and per-file export instead. Returns the created sync; poll it for completion.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Opaque identifier of the connection. */
-					connectionId: components["schemas"]["ConnectionId"];
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description A connection sync (import or export). */
-				202: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceConnectionSync"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/connections/{connectionId}/import": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Import selected files
-		 * @description Imports the files selected in the provider's picker (file services only). Already-imported files are skipped. Returns the created sync; poll it for completion.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Opaque identifier of the connection. */
-					connectionId: components["schemas"]["ConnectionId"];
-				};
-				cookie?: never;
-			};
-			/**
-			 * @description Request payload to import a caller-selected set of files from a file-service
-			 *     connection (the provider picker returns id + name per file).
-			 */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["ImportWorkspaceFiles"];
-				};
-			};
-			responses: {
-				/** @description A connection sync (import or export). */
-				202: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceConnectionSync"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/connections/{connectionId}/export": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Export files to connection
-		 * @description Exports the selected workspace files to the connection, each as a new provider file. Returns the created sync; poll it for completion.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Opaque identifier of the connection. */
-					connectionId: components["schemas"]["ConnectionId"];
-				};
-				cookie?: never;
-			};
-			/**
-			 * @description Request payload to export a caller-selected set of workspace files to a
-			 *     connection. Each is written as a new provider file, never overwriting a
-			 *     source. Mirrors [`ImportWorkspaceFiles`] on the export side.
-			 */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["ExportWorkspaceFiles"];
-				};
-			};
-			responses: {
-				/** @description A connection sync (import or export). */
-				202: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceConnectionSync"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/connections/{connectionId}/syncs": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List connection syncs
-		 * @description Returns the connection's sync history, most recent first.
-		 */
-		get: {
-			parameters: {
-				query?: {
-					/**
-					 * @description Cursor pointing to the last item of the previous page.
-					 *     Obtain this from the `nextCursor` field in the response.
-					 */
-					after?: string;
-					/**
-					 * @description Whether to include the total item count in the response's `total` field.
-					 *     Defaults to `false`, since counting is an extra query; set it to `true`
-					 *     only when the count is actually needed.
-					 */
-					includeCount?: boolean;
-					/** @description The maximum number of records to return (1-100, default: 20). */
-					limit?: number;
-				};
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Opaque identifier of the connection. */
-					connectionId: components["schemas"]["ConnectionId"];
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Generic paginated response wrapper.
-				 *
-				 *     Provides a consistent structure for all paginated API responses with
-				 *     cursor-based pagination support. When `next_cursor` is present, there
-				 *     are more items to fetch.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceConnectionSyncPage"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/connections/{connectionId}/syncs/{syncId}": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Get connection sync
-		 * @description Returns a single sync run for the connection.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Opaque identifier of the connection. */
-					connectionId: components["schemas"]["ConnectionId"];
-					/** @description Unique identifier of the sync run. */
-					syncId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description A connection sync (import or export). */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceConnectionSync"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/connections/{connectionId}/syncs/{syncId}/cancel": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Cancel connection sync
-		 * @description Cancels an in-progress sync run. A run that already finished returns 409.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Opaque identifier of the connection. */
-					connectionId: components["schemas"]["ConnectionId"];
-					/** @description Unique identifier of the sync run. */
-					syncId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description A connection sync (import or export). */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceConnectionSync"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/documents": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List documents
-		 * @description Lists documents in a workspace with cursor-based pagination. Use the `after` parameter with the `nextCursor` value from the response to fetch subsequent pages. Originals only unless `kind` says otherwise (`kind=redacted`, or both by repeating it); `search` finds a display name or original filename. Each original carries its `stage` in the workflow, whether it has a redaction, and its latest detection with its finding count and policies; repeat `stage` to list the originals at any of several stages. Pass `hash` (a hex SHA-256) to find documents with identical content — a non-empty result means the document already exists, so an upload can be skipped.
-		 */
-		get: {
-			parameters: {
-				query?: {
-					/**
-					 * @description Filter by file extension. Each entry expands to its format's full
-					 *     extension set (so `jpg` also matches `jpeg`).
-					 */
-					formats?: components["schemas"]["FormatToken"][];
-					/**
-					 * @description Filter to documents whose content is exactly this SHA-256. Lets a client
-					 *     check whether identical content already exists in the workspace before
-					 *     uploading it.
-					 */
-					hash?: components["schemas"]["DocumentHash"];
-					/**
-					 * @description Filter by document role (`original`, `redacted`), one or more. Omit to
-					 *     list originals only: a redacted file is reached through its redaction.
-					 */
-					kind?: components["schemas"]["DocumentKind"][];
-					/** @description Filter by modality (`text`, `tabular`, `image`, `audio`). */
-					modality?: components["schemas"]["ModalityToken"][];
-					/** @description Search the display name or original filename (case-insensitive). */
-					search?: string;
-					/**
-					 * @description Filter by workflow stage, one or more. Matches originals only: a
-					 *     redacted document has no stage.
-					 */
-					stage?: components["schemas"]["DocumentStage"][];
-					/**
-					 * @description Cursor pointing to the last item of the previous page.
-					 *     Obtain this from the `nextCursor` field in the response.
-					 */
-					after?: string;
-					/**
-					 * @description Whether to include the total item count in the response's `total` field.
-					 *     Defaults to `false`, since counting is an extra query; set it to `true`
-					 *     only when the count is actually needed.
-					 */
-					includeCount?: boolean;
-					/** @description The maximum number of records to return (1-100, default: 20). */
-					limit?: number;
-				};
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Generic paginated response wrapper.
-				 *
-				 *     Provides a consistent structure for all paginated API responses with
-				 *     cursor-based pagination support. When `next_cursor` is present, there
-				 *     are more items to fetch.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceDocumentSummaryPage"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		/**
-		 * Upload documents
-		 * @description Uploads one or more documents to a workspace. Each document is encrypted and streamed to storage. The batch is atomic: either every document is recorded, or on any failure none are and the request fails.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-				};
-				cookie?: never;
-			};
-			/** @description multipart form data */
-			requestBody: {
-				content: {
-					"multipart/form-data": unknown[];
-				};
-			};
-			responses: {
-				201: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceDocument"][];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/documents/stages": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Count documents by stage
-		 * @description Counts the workspace's originals at each stage of the workflow, every stage present (zero when none is there). `search`, `formats`, and `modality` narrow what is counted as they narrow the documents list, so each stage's count is the total that listing it with the same filters pages through.
-		 */
-		get: {
-			parameters: {
-				query?: {
-					/**
-					 * @description Filter by file extension. Each entry expands to its format's full
-					 *     extension set (so `jpg` also matches `jpeg`).
-					 */
-					formats?: components["schemas"]["FormatToken"][];
-					/** @description Filter by modality (`text`, `tabular`, `image`, `audio`). */
-					modality?: components["schemas"]["ModalityToken"][];
-					/** @description Search the display name or original filename (case-insensitive). */
-					search?: string;
-				};
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description How many of a workspace's originals stand at each stage. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceDocumentStageCounts"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/documents/delete": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Delete documents
-		 * @description Deletes several documents in one call. Idempotent: ids that resolve to live documents in the workspace are removed and returned in `deleted`; ids that are unknown, already deleted, or in another workspace are returned in `skipped`. Deletion is permanent — the documents' content cannot be recovered.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-				};
-				cookie?: never;
-			};
-			/**
-			 * @description Request to delete several documents in one call.
-			 *
-			 *     The `100`-id cap bounds the work one call fans out into: the resolve query and
-			 *     the delete transaction.
-			 */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["DeleteWorkspaceDocuments"];
-				};
-			};
-			responses: {
-				/**
-				 * @description Result of a bulk document deletion.
-				 *
-				 *     The deletion is idempotent: `deleted` holds the ids that resolved to live
-				 *     documents in the workspace and were removed, and `skipped` holds the requested
-				 *     ids that did not — unknown, already deleted, in another workspace, or held by
-				 *     an in-progress detection that still needs the document.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceDeletedDocuments"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/documents/{documentId}": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Get document metadata
-		 * @description Returns document metadata without downloading the document content.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Unique identifier of the document. */
-					documentId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description Full document metadata, returned by the read and update endpoints. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceDocumentDetails"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		/**
-		 * Delete document
-		 * @description Deletes a document: the record is retired and its blob reference dropped. The stored content is reclaimed later, once no other document references it and its retention window has passed. This is permanent — the document cannot be restored.
-		 */
-		delete: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Unique identifier of the document. */
-					documentId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description no content */
-				204: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content?: never;
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		options?: never;
-		head?: never;
-		/**
-		 * Update document
-		 * @description Updates the display name or replaces custom metadata; returns the updated metadata.
-		 */
-		patch: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Unique identifier of the document. */
-					documentId: string;
-				};
-				cookie?: never;
-			};
-			/** @description Request to update document metadata. */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["UpdateWorkspaceDocument"];
-				};
-			};
-			responses: {
-				/** @description Full document metadata, returned by the read and update endpoints. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceDocumentDetails"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/documents/{documentId}/content": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Download document
-		 * @description Downloads a document by ID. Returns the document content as a binary stream. The required permission depends on the document's kind: an original document needs DownloadOriginalDocuments, and a redacted output needs DownloadRedactedDocuments. Where the workspace gates downloads (`review.gateDownloads`), a redacted output downloads only once a review has approved the redaction that wrote it, and not once a review approved another redaction of the same document in its place: until then it is a 403.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Unique identifier of the document. */
-					documentId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description The document content. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/octet-stream": unknown;
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/detections": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List workspace detections
-		 * @description Returns all detections across the workspace, most recent first, with optional status, document, policy, trigger-account, and input filename search filters. Returns compact summaries and artifact indicators; fetch an individual detection for full metadata and reviewer edits.
-		 */
-		get: {
-			parameters: {
-				query?: {
-					/**
-					 * @description Cursor pointing to the last item of the previous page.
-					 *     Obtain this from the `nextCursor` field in the response.
-					 */
-					after?: string;
-					/**
-					 * @description Whether to include the total item count in the response's `total` field.
-					 *     Defaults to `false`, since counting is an extra query; set it to `true`
-					 *     only when the count is actually needed.
-					 */
-					includeCount?: boolean;
-					/** @description The maximum number of records to return (1-100, default: 20). */
-					limit?: number;
-					/** @description Filter by the source document the detection analyzes. */
-					documentId?: string;
-					/** @description Filter to detections that ran against a specific policy (any version). */
-					policyId?: string;
-					/** @description Case-insensitive substring search of the input display name or original filename. */
-					search?: string;
-					/** @description Filter by detection status. */
-					status?: components["schemas"]["DetectionStatus"];
-					/** @description Filter by the account that triggered the detection. */
-					triggeredBy?: string;
-				};
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Generic paginated response wrapper.
-				 *
-				 *     Provides a consistent structure for all paginated API responses with
-				 *     cursor-based pagination support. When `next_cursor` is present, there
-				 *     are more items to fetch.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceDetectionSummaryPage"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		/**
-		 * Start a detection
-		 * @description Starts analysis for a document against named policies (a `policies` source) or a list of built-in labels (a `labels` source, run as a derived policy that an identical label list reuses), and returns 202 with the detection in the `pending` state; the analysis runs in the background. Watch the detection's status via the SSE stream at `.../detections/{detectionId}/events` (or re-read the detection) and fetch the findings from `.../detections/{detectionId}/analysis` once it reaches `complete`. A repeated Idempotency-Key returns the existing detection.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: {
-					/** @description An optional client-chosen key: a repeat of the request with the same key returns the original outcome instead of performing the action again. */
-					"Idempotency-Key"?: string;
-				};
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-				};
-				cookie?: never;
-			};
-			/**
-			 * @description Request payload to start a detection over a document, against named policies
-			 *     or a list of built-in labels.
-			 *
-			 *     Analyzes the document and returns the detection, which holds the findings for
-			 *     review before redaction.
-			 */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["CreateWorkspaceDetection"];
-				};
-			};
-			responses: {
-				/**
-				 * @description Response type for a detection.
-				 *
-				 *     A detection is addressed by its own opaque id; the workspace handle is carried
-				 *     for context. Redacted outputs are not here — a detection produces many
-				 *     redactions, each fetched from its `redactions` endpoint.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceDetection"];
-					};
-				};
-				/**
-				 * @description Response type for a detection.
-				 *
-				 *     A detection is addressed by its own opaque id; the workspace handle is carried
-				 *     for context. Redacted outputs are not here — a detection produces many
-				 *     redactions, each fetched from its `redactions` endpoint.
-				 */
-				202: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceDetection"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/detections/{detectionId}": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Get detection
-		 * @description Returns the detection and its status for review.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Opaque identifier of the detection. */
-					detectionId: components["schemas"]["DetectionId"];
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Response type for a detection.
-				 *
-				 *     A detection is addressed by its own opaque id; the workspace handle is carried
-				 *     for context. Redacted outputs are not here — a detection produces many
-				 *     redactions, each fetched from its `redactions` endpoint.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceDetection"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		/**
-		 * Edit a detection
-		 * @description Replaces the detection's reviewer edits (suppress a false positive, retag a detection, or add one the analysis missed), or clears them when `edits` is omitted. Send the whole set: join every `edit` of the detection's `edits`, revised. Each decision is credited to the reviewer who set it: one left unchanged keeps its author, and a new or changed one is credited to the caller, so at redact time each audit event names the reviewer who made that decision. A retag's label and location are separate decisions. The edits are validated against the detection's analysis before being stored (400 on an unknown target, a modality mismatch, or a contradiction), persist on the detection, and are layered over its base analysis at redact time so they survive between redactions. Text spans are UTF-8 byte offsets into the decoded text, not character offsets. Pass the `editSetRev` you last read; a stale value is rejected with 409. Requires RunRedactions.
-		 */
-		patch: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Opaque identifier of the detection. */
-					detectionId: components["schemas"]["DetectionId"];
-				};
-				cookie?: never;
-			};
-			/**
-			 * @description Request payload to set a detection's reviewer edits.
-			 *
-			 *     The edits (suppress a false positive, retag a detection, add one the analysis
-			 *     missed) persist on the detection and are layered over its base analysis at redact
-			 *     time, so they survive between redactions. They replace the detection's edits as a
-			 *     whole: a decision left unchanged keeps its author, and a new or changed one is
-			 *     credited to the caller. Omit `edits` to clear them.
-			 */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["EditWorkspaceDetection"];
-				};
-			};
-			responses: {
-				/**
-				 * @description Response type for a detection.
-				 *
-				 *     A detection is addressed by its own opaque id; the workspace handle is carried
-				 *     for context. Redacted outputs are not here — a detection produces many
-				 *     redactions, each fetched from its `redactions` endpoint.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceDetection"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/detections/trees": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List detection trees
-		 * @description Lists detection trees newest first with the same cursor pagination and status, document, policy, account, and filename search filters as the detection list. Each root contains its detection ID, live input metadata, intermediate availability, and all live redacted outputs newest first. Deleted input files are omitted; deleted or reclaimed outputs are omitted. Totals count detections, not child files. No file content is embedded.
-		 */
-		get: {
-			parameters: {
-				query?: {
-					/**
-					 * @description Cursor pointing to the last item of the previous page.
-					 *     Obtain this from the `nextCursor` field in the response.
-					 */
-					after?: string;
-					/**
-					 * @description Whether to include the total item count in the response's `total` field.
-					 *     Defaults to `false`, since counting is an extra query; set it to `true`
-					 *     only when the count is actually needed.
-					 */
-					includeCount?: boolean;
-					/** @description The maximum number of records to return (1-100, default: 20). */
-					limit?: number;
-					/** @description Filter by the source document the detection analyzes. */
-					documentId?: string;
-					/** @description Filter to detections that ran against a specific policy (any version). */
-					policyId?: string;
-					/** @description Case-insensitive substring search of the input display name or original filename. */
-					search?: string;
-					/** @description Filter by detection status. */
-					status?: components["schemas"]["DetectionStatus"];
-					/** @description Filter by the account that triggered the detection. */
-					triggeredBy?: string;
-				};
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Generic paginated response wrapper.
-				 *
-				 *     Provides a consistent structure for all paginated API responses with
-				 *     cursor-based pagination support. When `next_cursor` is present, there
-				 *     are more items to fetch.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["DetectionTreePage"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/detections/{detectionId}/events": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Stream detection status
-		 * @description Opens a Server-Sent Events stream of the detection's status changes. Emits the current status immediately, then each transition, and ends once the detection settles (complete or failed). Each event's `data` is a `DetectionStatusEvent` (see the response schema). Authenticate with a Bearer token via a `fetch`-based client; the native `EventSource` cannot send an `Authorization` header.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Opaque identifier of the detection. */
-					detectionId: components["schemas"]["DetectionId"];
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description Server-sent event stream; each event's `data` is the payload below. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"text/event-stream": components["schemas"]["DetectionStatusEvent"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/detections/{detectionId}/redactions": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List detection redactions
-		 * @description Returns a detection's redactions, most recent first, cursor-paginated. Each redaction is one redact pass with its own reviewer edits, output document, and review audit.
-		 */
-		get: {
-			parameters: {
-				query?: {
-					/**
-					 * @description Cursor pointing to the last item of the previous page.
-					 *     Obtain this from the `nextCursor` field in the response.
-					 */
-					after?: string;
-					/**
-					 * @description Whether to include the total item count in the response's `total` field.
-					 *     Defaults to `false`, since counting is an extra query; set it to `true`
-					 *     only when the count is actually needed.
-					 */
-					includeCount?: boolean;
-					/** @description The maximum number of records to return (1-100, default: 20). */
-					limit?: number;
-				};
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Opaque identifier of the detection. */
-					detectionId: components["schemas"]["DetectionId"];
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Generic paginated response wrapper.
-				 *
-				 *     Provides a consistent structure for all paginated API responses with
-				 *     cursor-based pagination support. When `next_cursor` is present, there
-				 *     are more items to fetch.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceRedactionResultPage"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		/**
-		 * Redact a detection
-		 * @description Applies the detection's policies to its stored analysis — with the detection's reviewer edits layered on first (set via the edit endpoint), each under the reviewer who set it — and produces a new redaction: a redacted document plus a review audit recording what was redacted and who decided each edit. A detection can be redacted more than once. The body is optional; a policy using the `encrypt` or `hmac_hash` operator needs its `key` (32 bytes, base64), which is used for this request only and never stored, so only its holder can decrypt the values or match the pseudonyms. Requires RunRedactions.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Opaque identifier of the detection. */
-					detectionId: components["schemas"]["DetectionId"];
-				};
-				cookie?: never;
-			};
-			/**
-			 * @description Request payload to redact a detection. The body is optional: omitting it
-			 *     redacts with no key.
-			 */
-			requestBody?: {
-				content: {
-					"application/json": components["schemas"]["RedactWorkspaceDetection"];
-				};
-			};
-			responses: {
-				/**
-				 * @description Response type for a redaction.
-				 *
-				 *     A redaction is one redact pass over a detection, produced with a specific set
-				 *     of reviewer edits. It owns the redacted output document (downloadable through
-				 *     the normal file endpoints) and a review audit recording what was redacted and
-				 *     why (fetched from the redaction's `review` endpoint).
-				 *
-				 *     Named `WorkspaceRedactionResult` rather than `Redaction` because the engine's audit
-				 *     schema already carries a `Redaction` (an audit event), and the two must not
-				 *     collide in the generated `OpenAPI`.
-				 */
-				201: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceRedactionResult"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/detections/{detectionId}/analysis": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Get detection findings
-		 * @description Returns the detection's base analysis: what detection found, without reviewer edits. The edits are stored on the detection (`edits`) and applied at redact time; a redaction's applied result is its review audit.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Opaque identifier of the detection. */
-					detectionId: components["schemas"]["DetectionId"];
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description What analyze found in one document, and every review decision since.
-				 *
-				 *     It holds no decisions until a review is applied.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["Audit"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/detections/{detectionId}/audit": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Download detection audit
-		 * @description Downloads the detection's audit as a file. `format` is `csv` (default) — a zip of entities.csv, provenance.csv, and reviews.csv — or `json`, a pretty-printed JSON file.
-		 */
-		get: {
-			parameters: {
-				query?: {
-					/** @description Output format; defaults to `csv`. */
-					format?: components["schemas"]["ExportFormat"];
-				};
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Opaque identifier of the detection. */
-					detectionId: components["schemas"]["DetectionId"];
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description The detection's exported audit. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/zip": unknown;
-						"application/json": unknown;
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/detections/{detectionId}/intermediates": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Get detection intermediates
-		 * @description Returns the detection's enrichment intermediates — an image's OCR layout, an audio clip's transcript, or tokenized text — as an object with a `parts` list, each part carrying its path `id`, `modality`, and the extracted `artifact`, so a client can search the content and add entities the analysis missed. A detection whose analysis ran no enricher has no intermediates (404).
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Opaque identifier of the detection. */
-					detectionId: components["schemas"]["DetectionId"];
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["Artifacts"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
 	"/workspaces/{workspaceId}/redactions": {
 		parameters: {
 			query?: never;
@@ -7600,105 +9636,6 @@ export interface paths {
 				};
 				/** @description Not Found */
 				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/redactions/{redactionId}/review": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Get redaction review
-		 * @description Returns the redaction's review audit: the applied report of what it redacted, each entity's trail running from detection through the reviewer decisions in force at redact time to the redaction that ran on it. Unlike the detection's findings, it is fixed once the redaction is made. Each reviewer event's `by` is the account id of the reviewer who made that decision, and `accounts` resolves every one of them.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Opaque identifier of the redaction. */
-					redactionId: components["schemas"]["RedactionId"];
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description Response type for a redaction's review audit. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceRedactionReview"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				409: {
 					headers: {
 						[name: string]: unknown;
 					};
@@ -7876,7 +9813,7 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
-	"/workspaces/{workspaceId}/policies": {
+	"/workspaces/{workspaceId}/redactions/{redactionId}/review": {
 		parameters: {
 			query?: never;
 			header?: never;
@@ -7884,8 +9821,105 @@ export interface paths {
 			cookie?: never;
 		};
 		/**
-		 * List policies
-		 * @description Returns the workspace's policies. The optional `kind` query parameter narrows to a single kind (`authored` or `derived`).
+		 * Get redaction review
+		 * @description Returns the redaction's review audit: the applied report of what it redacted, each entity's trail running from detection through the reviewer decisions in force at redact time to the redaction that ran on it. Unlike the detection's findings, it is fixed once the redaction is made. Each reviewer event's `by` is the account id of the reviewer who made that decision, and `accounts` resolves every one of them.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Opaque identifier of the redaction. */
+					redactionId: components["schemas"]["RedactionId"];
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description Response type for a redaction's review audit. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceRedactionReview"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/reviews": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List reviews
+		 * @description Returns the workspace's reviews, most recent first, with optional document, author, assignee, and review-status filters (the review queue). Requires ViewReviews.
 		 */
 		get: {
 			parameters: {
@@ -7903,8 +9937,20 @@ export interface paths {
 					includeCount?: boolean;
 					/** @description The maximum number of records to return (1-100, default: 20). */
 					limit?: number;
-					/** @description Narrow the list to a single policy kind (`authored` or `derived`). */
-					kind?: components["schemas"]["PolicyKind"];
+					/** @description Filter by the assigned reviewer (account id). */
+					assignee?: string;
+					/** @description Filter by the review's opening author (account id). */
+					author?: string;
+					/**
+					 * @description Filter to the reviews awaiting this account's approval (account id): it
+					 *     is assigned, the review is `in_review` or `partially_approved`, and it has
+					 *     not approved yet.
+					 */
+					awaitingApprovalBy?: string;
+					/** @description Filter to the reviews of a specific document. */
+					documentId?: string;
+					/** @description Filter by review status. */
+					reviewStatus?: components["schemas"]["ReviewStatus"];
 				};
 				header?: never;
 				path: {
@@ -7927,7 +9973,7 @@ export interface paths {
 						[name: string]: unknown;
 					};
 					content: {
-						"application/json": components["schemas"]["WorkspacePolicySummaryPage"];
+						"application/json": components["schemas"]["WorkspaceReviewPage"];
 					};
 				};
 				/** @description Bad Request */
@@ -7969,105 +10015,14 @@ export interface paths {
 			};
 		};
 		put?: never;
-		/**
-		 * Create policy
-		 * @description Creates an authored redaction policy for the workspace from a template or an inline definition. To detect by a list of labels without authoring a policy, start a detection with a `labels` source instead.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-				};
-				cookie?: never;
-			};
-			/**
-			 * @description Request payload for creating a new workspace policy.
-			 *
-			 *     The body comes from a template or an inline definition (see [`PolicyBody`]).
-			 *     The body's `name` and `description` drive the stored columns unless
-			 *     overridden here.
-			 */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["CreateWorkspacePolicy"];
-				};
-			};
-			responses: {
-				/** @description Response type for a workspace policy. */
-				201: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspacePolicy"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
+		post?: never;
 		delete?: never;
 		options?: never;
 		head?: never;
 		patch?: never;
 		trace?: never;
 	};
-	"/workspaces/{workspaceId}/policies/{policyId}": {
+	"/workspaces/{workspaceId}/reviews/{reviewId}": {
 		parameters: {
 			query?: never;
 			header?: never;
@@ -8075,8 +10030,8 @@ export interface paths {
 			cookie?: never;
 		};
 		/**
-		 * Get policy
-		 * @description Returns a single policy.
+		 * Get a review
+		 * @description Returns a review by id. Requires ViewReviews.
 		 */
 		get: {
 			parameters: {
@@ -8085,20 +10040,26 @@ export interface paths {
 				path: {
 					/** @description Workspace identifier. */
 					workspaceId: string;
-					/** @description Id of the policy. */
-					policyId: string;
+					/** @description Unique identifier of the review. */
+					reviewId: string;
 				};
 				cookie?: never;
 			};
 			requestBody?: never;
 			responses: {
-				/** @description Response type for a workspace policy. */
+				/**
+				 * @description Response type for a review: a named discussion on a document with an explicit
+				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
+				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
+				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
+				 *     any; its stream is a `WorkspaceReviewEntry` timeline.
+				 */
 				200: {
 					headers: {
 						[name: string]: unknown;
 					};
 					content: {
-						"application/json": components["schemas"]["WorkspacePolicy"];
+						"application/json": components["schemas"]["WorkspaceReview"];
 					};
 				};
 				/** @description Bad Request */
@@ -8142,8 +10103,8 @@ export interface paths {
 		put?: never;
 		post?: never;
 		/**
-		 * Delete policy
-		 * @description Soft-deletes the policy from the workspace.
+		 * Delete a review
+		 * @description Soft-deletes a review and all of its comments. Requires ManageReviews.
 		 */
 		delete: {
 			parameters: {
@@ -8152,8 +10113,8 @@ export interface paths {
 				path: {
 					/** @description Workspace identifier. */
 					workspaceId: string;
-					/** @description Id of the policy. */
-					policyId: string;
+					/** @description Unique identifier of the review. */
+					reviewId: string;
 				};
 				cookie?: never;
 			};
@@ -8207,8 +10168,8 @@ export interface paths {
 		options?: never;
 		head?: never;
 		/**
-		 * Update policy
-		 * @description Updates policy fields. Replacing the definition replaces the whole body.
+		 * Rename a review
+		 * @description Sets a review's title. Requires ManageReviews.
 		 */
 		patch: {
 			parameters: {
@@ -8217,31 +10178,31 @@ export interface paths {
 				path: {
 					/** @description Workspace identifier. */
 					workspaceId: string;
-					/** @description Id of the policy. */
-					policyId: string;
+					/** @description Unique identifier of the review. */
+					reviewId: string;
 				};
 				cookie?: never;
 			};
-			/**
-			 * @description Request payload for updating an existing workspace policy.
-			 *
-			 *     Replacing the `definition` replaces the whole policy body. The policy's
-			 *     template origin is server-owned and preserved across updates — it is not
-			 *     settable here.
-			 */
+			/** @description Request payload to rename a review (set its title). */
 			requestBody: {
 				content: {
-					"application/json": components["schemas"]["UpdateWorkspacePolicy"];
+					"application/json": components["schemas"]["RenameWorkspaceReview"];
 				};
 			};
 			responses: {
-				/** @description Response type for a workspace policy. */
+				/**
+				 * @description Response type for a review: a named discussion on a document with an explicit
+				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
+				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
+				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
+				 *     any; its stream is a `WorkspaceReviewEntry` timeline.
+				 */
 				200: {
 					headers: {
 						[name: string]: unknown;
 					};
 					content: {
-						"application/json": components["schemas"]["WorkspacePolicy"];
+						"application/json": components["schemas"]["WorkspaceReview"];
 					};
 				};
 				/** @description Bad Request */
@@ -8302,7 +10263,7 @@ export interface paths {
 		};
 		trace?: never;
 	};
-	"/workspaces/{workspaceId}/policies/{policyId}/promote": {
+	"/workspaces/{workspaceId}/reviews/{reviewId}/approve": {
 		parameters: {
 			query?: never;
 			header?: never;
@@ -8312,8 +10273,8 @@ export interface paths {
 		get?: never;
 		put?: never;
 		/**
-		 * Promote policy
-		 * @description Promotes a derived (ad-hoc) policy to an authored one: clears its content hash and makes it an editable, reusable policy selectable for detections, keeping its id and current definition. A `displayName` is required and replaces the policy's generated hash name. Returns 400 if the policy is already authored.
+		 * Approve a review
+		 * @description Records the caller's approval of one redaction of the review's document (`redactionId`), the exact output they reviewed. The review reaches `approved`, with that redaction as its output, once the workspace's required number of assignees approve the same redaction; until then it is `partially_approved`. A reviewer holds one approval, so approving another redaction moves theirs. 409 unless the review is awaiting a decision; 403 unless the caller is an assignee, or if the author approves their own review where the workspace forbids it; 400 if the redaction is of another document. Requires Review.
 		 */
 		post: {
 			parameters: {
@@ -8322,483 +10283,42 @@ export interface paths {
 				path: {
 					/** @description Workspace identifier. */
 					workspaceId: string;
-					/** @description Id of the policy. */
-					policyId: string;
+					/** @description Unique identifier of the review. */
+					reviewId: string;
 				};
 				cookie?: never;
 			};
-			/**
-			 * @description Request payload for promoting a derived policy to an authored one.
-			 *
-			 *     A derived policy carries a neutral, generated hash name, so promotion requires a
-			 *     human-readable title to replace it — the server never synthesizes one (that would
-			 *     store unlocalizable prose; the client names it in the user's language).
-			 */
+			/** @description Request payload to approve a review: the redaction the reviewer endorses. */
 			requestBody: {
 				content: {
-					"application/json": components["schemas"]["PromoteWorkspacePolicy"];
+					"application/json": components["schemas"]["ApproveWorkspaceReview"];
 				};
 			};
-			responses: {
-				/** @description Response type for a workspace policy. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspacePolicy"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/capabilities/labels": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List labels
-		 * @description Returns the deployment's built-in label taxonomy: the categories of sensitive data (PII, PHI, PCI, ...) that policies can target.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
 			responses: {
 				/**
-				 * @description A registry of [`Label`]s keyed by id: the entity types a call detects.
-				 *
-				 *     Holds the authoritative definitions (localized names + descriptions)
-				 *     for a run, and iterates them in id order, so a prompt or request built
-				 *     from it is the same on every run.
-				 *     A [`LabelRef`] carried on a detection or entity is resolved back to
-				 *     its full [`Label`] with [`get`].
-				 *
-				 *     [`get`]: LabelCatalog::get
+				 * @description Response type for a review: a named discussion on a document with an explicit
+				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
+				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
+				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
+				 *     any; its stream is a `WorkspaceReviewEntry` timeline.
 				 */
 				200: {
 					headers: {
 						[name: string]: unknown;
 					};
 					content: {
-						"application/json": components["schemas"]["LabelCatalog"];
+						"application/json": components["schemas"]["WorkspaceReview"];
 					};
 				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/capabilities/recognizers": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List recognizers
-		 * @description Returns the recognizers the engine has registered, grouped into NER and LLM — each with its name, optional description, and provider. Connection details and credentials are never exposed.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description The engine's registered recognizers, grouped by kind. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["RecognizerCatalog"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/capabilities/formats": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List supported file formats
-		 * @description Returns the file formats this deployment can process, each with its modality, file extensions, and content types. Uploading or importing any other format is rejected, so build a file picker's accept list from this.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
 				/**
-				 * @description The file formats this deployment can process.
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
 				 *
-				 *     Uploads and imports of any other format are rejected, so a client builds its
-				 *     file picker's accept list from this rather than a list of its own.
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
 				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["FormatCapabilities"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/capabilities/connectors": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List connectors
-		 * @description Returns which connector families and providers this deployment can create: `fileServices` lists the OAuth file-service providers whose app is configured on the server, each a `provider` the connect request takes, while object-store and inference connections carry their own credentials and are always available. The inference section also reports whether a local Ollama backend can be used (self-hosted deployments only). Use it to render the connect UI without probing.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Which connector families and providers this deployment can create.
-				 *
-				 *     Lets a client render the connect UI without probing: a file-service provider
-				 *     is only offered when the host has configured its OAuth app, whereas
-				 *     object-store and inference connections carry their own credentials and are
-				 *     always available.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ConnectorCapabilities"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/api-tokens": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List API tokens
-		 * @description Returns all API tokens for the authenticated account.
-		 */
-		get: {
-			parameters: {
-				query?: {
-					/**
-					 * @description Cursor pointing to the last item of the previous page.
-					 *     Obtain this from the `nextCursor` field in the response.
-					 */
-					after?: string;
-					/**
-					 * @description Whether to include the total item count in the response's `total` field.
-					 *     Defaults to `false`, since counting is an extra query; set it to `true`
-					 *     only when the count is actually needed.
-					 */
-					includeCount?: boolean;
-					/** @description The maximum number of records to return (1-100, default: 20). */
-					limit?: number;
-				};
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Generic paginated response wrapper.
-				 *
-				 *     Provides a consistent structure for all paginated API responses with
-				 *     cursor-based pagination support. When `next_cursor` is present, there
-				 *     are more items to fetch.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["AccountApiTokenPage"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		/**
-		 * Create API token
-		 * @description Creates a new API token. The JWT token is only shown once upon creation.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			/** @description Request to create a new API token. */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["CreateAccountApiToken"];
-				};
-			};
-			responses: {
-				/** @description API token with JWT token string (only returned on creation). */
-				201: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["AccountApiTokenWithJwt"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/api-tokens/{tokenId}": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Get API token
-		 * @description Returns details for a specific API token.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Unique identifier of the API token. */
-					tokenId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description API token response structure. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["AccountApiToken"];
-					};
-				};
-				/** @description Bad Request */
 				400: {
 					headers: {
 						[name: string]: unknown;
@@ -8818,694 +10338,13 @@ export interface paths {
 				};
 				/**
 				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
+				 *     that `Error` renders to at the response boundary.
 				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
+				 *     It carries no builder logic — `Error` is the type handlers construct and
 				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
 				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
 				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
 				 */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		/**
-		 * Revoke API token
-		 * @description Revokes an API token. This action cannot be undone.
-		 */
-		delete: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Unique identifier of the API token. */
-					tokenId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description no content */
-				204: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content?: never;
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		options?: never;
-		head?: never;
-		/**
-		 * Update API token
-		 * @description Updates an existing API token's name.
-		 */
-		patch: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Unique identifier of the API token. */
-					tokenId: string;
-				};
-				cookie?: never;
-			};
-			/** @description Request to update an existing API token. */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["UpdateAccountApiToken"];
-				};
-			};
-			responses: {
-				/** @description API token response structure. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["AccountApiToken"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		trace?: never;
-	};
-	"/notifications": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List notifications
-		 * @description Returns the authenticated account's notifications, most recent first, each naming the workspace it is about; `workspace` keeps only one workspace's. Read-only — use POST /notifications/read/ or POST /notifications/{notificationId}/read/ to mark them read.
-		 */
-		get: {
-			parameters: {
-				query?: {
-					/**
-					 * @description Keep only the notifications about this workspace (workspace id). Omit
-					 *     for every workspace.
-					 */
-					workspace?: string;
-					/**
-					 * @description Cursor pointing to the last item of the previous page.
-					 *     Obtain this from the `nextCursor` field in the response.
-					 */
-					after?: string;
-					/**
-					 * @description Whether to include the total item count in the response's `total` field.
-					 *     Defaults to `false`, since counting is an extra query; set it to `true`
-					 *     only when the count is actually needed.
-					 */
-					includeCount?: boolean;
-					/** @description The maximum number of records to return (1-100, default: 20). */
-					limit?: number;
-				};
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Generic paginated response wrapper.
-				 *
-				 *     Provides a consistent structure for all paginated API responses with
-				 *     cursor-based pagination support. When `next_cursor` is present, there
-				 *     are more items to fetch.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["AccountNotificationPage"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/notifications/unread": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Get unread notifications count
-		 * @description Returns the number of unread notifications for the authenticated account; `workspace` counts only one workspace's.
-		 */
-		get: {
-			parameters: {
-				query?: {
-					/**
-					 * @description Keep only the notifications about this workspace (workspace id). Omit
-					 *     for every workspace.
-					 */
-					workspace?: string;
-				};
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description Response type for unread notifications status. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["AccountUnreadStatus"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/notifications/unread/events": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Stream unread notifications count
-		 * @description Opens a Server-Sent Events stream of the account's unread notification count. Emits the current count immediately, then each change as notifications arrive or are marked read, until the client disconnects. Each event's `data` is an `UnreadCountEvent` (see the response schema). Authenticate with a Bearer token via a `fetch`-based client; the native `EventSource` cannot send an `Authorization` header.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description Server-sent event stream; each event's `data` is the payload below. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"text/event-stream": components["schemas"]["UnreadCountEvent"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/notifications/read": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Mark all notifications as read
-		 * @description Marks every unread notification for the authenticated account as read (only one workspace's with `workspace`) and returns how many it marked.
-		 */
-		post: {
-			parameters: {
-				query?: {
-					/**
-					 * @description Keep only the notifications about this workspace (workspace id). Omit
-					 *     for every workspace.
-					 */
-					workspace?: string;
-				};
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description Response type for a mark-all-read action. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["AccountMarkedReadStatus"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/notifications/{notificationId}/read": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Mark notification as read
-		 * @description Marks a single notification of the authenticated account as read.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Unique identifier of the notification. */
-					notificationId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description no content */
-				204: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content?: never;
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/invites": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List invitations
-		 * @description Returns a paginated list of workspace invitations with their current status.
-		 */
-		get: {
-			parameters: {
-				query?: {
-					/** @description Sort order (asc or desc). */
-					order?: components["schemas"]["Direction"];
-					/** @description Filter by invited role. */
-					role?: components["schemas"]["WorkspaceRole"];
-					/** @description Sort by field. */
-					sortBy?: components["schemas"]["InviteSortField"];
-					/**
-					 * @description Cursor pointing to the last item of the previous page.
-					 *     Obtain this from the `nextCursor` field in the response.
-					 */
-					after?: string;
-					/**
-					 * @description Whether to include the total item count in the response's `total` field.
-					 *     Defaults to `false`, since counting is an extra query; set it to `true`
-					 *     only when the count is actually needed.
-					 */
-					includeCount?: boolean;
-					/** @description The maximum number of records to return (1-100, default: 20). */
-					limit?: number;
-				};
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Generic paginated response wrapper.
-				 *
-				 *     Provides a consistent structure for all paginated API responses with
-				 *     cursor-based pagination support. When `next_cursor` is present, there
-				 *     are more items to fetch.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceInvitePage"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		/**
-		 * Send invitation
-		 * @description Invites an existing platform user to the workspace. No email is sent by this server. The response is identical whether or not the address belongs to a known account, so it cannot be used to determine whether an account exists.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-				};
-				cookie?: never;
-			};
-			/** @description Request payload for creating a new workspace invite. */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["CreateWorkspaceInvite"];
-				};
-			};
-			responses: {
-				/**
-				 * @description Acknowledgement returned after sending a workspace invitation.
-				 *
-				 *     The response is deliberately uniform: it carries no invite identifier or
-				 *     status, so it is identical whether or not the address belonged to a known
-				 *     account and cannot be used to probe for account existence.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceInviteSent"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Forbidden */
 				403: {
 					headers: {
 						[name: string]: unknown;
@@ -9525,14 +10364,12 @@ export interface paths {
 				};
 				/**
 				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
+				 *     that `Error` renders to at the response boundary.
 				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
+				 *     It carries no builder logic — `Error` is the type handlers construct and
 				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
 				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
 				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
 				 */
 				409: {
 					headers: {
@@ -9568,7 +10405,7 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
-	"/workspaces/{workspaceId}/invites/code": {
+	"/workspaces/{workspaceId}/reviews/{reviewId}/assignees/{accountId}": {
 		parameters: {
 			query?: never;
 			header?: never;
@@ -9578,8 +10415,8 @@ export interface paths {
 		get?: never;
 		put?: never;
 		/**
-		 * Generate invite code
-		 * @description Creates a shareable, single-use invite code that lets one person join the workspace. The code is consumed on first acceptance and expires if unused. The response carries the raw code (shown once, never returned again) alongside the full invite — including its `inviteId` and `inviteStatus`, so a client can correlate the code to its listing row and tell an active code from a consumed one.
+		 * Assign a reviewer
+		 * @description Assigns a workspace member as a reviewer of a review (idempotent). Assignment is metadata (who is responsible) and does not change the review's status. Requires AssignReviews.
 		 */
 		post: {
 			parameters: {
@@ -9588,34 +10425,28 @@ export interface paths {
 				path: {
 					/** @description Workspace identifier. */
 					workspaceId: string;
+					/** @description Account id of the reviewer to assign or unassign. */
+					accountId: string;
+					/** @description Unique identifier of the review. */
+					reviewId: string;
 				};
 				cookie?: never;
 			};
-			/** @description Request to generate a shareable invite code for a workspace. */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["GenerateWorkspaceInviteCode"];
-				};
-			};
+			requestBody?: never;
 			responses: {
 				/**
-				 * @description Response for a freshly generated shareable invite code: the full invite plus
-				 *     its raw, show-once code.
-				 *
-				 *     The `inviteCode` is a single-use bearer secret returned **only here**, never
-				 *     from the list or any other endpoint — treat it like the webhook signing
-				 *     secret and store it at once. The flattened invite fields (notably `inviteId`
-				 *     and `inviteStatus`) let a client correlate this code to its listing row and
-				 *     track its lifecycle: once redeemed the code is consumed, and the row's
-				 *     `inviteStatus` becomes `accepted` (with `respondedAt` set) — so a client can
-				 *     tell an active code from a spent one without ever re-fetching the secret.
+				 * @description Response type for a review: a named discussion on a document with an explicit
+				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
+				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
+				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
+				 *     any; its stream is a `WorkspaceReviewEntry` timeline.
 				 */
-				201: {
+				200: {
 					headers: {
 						[name: string]: unknown;
 					};
 					content: {
-						"application/json": components["schemas"]["WorkspaceInviteCode"];
+						"application/json": components["schemas"]["WorkspaceReview"];
 					};
 				};
 				/** @description Bad Request */
@@ -9654,150 +10485,11 @@ export interface paths {
 						"application/json": components["schemas"]["ErrorResponse"];
 					};
 				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/workspaces/{workspaceId}/invites/{inviteId}": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Reply to invitation
-		 * @description Accepts or declines a workspace invitation. On accept the user becomes a member and the new membership is returned; on decline no membership is created.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Workspace identifier. */
-					workspaceId: string;
-					/** @description Unique identifier of the invite. */
-					inviteId: string;
-				};
-				cookie?: never;
-			};
-			/** @description Request to respond to a workspace invitation. */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["ReplyWorkspaceInvite"];
-				};
-			};
-			responses: {
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceMember"] | null;
-					};
-				};
-				/** @description Represents a workspace member. */
-				201: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceMember"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
 			};
 		};
 		/**
-		 * Cancel invitation
-		 * @description Permanently cancels a pending invitation. The invitee will no longer be able to accept it.
+		 * Unassign a reviewer
+		 * @description Removes a reviewer from a review, deleting their approval if they gave one. Losing an approval can only demote: an approved review whose redaction falls below the required number of approvals returns to partially_approved (or in_review when none are left) and drops its output, and a partially_approved review with none left returns to in_review. Requires AssignReviews.
 		 */
 		delete: {
 			parameters: {
@@ -9806,19 +10498,29 @@ export interface paths {
 				path: {
 					/** @description Workspace identifier. */
 					workspaceId: string;
-					/** @description Unique identifier of the invite. */
-					inviteId: string;
+					/** @description Account id of the reviewer to assign or unassign. */
+					accountId: string;
+					/** @description Unique identifier of the review. */
+					reviewId: string;
 				};
 				cookie?: never;
 			};
 			requestBody?: never;
 			responses: {
-				/** @description no content */
-				204: {
+				/**
+				 * @description Response type for a review: a named discussion on a document with an explicit
+				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
+				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
+				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
+				 *     any; its stream is a `WorkspaceReviewEntry` timeline.
+				 */
+				200: {
 					headers: {
 						[name: string]: unknown;
 					};
-					content?: never;
+					content: {
+						"application/json": components["schemas"]["WorkspaceReview"];
+					};
 				};
 				/** @description Bad Request */
 				400: {
@@ -9863,129 +10565,49 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
-	"/invites/code/{inviteCode}": {
+	"/workspaces/{workspaceId}/reviews/{reviewId}/comments": {
 		parameters: {
 			query?: never;
 			header?: never;
 			path?: never;
 			cookie?: never;
 		};
-		/**
-		 * Preview invite
-		 * @description Returns workspace information for an invite code, allowing users to preview the workspace before joining. Requires authentication but not workspace membership.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description The invite code to use for joining the workspace. */
-					inviteCode: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Preview of an invite with workspace details for display before joining.
-				 *
-				 *     This is a public-facing response that shows workspace information
-				 *     to help users decide whether to join via an invite code.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["InvitePreview"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
+		get?: never;
 		put?: never;
 		/**
-		 * Reply to invite code
-		 * @description Accepts or declines a workspace invite code. If accepted (the default when no body is provided), the user becomes a member with the role specified in the code. If declined, no action is taken.
+		 * Post a comment
+		 * @description Posts a comment (message) in a review. @username mentions notify those members. Requires the Review permission. Returns 409 if the review is approved.
 		 */
 		post: {
 			parameters: {
 				query?: never;
 				header?: never;
 				path: {
-					/** @description The invite code to use for joining the workspace. */
-					inviteCode: string;
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Unique identifier of the review. */
+					reviewId: string;
 				};
 				cookie?: never;
 			};
-			/** @description Request to respond to a workspace invitation. */
-			requestBody?: {
+			/**
+			 * @description Request payload to post a comment (message) in a review.
+			 *
+			 *     `@username` mentions in the body notify those workspace members.
+			 */
+			requestBody: {
 				content: {
-					"application/json": components["schemas"]["ReplyWorkspaceInvite"];
+					"application/json": components["schemas"]["CreateWorkspaceComment"];
 				};
 			};
 			responses: {
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["WorkspaceMember"] | null;
-					};
-				};
-				/** @description Represents a workspace member. */
+				/** @description Response type for a comment: one message within a review's discussion. */
 				201: {
 					headers: {
 						[name: string]: unknown;
 					};
 					content: {
-						"application/json": components["schemas"]["WorkspaceMember"];
+						"application/json": components["schemas"]["WorkspaceComment"];
 					};
 				};
 				/** @description Bad Request */
@@ -10006,17 +10628,16 @@ export interface paths {
 						"application/json": components["schemas"]["ErrorResponse"];
 					};
 				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
 				404: {
 					headers: {
 						[name: string]: unknown;
@@ -10027,14 +10648,12 @@ export interface paths {
 				};
 				/**
 				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
+				 *     that `Error` renders to at the response boundary.
 				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
+				 *     It carries no builder logic — `Error` is the type handlers construct and
 				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
 				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
 				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
 				 */
 				409: {
 					headers: {
@@ -10064,6 +10683,621 @@ export interface paths {
 				};
 			};
 		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/reviews/{reviewId}/events": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List a review's events
+		 * @description Returns a review's activity events only (assignment, submission, change requests, approvals, reopen), oldest first. Requires ViewReviews.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/**
+					 * @description Cursor pointing to the last item of the previous page.
+					 *     Obtain this from the `nextCursor` field in the response.
+					 */
+					after?: string;
+					/**
+					 * @description Whether to include the total item count in the response's `total` field.
+					 *     Defaults to `false`, since counting is an extra query; set it to `true`
+					 *     only when the count is actually needed.
+					 */
+					includeCount?: boolean;
+					/** @description The maximum number of records to return (1-100, default: 20). */
+					limit?: number;
+				};
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Unique identifier of the review. */
+					reviewId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description Generic paginated response wrapper.
+				 *
+				 *     Provides a consistent structure for all paginated API responses with
+				 *     cursor-based pagination support. When `next_cursor` is present, there
+				 *     are more items to fetch.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceReviewEventPage"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/reviews/{reviewId}/reopen": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Reopen a review
+		 * @description Reopens an approved review back to `in_review`, clearing its approvals and approved output. 409 unless it is approved. Requires Review.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Unique identifier of the review. */
+					reviewId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description Response type for a review: a named discussion on a document with an explicit
+				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
+				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
+				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
+				 *     any; its stream is a `WorkspaceReviewEntry` timeline.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceReview"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/reviews/{reviewId}/request-changes": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Request changes on a review
+		 * @description Requests changes on a review, moving it to `changes_requested` and clearing any accumulated approvals. 409 unless it is awaiting a decision. Requires Review.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Unique identifier of the review. */
+					reviewId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description Response type for a review: a named discussion on a document with an explicit
+				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
+				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
+				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
+				 *     any; its stream is a `WorkspaceReviewEntry` timeline.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceReview"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/reviews/{reviewId}/submit": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Submit a review
+		 * @description Submits (or resubmits) a review for review, moving it to `in_review`. 409 unless it is a draft or has changes requested. Requires Review.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Unique identifier of the review. */
+					reviewId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description Response type for a review: a named discussion on a document with an explicit
+				 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
+				 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
+				 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
+				 *     any; its stream is a `WorkspaceReviewEntry` timeline.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceReview"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/reviews/{reviewId}/timeline": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List a review's timeline
+		 * @description Returns the review's timeline — comments and lifecycle events (opened, renamed, assigned, unassigned, submitted, changes requested, approved, reopened) interleaved, oldest first, with cursor pagination. Requires ViewReviews.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/**
+					 * @description Cursor pointing to the last item of the previous page.
+					 *     Obtain this from the `nextCursor` field in the response.
+					 */
+					after?: string;
+					/**
+					 * @description Whether to include the total item count in the response's `total` field.
+					 *     Defaults to `false`, since counting is an extra query; set it to `true`
+					 *     only when the count is actually needed.
+					 */
+					includeCount?: boolean;
+					/** @description The maximum number of records to return (1-100, default: 20). */
+					limit?: number;
+				};
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Unique identifier of the review. */
+					reviewId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description Generic paginated response wrapper.
+				 *
+				 *     Provides a consistent structure for all paginated API responses with
+				 *     cursor-based pagination support. When `next_cursor` is present, there
+				 *     are more items to fetch.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceReviewEntryPage"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/syncs": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List workspace syncs
+		 * @description Returns all sync runs across the workspace's connections, most recent first, with optional status and provider filters.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/**
+					 * @description Cursor pointing to the last item of the previous page.
+					 *     Obtain this from the `nextCursor` field in the response.
+					 */
+					after?: string;
+					/**
+					 * @description Whether to include the total item count in the response's `total` field.
+					 *     Defaults to `false`, since counting is an extra query; set it to `true`
+					 *     only when the count is actually needed.
+					 */
+					includeCount?: boolean;
+					/** @description The maximum number of records to return (1-100, default: 20). */
+					limit?: number;
+					/**
+					 * @description Filter by connection provider (`s3`, `azure`, `gcs`). Repeatable; a sync
+					 *     matches if its connection uses any of the given providers. Empty means no
+					 *     provider filter.
+					 */
+					provider?: string[];
+					/** @description Filter by sync status. */
+					status?: components["schemas"]["SyncStatus"];
+				};
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/**
+				 * @description Generic paginated response wrapper.
+				 *
+				 *     Provides a consistent structure for all paginated API responses with
+				 *     cursor-based pagination support. When `next_cursor` is present, there
+				 *     are more items to fetch.
+				 */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["WorkspaceConnectionSyncPage"];
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -10585,1370 +11819,6 @@ export interface paths {
 				};
 			};
 		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/account/identities": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List sign-in methods
-		 * @description Returns the authenticated account's identities: its password and any linked providers.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description The account's sign-in methods. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["AccountIdentities"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/account/identities/password": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		/**
-		 * Set or change password
-		 * @description Sets or changes the account's password. Changing an existing password requires the current password; setting a first password on an account that has none requires a step-up re-authentication proof.
-		 */
-		put: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			/**
-			 * @description A password set or change.
-			 *
-			 *     When the account already has a password, `current_password` is required and
-			 *     verified before the change is applied, so a hijacked session or CSRF cannot
-			 *     silently reset it (and lock out the real owner). When the account has no
-			 *     password yet (an SSO-only account setting its first one), there is nothing to
-			 *     re-authenticate against, so a fresh step-up `reauth_proof` is required instead
-			 *     — a live session alone must not mint a durable new credential.
-			 */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["SetPassword"];
-				};
-			};
-			responses: {
-				/** @description Password set. */
-				204: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content?: never;
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		post?: never;
-		/**
-		 * Remove password
-		 * @description Removes the account's password, leaving it able to sign in only through its linked providers. Refused if the password is the account's only sign-in method.
-		 */
-		delete: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description Password removed. */
-				204: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content?: never;
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/account/identities/{provider}": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Link a provider
-		 * @description Begins linking the given OpenID Connect provider to the authenticated account and returns the provider authorize URL. Requires a step-up re-authentication proof (`reauthProof`, from the reauth endpoint). On consent, the callback attaches the verified provider identity to the caller's account.
-		 */
-		post: {
-			parameters: {
-				query?: {
-					/**
-					 * @description A step-up re-authentication proof. Required to start a *link* (adding a
-					 *     provider is a credential-adding action, so a live session alone is not
-					 *     enough); ignored for sign-in and reauth.
-					 */
-					reauthProof?: string;
-					/**
-					 * @description Frontend URL to return to once done. Carried through the flow and used to
-					 *     build the callback's redirect.
-					 */
-					redirectUri?: string;
-				};
-				header?: never;
-				path: {
-					/** @description The identity provider to act on. */
-					provider: components["schemas"]["IdentityProvider"];
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description The response to starting an OAuth or OIDC flow: where to send the user. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["AuthorizeRedirect"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				503: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		/**
-		 * Unlink a provider
-		 * @description Removes a linked OIDC provider from the account. Refused if the provider is the account's only sign-in method.
-		 */
-		delete: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description The identity provider to act on. */
-					provider: components["schemas"]["IdentityProvider"];
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description Provider unlinked. */
-				204: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content?: never;
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/auth/{provider}/reauth": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Start OIDC step-up re-authentication
-		 * @description Begins a step-up re-authentication with a provider already linked to the authenticated account, and returns the provider authorize URL. On consent, the callback mints a short-lived, single-use proof required to add a credential (set a first password, or link a new provider).
-		 */
-		get: {
-			parameters: {
-				query?: {
-					/**
-					 * @description A step-up re-authentication proof. Required to start a *link* (adding a
-					 *     provider is a credential-adding action, so a live session alone is not
-					 *     enough); ignored for sign-in and reauth.
-					 */
-					reauthProof?: string;
-					/**
-					 * @description Frontend URL to return to once done. Carried through the flow and used to
-					 *     build the callback's redirect.
-					 */
-					redirectUri?: string;
-				};
-				header?: never;
-				path: {
-					/** @description The identity provider to act on. */
-					provider: components["schemas"]["IdentityProvider"];
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description The response to starting an OAuth or OIDC flow: where to send the user. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["AuthorizeRedirect"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				503: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/auth/desktop/token": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Mint a desktop app token
-		 * @description Mints a long-lived native-app session token for the authenticated account, to be delivered to the desktop app via the given desktop deep-link. Requires an active browser session (the desktop login completes in the browser first). The `redirectUri` must be a configured desktop scheme.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			/**
-			 * @description Request payload to mint a native-app (desktop) session token.
-			 *
-			 *     Called by the frontend after a normal browser (cookie) login when the login
-			 *     was initiated by the desktop app: it exchanges the just-established session for
-			 *     a long-lived `app` token the frontend then hands to the app via the
-			 *     `redirectUri` deep-link. The `redirectUri` must be a registered desktop scheme
-			 *     (e.g. `nvisy://…`), so a token cannot be minted toward a web origin.
-			 */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["DesktopTokenRequest"];
-				};
-			};
-			responses: {
-				/**
-				 * @description The result of minting a native-app (desktop) session token.
-				 *
-				 *     The frontend hands `apiToken` to the desktop app via the `redirectUri`
-				 *     deep-link (`{redirectUri}?token={apiToken}`); the app stores it and sends it as
-				 *     an `Authorization: Bearer` credential. Browser web sessions use cookies
-				 *     instead and return no token.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["AccountDesktopToken"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/auth/logout": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Logout
-		 * @description Invalidates the current session and clears session cookies.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description Logged out. */
-				204: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content?: never;
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/auth/login": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Login
-		 * @description Authenticates a user and starts a browser session: sets an HttpOnly session cookie and a CSRF cookie, returning no body. (Programmatic clients authenticate with an API token created via the tokens endpoint, not this one.)
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			/** @description Request payload for login. */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["Login"];
-				};
-			};
-			responses: {
-				/** @description no content */
-				204: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content?: never;
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/auth/signup": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Signup
-		 * @description Creates a new account and starts a browser session: sets an HttpOnly session cookie and a CSRF cookie, returning no body. Returns 403 when the deployment has sign-up disabled; `/capabilities/auth` reports this as `signupEnabled`.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			/** @description Request payload for signup. */
-			requestBody: {
-				content: {
-					"application/json": components["schemas"]["Signup"];
-				};
-			};
-			responses: {
-				/** @description no content */
-				204: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content?: never;
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Payload Too Large */
-				413: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/** @description Unsupported Media Type */
-				415: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/auth/{provider}/start": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Start OIDC sign-in
-		 * @description Begins an OpenID Connect sign-in with the given provider and returns the provider authorize URL to redirect the user to. On consent, the provider redirects to the callback, which signs the user in.
-		 */
-		get: {
-			parameters: {
-				query?: {
-					/**
-					 * @description A step-up re-authentication proof. Required to start a *link* (adding a
-					 *     provider is a credential-adding action, so a live session alone is not
-					 *     enough); ignored for sign-in and reauth.
-					 */
-					reauthProof?: string;
-					/**
-					 * @description Frontend URL to return to once done. Carried through the flow and used to
-					 *     build the callback's redirect.
-					 */
-					redirectUri?: string;
-				};
-				header?: never;
-				path: {
-					/** @description The identity provider to act on. */
-					provider: components["schemas"]["IdentityProvider"];
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description The response to starting an OAuth or OIDC flow: where to send the user. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["AuthorizeRedirect"];
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				503: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/capabilities/auth": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List sign-in methods
-		 * @description Returns the deployment's available sign-in methods: whether password sign-in is enabled and which OIDC providers are configured, and whether new accounts can be created (`signupEnabled`). Unauthenticated, so a login screen can render the right buttons, and hide sign-up when it is disabled, before anyone signs in.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description The sign-in methods this deployment offers, and whether it accepts sign-ups.
-				 *
-				 *     Lets a client render the login screen without probing: one ordered list of
-				 *     the identity providers a person can sign in with — `password`, plus exactly
-				 *     the OIDC providers (`google`, `microsoft`, ...) whose apps are configured on
-				 *     the server — and whether new accounts can be created. This is
-				 *     pre-authentication reference data, so the endpoint is unauthenticated.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["AuthCapabilities"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/health/live": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Liveness probe
-		 * @description Returns 200 if the process is running. Probes no dependencies.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description no content */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content?: never;
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/health/ready": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Readiness probe
-		 * @description Reports the server's health and that of its dependencies, served from a short-lived cache. 200 when healthy or degraded, 503 when unhealthy. Safe to poll frequently.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description Response body for `GET /health/`. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["Health"];
-					};
-				};
-				/** @description Response body for `GET /health/`. */
-				503: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["Health"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/health": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Readiness probe
-		 * @description Reports the server's health and that of its dependencies, served from a short-lived cache. 200 when healthy or degraded, 503 when unhealthy. Safe to poll frequently.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description Response body for `GET /health/`. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["Health"];
-					};
-				};
-				/** @description Response body for `GET /health/`. */
-				503: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["Health"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/avatars/accounts/{id}/{version}": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Get avatar
-		 * @description Returns the owner's avatar image (WebP), publicly. 404 when unset.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Opaque id of the avatar's owner. */
-					id: string;
-					/** @description Version segment identifying the exact stored object. */
-					version: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description The owner's avatar image. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"image/webp": unknown;
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/avatars/workspaces/{id}/{version}": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Get avatar
-		 * @description Returns the owner's avatar image (WebP), publicly. 404 when unset.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Opaque id of the avatar's owner. */
-					id: string;
-					/** @description Version segment identifying the exact stored object. */
-					version: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description The owner's avatar image. */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"image/webp": unknown;
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/certificates/{reference}": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Verify certificate
-		 * @description Verifies a redaction certificate by the reference printed on it (`CERT-48210375`, or its bare eight digits), with no account: when and by whom it was issued, where it stands now (`status`, as its PDF shows it, and the review state it follows, `approval`, which names no reviewer), the SHA-256 of the redacted file, and how many findings were withheld and left visible, by label. A reader checks the file they were handed by comparing its `sha256sum` against `outputSha256`. It names no account, reason, policy, or document, and gives no digest of the original, which the certificate seals with a salt only the issuer holds. A reference that is not eight digits, optionally after `CERT-`, is a 400; one no certificate has, or one whose certificate has passed its retention, is a 404. It needs no account, so a deployment should rate limit it in front of the server.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/**
-					 * @description The certificate's reference, as printed on it (`CERT-48210375`) or as
-					 *     its bare eight digits.
-					 */
-					reference: components["schemas"]["CertificateReference"];
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/**
-				 * @description Response type for verifying a certificate by its reference.
-				 *
-				 *     What anyone holding a certificate can check without an account: that it was
-				 *     issued, when and by whom, where it stands now, for which redacted file, and
-				 *     how much it withheld. It names no account, reason, policy, or document, and
-				 *     gives no digest of the original.
-				 */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["CertificateVerification"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-				/**
-				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-				 *     that [`Error`] renders to at the response boundary.
-				 *
-				 *     It carries no builder logic — [`Error`] is the type handlers construct and
-				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
-				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
-				 *     (`context` is logged, `status` sets the HTTP status line).
-				 *
-				 *     [`Error`]: crate::response::Error
-				 */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["ErrorResponse"];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -12556,12 +12426,12 @@ export interface components {
 			/**
 			 * @description Each enricher whose output its recognizers searched (an OCR or
 			 *     speech-to-text model), in the order run. A
-			 *     [re-analysis](crate::Orchestrator::re_analyze) restores an earlier
+			 *     re-analysis restores an earlier
 			 *     output rather than running the enricher again, and still lists it.
 			 */
 			enrichers: components["schemas"]["ComponentId"][];
 			/**
-			 * @description The modality's [name](elide_core::modality::Modality::NAME) (`text`,
+			 * @description The modality's name (`text`,
 			 *     `image`).
 			 */
 			modality: string;
@@ -12632,13 +12502,13 @@ export interface components {
 		 *     `Attribution` answers *why the policy demanded it*, a compliance clause, an
 		 *     internal policy, a data-handling rule. A policy author attaches it to a
 		 *     selection rule (`Rule::because` in `elide-redaction`); the anonymizer records
-		 *     it on the entity's [`Selected`] event so an audit can trace a change back to
+		 *     it on the entity's `Selected` event so an audit can trace a change back to
 		 *     the policy that demanded it.
 		 *
 		 *     The rationale takes one of two shapes, by how much structure the author has:
-		 *     a [`Freeform`](Attribution::Freeform) label or a formal
-		 *     [`Cited`](Attribution::Cited) authority. Start one with
-		 *     [`Attribution::freeform`] / [`Attribution::cited`], refine it with the
+		 *     a `Freeform` label or a formal
+		 *     `Cited` authority. Start one with
+		 *     `Attribution::freeform` / `Attribution::cited`, refine it with the
 		 *     shape's `with_*` builder, and let it convert into an `Attribution`:
 		 *
 		 *     ```
@@ -12648,8 +12518,6 @@ export interface components {
 		 *             .with_description("right to erasure")
 		 *             .into();
 		 *     ```
-		 *
-		 *     [`Selected`]: crate::audit::AuditKind::Selected
 		 */
 		Attribution:
 			| ({
@@ -12701,31 +12569,23 @@ export interface components {
 		 *
 		 *     It records the effect on confidence and its tamper-evident links.
 		 *
-		 *     Events are recorded on an entity's [`AuditLog`], forming the full audit
+		 *     Events are recorded on an entity's `AuditLog`, forming the full audit
 		 *     trail of its life: each recognizer that found it, the fusion that
 		 *     joined them, any score calibration, and the redaction that hid it. The
 		 *     uniform spine (resulting score, when) is the same for every event; the
-		 *     [`kind`] carries the event-specific detail, who acted (read whatever the
-		 *     kind with [`actor`]), *and* the explanation of why the event happened.
+		 *     `kind` carries the event-specific detail, who acted (read whatever the
+		 *     kind with `actor`), *and* the explanation of why the event happened.
 		 *
-		 *     Each event links to its [`parents`] by their [`hash`]: an origin event (a
+		 *     Each event links to its `parents` by their `hash`: an origin event (a
 		 *     recognition or a reviewer's inclusion) has no parents, a normal step has
-		 *     one, and a [fusion](crate::entity::Entity::fuse) has several. Its own
-		 *     [`hash`] folds the payload together with the parents' hashes, so altering
-		 *     any event breaks every event downstream of it: [`AuditLog::verify`] walks
+		 *     one, and a fusion has several. Its own
+		 *     `hash` folds the payload together with the parents' hashes, so altering
+		 *     any event breaks every event downstream of it: `AuditLog::verify` walks
 		 *     the DAG and reports the first break.
 		 *
-		 *     `entity.confidence` always equals the [`confidence`] of the most recent
+		 *     `entity.confidence` always equals the `confidence` of the most recent
 		 *     event. The confidence *flowing in* is not stored: it is the parents'
-		 *     [`confidence`], recovered from the DAG.
-		 *
-		 *     [`AuditLog`]: crate::audit::AuditLog
-		 *     [`AuditLog::verify`]: crate::audit::AuditLog::verify
-		 *     [`kind`]: AuditEvent::kind
-		 *     [`actor`]: AuditEvent::actor
-		 *     [`parents`]: AuditEvent::parents
-		 *     [`hash`]: AuditEvent::hash
-		 *     [`confidence`]: AuditEvent::confidence
+		 *     `confidence`, recovered from the DAG.
 		 */
 		AudioAuditEvent: {
 			/**
@@ -12735,13 +12595,11 @@ export interface components {
 			confidence: components["schemas"]["Confidence"];
 			/**
 			 * @description This event's hash, over its payload and its parents' hashes. Assigned by
-			 *     [`AuditLog`] when the event is recorded; read it through
-			 *     [`hash`](Self::hash). Recomputing it is how the DAG is verified.
+			 *     `AuditLog` when the event is recorded; read it through
+			 *     `hash`. Recomputing it is how the DAG is verified.
 			 *
-			 *     Not publicly settable: only [`AuditLog`] assigns it, so a caller cannot
+			 *     Not publicly settable: only `AuditLog` assigns it, so a caller cannot
 			 *     forge a self-consistent event outside the recording path.
-			 *
-			 *     [`AuditLog`]: crate::audit::AuditLog
 			 */
 			hash: components["schemas"]["AuditHash"];
 			/**
@@ -12751,27 +12609,23 @@ export interface components {
 			kind: components["schemas"]["AudioAuditKind"];
 			/**
 			 * @description The events this one follows, by their hash. Empty for an origin event, one
-			 *     entry for a normal step, several for a fusion. Assigned by [`AuditLog`]
-			 *     when the event is recorded; read it through [`parents`](Self::parents).
+			 *     entry for a normal step, several for a fusion. Assigned by `AuditLog`
+			 *     when the event is recorded; read it through `parents`.
 			 *
 			 *     Not publicly settable: the links are the tamper-evident structure, so
-			 *     only [`AuditLog::record`] / [`AuditLog::record_fusion`] assign them.
-			 *
-			 *     [`AuditLog`]: crate::audit::AuditLog
-			 *     [`AuditLog::record`]: crate::audit::AuditLog::record
-			 *     [`AuditLog::record_fusion`]: crate::audit::AuditLog::record_fusion
+			 *     only `AuditLog::record` / `AuditLog::record_fusion` assign them.
 			 */
 			parents: components["schemas"]["AuditHash"][];
 			/** @description When the event happened (UTC). */
 			timestamp: string;
 		};
 		/**
-		 * @description What kind of [`AuditEvent`] happened, with its event-specific detail.
+		 * @description What kind of `AuditEvent` happened, with its event-specific detail.
 		 *
 		 *     It also carries the rationale for why it happened.
 		 *
 		 *     A thin tagged union: each variant wraps one payload struct (e.g.
-		 *     [`Redacted`], [`Selected`], [`Manual`]) that owns that kind's fields, its
+		 *     `Redacted`, `Selected`, `Manual`) that owns that kind's fields, its
 		 *     docs, and how it folds into the audit hash. Match on a variant to reach its
 		 *     payload:
 		 *
@@ -12786,13 +12640,8 @@ export interface components {
 		 *     ```
 		 *
 		 *     `#[non_exhaustive]`: new event kinds can be added compatibly. The
-		 *     recognition kinds ([`Pattern`], [`Model`]) carry the matched [`Location`];
+		 *     recognition kinds (`Pattern`, `Model`) carry the matched `Location`;
 		 *     the rest carry their own data.
-		 *
-		 *     [`AuditEvent`]: super::AuditEvent
-		 *     [`Pattern`]: AuditKind::Pattern
-		 *     [`Model`]: AuditKind::Model
-		 *     [`Location`]: Modality::Location
 		 */
 		AudioAuditKind:
 			| {
@@ -12866,9 +12715,9 @@ export interface components {
 					kind: "annotated";
 			  };
 		/**
-		 * @description An [`Entity`]'s full audit trail, as a tamper-evident DAG of events.
+		 * @description An `Entity`'s full audit trail, as a tamper-evident DAG of events.
 		 *
-		 *     It holds every [`AuditEvent`] in the entity's life.
+		 *     It holds every `AuditEvent` in the entity's life.
 		 *
 		 *     Where Presidio keeps a shallow, optional, per-stage explanation that is
 		 *     stripped by default, an `AuditLog` is always present and records the
@@ -12879,7 +12728,7 @@ export interface components {
 		 *
 		 *     The events form a **directed acyclic graph**, not a flat list. A recognizer
 		 *     records an origin event (no parents); each later step links to the event it
-		 *     follows; and a [fusion](crate::entity::Entity::fuse) links to *several* parents at
+		 *     follows; and a fusion links to *several* parents at
 		 *     once: the heads of the trails it combines. This is the true shape of a
 		 *     deduplicated entity: two recognizers are siblings, then a fusion joins them.
 		 *     The events are stored in the order they were recorded, which is a
@@ -12888,19 +12737,13 @@ export interface components {
 		 *
 		 *     Two chains ride the DAG's edges:
 		 *
-		 *     - a **confidence chain**, where each event's [`confidence`] is the entity's
+		 *     - a **confidence chain**, where each event's `confidence` is the entity's
 		 *       effective score after it; the score flowing *in* is its parents'
-		 *       confidence, so [`final_confidence`] and the full history are recoverable;
-		 *     - a **hash chain**, where each event's [`hash`] folds its payload together
+		 *       confidence, so `final_confidence` and the full history are recoverable;
+		 *     - a **hash chain**, where each event's `hash` folds its payload together
 		 *       with its parents' hashes, so any edit, reorder, insertion, or deletion of
-		 *       an earlier event breaks every event downstream. [`verify`] walks the DAG
+		 *       an earlier event breaks every event downstream. `verify` walks the DAG
 		 *       and reports the first break.
-		 *
-		 *     [`Entity`]: crate::entity::Entity
-		 *     [`confidence`]: AuditEvent::confidence
-		 *     [`hash`]: AuditEvent::hash
-		 *     [`final_confidence`]: Self::final_confidence
-		 *     [`verify`]: Self::verify
 		 */
 		AudioAuditLog: components["schemas"]["AudioAuditEvent"][];
 		/**
@@ -12926,21 +12769,17 @@ export interface components {
 					 *     itself, not to a nested one.
 					 *
 					 *     Text makes that a choice between two shapes. A caller with a
-					 *     decoded offset sends a [`Detected`] location, which always
+					 *     decoded offset sends a `Detected` location, which always
 					 *     carries a span; one holding only raw file bytes or a
 					 *     rendered region — a reviewer selecting text in a PDF, say —
-					 *     sends a [`Marked`] one, which carries no span and is
+					 *     sends a `Marked` one, which carries no span and is
 					 *     reverse-resolved by the engine. A location carrying neither a
 					 *     span nor an anchor is unrepresentable, so there is no
 					 *     names-nothing case to handle — a zero-length span is still a
-					 *     span, and still reports [`is_empty`].
+					 *     span, and still reports `is_empty`.
 					 *
 					 *     The other three media have no such choice: their
 					 *     coordinates are the only way in.
-					 *
-					 *     [`Detected`]: elide::modality::text::Detected
-					 *     [`Marked`]: elide::modality::text::Marked
-					 *     [`is_empty`]: elide::modality::text::TextLocation::is_empty
 					 */
 					location: components["schemas"]["AudioLocation"];
 					/**
@@ -13010,15 +12849,15 @@ export interface components {
 		/**
 		 * @description A detected piece of sensitive information, located in its modality.
 		 *
-		 *     Generic over the [`Modality`] `M`, which is what makes the model
+		 *     Generic over the `Modality` `M`, which is what makes the model
 		 *     multimodal: a text pipeline yields `Entity<Text>`, an audio pipeline
 		 *     `Entity<Audio>`, and so on. The entity's location is the modality's
-		 *     [`Location`] type, `M::Location`.
+		 *     `Location` type, `M::Location`.
 		 *
 		 *     # The entity is its trail
 		 *
-		 *     Everything an entity says is what its [`audit`] trail records, read along
-		 *     the trail's [line](AuditLog::line) from its origin to its tip: its label,
+		 *     Everything an entity says is what its `audit` trail records, read along
+		 *     the trail's line from its origin to its tip: its label,
 		 *     location, and confidence, where it matched in the recognized text, its
 		 *     language and coreference cluster, whether detection dropped it or a
 		 *     reviewer suppressed it, and the operator picked and applied. The fields are that reading, kept as it
@@ -13026,17 +12865,11 @@ export interface components {
 		 *     back whose fields disagree with its trail is refused.
 		 *
 		 *     A recognizer emits an entity started by a single recognition
-		 *     [`AuditEvent`] (its own finding). When several recognizers find the same
+		 *     `AuditEvent` (its own finding). When several recognizers find the same
 		 *     thing, a fusion step (in `elide-detection`) combines their entities into
-		 *     one: the survivor's [`location`] and [`confidence`] are the *fused*
+		 *     one: the survivor's `location` and `confidence` are the *fused*
 		 *     values, and every contributing recognition event, plus a fusion event, is
 		 *     retained in its audit trail.
-		 *
-		 *     [`Location`]: Modality::Location
-		 *     [`AuditEvent`]: crate::audit::AuditEvent
-		 *     [`audit`]: Entity::audit
-		 *     [`location`]: Entity::location
-		 *     [`confidence`]: Entity::confidence
 		 */
 		AudioEntity: {
 			audit: components["schemas"]["AudioAuditLog"];
@@ -13047,7 +12880,7 @@ export interface components {
 			confidence: components["schemas"]["Confidence"];
 			/**
 			 * @description Coreference identifier, if a recognizer resolved this entity as one
-			 *     mention of a cluster. Entities sharing an [`EntityCoRef`] denote the
+			 *     mention of a cluster. Entities sharing an `EntityCoRef` denote the
 			 *     same real-world thing.
 			 */
 			coref?: components["schemas"]["EntityCoRef"];
@@ -13055,7 +12888,7 @@ export interface components {
 			id: string;
 			/**
 			 * @description What kind of sensitive information this is (resolved via a
-			 *     [`LabelCatalog`](super::LabelCatalog)).
+			 *     `LabelCatalog`).
 			 */
 			label: components["schemas"]["LabelRef"];
 			/**
@@ -13086,7 +12919,7 @@ export interface components {
 		 *     author, a tracked deletion) was made a redaction subject of `label` at
 		 *     `location`, with its kind in `content`, by the stream that decoded it.
 		 *
-		 *     Distinct from [`Pattern`]/[`Model`] because a flagged item is not *matched*
+		 *     Distinct from `Pattern`/`Model` because a flagged item is not *matched*
 		 *     out of free content: the format names it, and it is simply present. There
 		 *     is nothing probabilistic to weigh, so the entity carries it as its own event
 		 *     kind rather than pretending a pattern fired.
@@ -13094,7 +12927,7 @@ export interface components {
 		AudioFlagged: {
 			/**
 			 * @description The kind of hidden content the item is, whose
-			 *     [`Disposition`](crate::redaction::Disposition) flagged it.
+			 *     `Disposition` flagged it.
 			 */
 			content: components["schemas"]["HiddenContentKind"];
 			/** @description The stream that flagged the item, named after its format. */
@@ -13148,15 +12981,13 @@ export interface components {
 			location: components["schemas"]["AudioLocation"];
 		};
 		/**
-		 * @description A [`TimeSpan`] within audio content, with an optional speaker label.
+		 * @description A `TimeSpan` within audio content, with an optional speaker label.
 		 *
 		 *     The time span is the coordinate; ordering and overlap consider only it.
-		 *     The optional [`speaker_id`] is a diarization label,
+		 *     The optional `speaker_id` is a diarization label,
 		 *     not a coordinate: two utterances from different speakers at the same
 		 *     instant still overlap in time, so the speaker is carried for provenance
 		 *     but excluded from comparison.
-		 *
-		 *     [`speaker_id`]: Self::speaker_id
 		 */
 		AudioLocation: {
 			/** @description Time span the location covers, in the stream's timeline. */
@@ -13168,7 +12999,7 @@ export interface components {
 		 * @description A reviewer's decision to suppress, confirm, relabel, or relocate an entity.
 		 *
 		 *     Its provenance is a person's decision, not a recognizer's, so the trail
-		 *     records who made it, what it set, and *why* (an [`Attribution`], when
+		 *     records who made it, what it set, and *why* (an `Attribution`, when
 		 *     supplied).
 		 */
 		AudioManual: {
@@ -13233,7 +13064,7 @@ export interface components {
 		 * @description Detail of a pattern or dictionary recognition: what, where, and by which
 		 *     rule.
 		 *
-		 *     The [`PatternRule`] in `rule` of the `recognizer` matched `label` at
+		 *     The `PatternRule` in `rule` of the `recognizer` matched `label` at
 		 *     `location`.
 		 */
 		AudioPattern: {
@@ -13254,28 +13085,25 @@ export interface components {
 			rule: components["schemas"]["PatternRule"];
 		};
 		/**
-		 * @description The redaction *execution*: the entity was hidden as a [`Selected`] event
+		 * @description The redaction *execution*: the entity was hidden as a `Selected` event
 		 *     decided.
 		 *
 		 *     It records how much what the operator wrote leaks, and where it wrote.
 		 *
 		 *     It names that selection event by its hash, so which operator ran and why
-		 *     are read from the decision itself, see [`AuditLog::applied_selection`]. Its
+		 *     are read from the decision itself, see `AuditLog::applied_selection`. Its
 		 *     own leak profile is the treatment that ran, which can leak less than the
-		 *     decision's when the operator has a fallback. [`AuditLog::verify`] checks the link names
+		 *     decision's when the operator has a fallback. `AuditLog::verify` checks the link names
 		 *     an earlier selection event on the same trail. `location` is where the
 		 *     operator wrote: the entity's location, with a mark resolved to the span it
 		 *     covers.
-		 *
-		 *     [`AuditLog::applied_selection`]: crate::audit::AuditLog::applied_selection
-		 *     [`AuditLog::verify`]: crate::audit::AuditLog::verify
 		 */
 		AudioRedacted: {
 			/** @description How much what the operator wrote leaks about the original. */
 			leak_profile: components["schemas"]["LeakProfile"];
 			/** @description Where the operator wrote. */
 			location: components["schemas"]["AudioLocation"];
-			/** @description The hash of the [`Selected`] event this redaction applied. */
+			/** @description The hash of the `Selected` event this redaction applied. */
 			selection: components["schemas"]["AuditHash"];
 		};
 		/** @description Operator spec a `redact` audio rule carries. */
@@ -13319,11 +13147,9 @@ export interface components {
 		/** @description A context keyword near the entity lifted its confidence. */
 		AudioRefined: {
 			/**
-			 * @description The located [`Hint`] the keyword fired from, when the match came from an
+			 * @description The located `Hint` the keyword fired from, when the match came from an
 			 *     out-of-band hint (a column header, a key) rather than the in-text word
 			 *     window. `None` for an in-text-window match.
-			 *
-			 *     [`Hint`]: crate::modality::Hint
 			 */
 			hint?: components["schemas"]["AudioHint"];
 			/** @description Keyword that fired the boost. */
@@ -13331,10 +13157,8 @@ export interface components {
 			/**
 			 * @description Where the boosting keyword sits in the medium. For a hint match this
 			 *     mirrors the hint's own location; for an in-text-window match it is the
-			 *     keyword resolved through the modality's [`locate`]. `None` when the
+			 *     keyword resolved through the modality's `locate`. `None` when the
 			 *     keyword's stream range could not be placed.
-			 *
-			 *     [`locate`]: crate::modality::TextRecognizable::locate
 			 */
 			location?: components["schemas"]["AudioLocation"];
 			/** @description The recognizer whose context keyword fired. */
@@ -13360,11 +13184,9 @@ export interface components {
 			/**
 			 * @description The detections, each with its provenance.
 			 *
-			 *     Read it through [`Report::parts`], and change it only through
-			 *     a review: [`EditSet::apply`] records each decision on the
+			 *     Read it through `Report::parts`, and change it only through
+			 *     a review: `EditSet::apply` records each decision on the
 			 *     entities it touches.
-			 *
-			 *     [`EditSet::apply`]: crate::review::EditSet::apply
 			 */
 			report: {
 				analyzed?: components["schemas"]["Analyzed"][];
@@ -13395,16 +13217,13 @@ export interface components {
 		/**
 		 * @description A 32-byte BLAKE3 digest that links and verifies an audit trail's events.
 		 *
-		 *     The tamper-evident link in an [`AuditLog`] DAG: each [`AuditEvent`] hashes
+		 *     The tamper-evident link in an `AuditLog` DAG: each `AuditEvent` hashes
 		 *     its payload together with its parents' hashes, so altering any event breaks
 		 *     every event downstream of it. Displays and (with the `serde` feature)
-		 *     (de)serializes as lowercase hex, and [parses](FromStr) back from it.
+		 *     (de)serializes as lowercase hex, and parses back from it.
 		 *
-		 *     The all-zero hash is [`GENESIS`](AuditHash::GENESIS), the link an origin event
+		 *     The all-zero hash is `GENESIS`, the link an origin event
 		 *     (one with no parents) chains from.
-		 *
-		 *     [`AuditLog`]: crate::audit::AuditLog
-		 *     [`AuditEvent`]: crate::audit::AuditEvent
 		 */
 		AuditHash: string;
 		/**
@@ -13417,6 +13236,15 @@ export interface components {
 		 *     pre-authentication reference data, so the endpoint is unauthenticated.
 		 */
 		AuthCapabilities: {
+			/**
+			 * @description The public URL of the deployment's web console, such as
+			 *     `https://app.example.com`. Links someone else opens in a browser (a
+			 *     certificate's verification page, an invite, the desktop sign-in page)
+			 *     are built from it. Absent when the deployment does not set it; a client
+			 *     then needs the console's URL from elsewhere, and without one builds no
+			 *     such links. The API's own address is not the console's.
+			 */
+			consoleUrl?: string;
 			/**
 			 * @description The available sign-in methods, in the order a client should present them:
 			 *     `password` first, then each configured OIDC provider.
@@ -13432,7 +13260,7 @@ export interface components {
 		/**
 		 * @description Configuration for a provider reached with an API key (`OpenAI`, Anthropic).
 		 *
-		 *     The `api_key` is masked in [`Debug`], so neither this struct nor any config
+		 *     The `api_key` is masked in `Debug`, so neither this struct nor any config
 		 *     that embeds it leaks the key.
 		 */
 		AuthenticatedProvider: {
@@ -13484,7 +13312,7 @@ export interface components {
 		/**
 		 * @description Typed credentials for Azure Blob Storage.
 		 *
-		 *     Secret fields are masked in the [`Debug`] output. Serialization exists only
+		 *     Secret fields are masked in the `Debug` output. Serialization exists only
 		 *     to persist the credentials encrypted at rest; they are never returned in API
 		 *     responses.
 		 */
@@ -13520,24 +13348,22 @@ export interface components {
 		/**
 		 * @description What an applied report withheld, what it left visible, and why.
 		 *
-		 *     The review behind both is in its [decisions](Self::decisions).
+		 *     The review behind both is in its decisions.
 		 *
 		 *     It holds none of the values withheld, and no digest of the original they
-		 *     could be confirmed against. Built by [`AppliedReport::certificate`], it
-		 *     names the report it was read from by [id](Self::report) and
-		 *     [digest](Self::digest), so it can be checked against that report. Its
+		 *     could be confirmed against. Built by `AppliedReport::certificate`, it
+		 *     names the report it was read from by id and
+		 *     digest, so it can be checked against that report. Its
 		 *     entries are ordered by part, then by where they sit in the part.
 		 *
 		 *     It does not say how far the redaction reached (the labels in scope, what
 		 *     analyzed each modality, the parts nothing analyzed): that stays on the
 		 *     applied report it names, for the issuer to attest to if it chooses.
-		 *
-		 *     [`AppliedReport::certificate`]: crate::report::AppliedReport::certificate
 		 */
 		Certificate: {
 			/** @description Each decision a reviewer made about a finding, in the order made. */
 			decisions: components["schemas"]["Decision"][];
-			/** @description The [digest](crate::report::AppliedReport::digest) of that applied report. */
+			/** @description The digest of that applied report. */
 			digest: components["schemas"]["AuditHash"];
 			/** @description Each finding the output leaves visible, with why. */
 			disclosed: components["schemas"]["Disclosed"][];
@@ -13565,8 +13391,8 @@ export interface components {
 		/**
 		 * @description One entry in a document's activity: who did what, and when.
 		 *
-		 *     `A` is the host's action type, as its [`HistoryEvent`]s give it.
-		 *     It reads flat, its [kind](CertificateActivityKind) beside who and when:
+		 *     `A` is the host's action type, as its `HistoryEvent`s give it.
+		 *     It reads flat, its kind beside who and when:
 		 *     `{ "at", "by", "kind": "reviewed", "findings": 2 }`.
 		 */
 		CertificateActivity: {
@@ -13606,7 +13432,7 @@ export interface components {
 		 *     sealed when it is issued, so it is the host's to say, not the
 		 *     certificate's. It carries no data of its own: who approved, and
 		 *     when, is the host's own event in the
-		 *     [activity](DocumentCertificate::activity), so the two cannot
+		 *     activity, so the two cannot
 		 *     disagree.
 		 */
 		CertificateApproval: "untracked" | "pending" | "approved" | "superseded";
@@ -13669,7 +13495,7 @@ export interface components {
 		 * @description The charset a text part was read in, when it was not UTF-8: where, which,
 		 *     and how it was found.
 		 *
-		 *     As a [`Report`](super::Report) records it. It serializes as
+		 *     As a `Report` records it. It serializes as
 		 *     `{ id, charset, source }`, its part's path as `id`.
 		 */
 		CharsetItem: {
@@ -13680,7 +13506,7 @@ export interface components {
 			/** @description How it was found: declared, or guessed from the bytes. */
 			source: components["schemas"]["CharsetSource"];
 		};
-		/** @description How a [`Charset`] was found. */
+		/** @description How a `Charset` was found. */
 		CharsetSource:
 			| "byte_order_mark"
 			| "content_type"
@@ -13688,7 +13514,7 @@ export interface components {
 			| "utf8"
 			| "guessed";
 		/**
-		 * @description A [`Cited`](Attribution::Cited) rationale: an authority and a citation in
+		 * @description A `Cited` rationale: an authority and a citation in
 		 *     it.
 		 *
 		 *     It may also carry a rationale for why the citation applies.
@@ -13705,7 +13531,7 @@ export interface components {
 			rationale?: string;
 		};
 		/**
-		 * @description Text a [`TextRedaction::Clamp`] emits for out-of-range values.
+		 * @description Text a `TextRedaction::Clamp` emits for out-of-range values.
 		 *
 		 *     Three forms, deserialized untagged so callers can pick the
 		 *     terser one for the case at hand:
@@ -13742,14 +13568,14 @@ export interface components {
 		 * @description How the codec decodes this document: raster mode, CSV header and delimiter.
 		 *
 		 *     Defaults to the codec's own behaviour, so a caller with no
-		 *     opinion passes [`CodecParams::default`].
+		 *     opinion passes `CodecParams::default`.
 		 */
 		CodecParams: {
 			/**
 			 * Format: uint8
-			 * @description The CSV field separator, or [`None`] to auto-detect it.
+			 * @description The CSV field separator, or `None` to auto-detect it.
 			 *
-			 *     Defaults to [`None`], the codec's own behaviour. Detection
+			 *     Defaults to `None`, the codec's own behaviour. Detection
 			 *     falls back to a comma when nothing stands out, which can
 			 *     misread a TSV or semicolon-delimited file, so pass the byte
 			 *     when the format is known.
@@ -13770,7 +13596,7 @@ export interface components {
 			 * @description How container formats carrying both a text layer and page
 			 *     images treat OCR.
 			 *
-			 *     Defaults to [`RasterMode::Auto`], the codec's own behaviour.
+			 *     Defaults to `RasterMode::Auto`, the codec's own behaviour.
 			 * @default {
 			 *       "kind": "auto"
 			 *     }
@@ -13845,29 +13671,24 @@ export interface components {
 		 * Format: float
 		 * @description How sure a detection is: a score in the closed range `0.0..=1.0`.
 		 *
-		 *     Carried by every provenance [`AuditEvent`] (the `before`/`after` of a
+		 *     Carried by every provenance `AuditEvent` (the `before`/`after` of a
 		 *     recognition, fusion, or calibration) and by the effective confidence
-		 *     of an [`Entity`]. The newtype enforces the range at construction so
+		 *     of an `Entity`. The newtype enforces the range at construction so
 		 *     no downstream code has to defend against values outside `[0, 1]`.
 		 *
-		 *     Distinct from [`ConfidenceThreshold`] so the two cannot be confused
+		 *     Distinct from `ConfidenceThreshold` so the two cannot be confused
 		 *     at a call site: a score is *produced* by detection, a threshold is a
 		 *     *cutoff* configured to filter scores. Compare the two with
-		 *     [`ConfidenceThreshold::passes`].
-		 *
-		 *     [`AuditEvent`]: crate::audit::AuditEvent
-		 *     [`Entity`]: crate::entity::Entity
+		 *     `ConfidenceThreshold::passes`.
 		 */
 		Confidence: number;
 		/**
 		 * Format: float
 		 * @description A minimum-confidence cutoff in the closed range `0.0..=1.0`.
 		 *
-		 *     A [`Confidence`] at or above the threshold *passes*; below it is
-		 *     filtered out. Kept a separate type from [`Confidence`] so a cutoff
+		 *     A `Confidence` at or above the threshold *passes*; below it is
+		 *     filtered out. Kept a separate type from `Confidence` so a cutoff
 		 *     can never be passed where a score is expected, or vice versa.
-		 *
-		 *     [`Confidence`]: crate::primitive::Confidence
 		 */
 		ConfidenceThreshold: number;
 		/** @description Params of a connection activity (`connection.*`). */
@@ -13980,9 +13801,9 @@ export interface components {
 			search?: string;
 		};
 		/**
-		 * @description An [ISO 3166-1] country, identified by its alpha-2 code, like `DE`.
+		 * @description An ISO 3166-1 country, identified by its alpha-2 code, like `DE`.
 		 *
-		 *     Wraps [`celes::Country`], a static table entry carrying the numeric,
+		 *     Wraps `celes::Country`, a static table entry carrying the numeric,
 		 *     alpha-2, and alpha-3 codes together with the country's name. Because
 		 *     every value comes from that fixed table, a `CountryCode` is always a
 		 *     real, recognised country; there is no way to hold an invalid one.
@@ -13991,8 +13812,6 @@ export interface components {
 		 *     national-id pattern, say) to the country whose format they target.
 		 *
 		 *     Serializes as its alpha-2 code (e.g. `"US"`).
-		 *
-		 *     [ISO 3166-1]: https://www.iso.org/iso-3166-country-codes.html
 		 */
 		CountryCode: string;
 		/** @description Request to create a new API token. */
@@ -14101,7 +13920,7 @@ export interface components {
 		/**
 		 * @description Request payload for creating a new workspace policy.
 		 *
-		 *     The body comes from a template or an inline definition (see [`PolicyBody`]).
+		 *     The body comes from a template or an inline definition (see `PolicyBody`).
 		 *     The body's `name` and `description` drive the stored columns unless
 		 *     overridden here.
 		 */
@@ -14200,12 +14019,10 @@ export interface components {
 		/**
 		 * @description How to detect one caller-authored label.
 		 *
-		 *     Names a label the same request declares in [`custom`]. A
+		 *     Names a label the same request declares in `custom`. A
 		 *     matcher for a shipped built-in is rejected: elide already
 		 *     detects those, and two definitions for one label would race in
 		 *     reconciliation.
-		 *
-		 *     [`custom`]: super::Recognition::custom
 		 */
 		CustomMatcher: {
 			/**
@@ -14220,7 +14037,7 @@ export interface components {
 			confidence?: number;
 			/**
 			 * @description The label this detects, which the request must declare in
-			 *     [`custom`](super::Recognition::custom).
+			 *     `custom`.
 			 */
 			label: components["schemas"]["LabelRef"];
 			/**
@@ -14242,7 +14059,7 @@ export interface components {
 			name: string;
 		};
 		/**
-		 * @description The coarseness a [`GeneralizeDate`] reduces a date/timestamp to.
+		 * @description The coarseness a `GeneralizeDate` reduces a date/timestamp to.
 		 *
 		 *     Every rendering is numeric and keeps the input value's own layout (ISO
 		 *     dashes or US slashes), so there are no localized month names or week
@@ -14250,10 +14067,10 @@ export interface components {
 		 */
 		DateGranularity: "year" | "year_month" | "hour";
 		/**
-		 * @description Which written date convention a [`GeneralizeDate`] accepts on *input*.
+		 * @description Which written date convention a `GeneralizeDate` accepts on *input*.
 		 *
 		 *     This governs only how the entity value is *parsed*; the output mirrors
-		 *     each value's own convention (see [`GeneralizeDate::render`]). The choice
+		 *     each value's own convention (see `GeneralizeDate::render`). The choice
 		 *     is explicit, never inferred from the entity's language: `03/04/1987` is
 		 *     a real date under both conventions (March 4 vs. April 3), so a wrong
 		 *     guess would silently emit a plausible-but-wrong month. The policy
@@ -14266,8 +14083,8 @@ export interface components {
 		 *     range is the only parameter.
 		 *
 		 *     Each endpoint documents what an absent bound means:
-		 *     [`resolve`](Self::resolve) fills defaults and caps the width, while
-		 *     [`resolve_optional_bounds`](Self::resolve_optional_bounds) leaves it unbounded.
+		 *     `resolve` fills defaults and caps the width, while
+		 *     `resolve_optional_bounds` leaves it unbounded.
 		 */
 		DateWindow: {
 			/**
@@ -14293,7 +14110,7 @@ export interface components {
 			by: string;
 			/**
 			 * Format: uuid
-			 * @description The [id](super::Finding::id) of the finding, withheld or disclosed in the same
+			 * @description The id of the finding, withheld or disclosed in the same
 			 *     certificate.
 			 */
 			id: string;
@@ -14549,12 +14366,10 @@ export interface components {
 		 *     read them before handing it over.
 		 *
 		 *     Each part can be checked against what it describes: the
-		 *     [document](Self::document)'s digests against the files, each
-		 *     [policy](Self::policies)'s digest against the policy, and the
-		 *     [redaction](Self::redaction)'s report digest against the stored
-		 *     [`AppliedReport`].
-		 *
-		 *     [`AppliedReport`]: elide::report::AppliedReport
+		 *     document's digests against the files, each
+		 *     policy's digest against the policy, and the
+		 *     redaction's report digest against the stored
+		 *     `AppliedReport`.
 		 */
 		DocumentCertificate: {
 			/**
@@ -14591,7 +14406,7 @@ export interface components {
 		 * @description What a caller asserts about the document being processed.
 		 *
 		 *     Everything defaults to empty, so a caller asserting nothing
-		 *     passes [`DocumentContext::default`] and lets the recognizers use
+		 *     passes `DocumentContext::default` and lets the recognizers use
 		 *     their own defaults.
 		 */
 		DocumentContext: {
@@ -14619,7 +14434,7 @@ export interface components {
 			 * @description Free-form request context: document tags, request purpose, and
 			 *     output audience.
 			 *
-			 *     See elide's [`ScopeMetadata`].
+			 *     See elide's `ScopeMetadata`.
 			 */
 			metadata?: components["schemas"]["ScopeMetadata"];
 		};
@@ -14683,10 +14498,8 @@ export interface components {
 		 *     The resolution PDF pages are rendered at, for OCR and for flattening.
 		 *
 		 *     PDF coordinates are in points (1 pt = 1/72 in), so
-		 *     [`scale_factor`] gives the multiplier from points to
+		 *     `scale_factor` gives the multiplier from points to
 		 *     pixels at this resolution.
-		 *
-		 *     [`scale_factor`]: Self::scale_factor
 		 */
 		Dpi: number;
 		/**
@@ -14695,9 +14508,7 @@ export interface components {
 		 *
 		 *     The entity is kept, so the trail says why it is missing, but redaction
 		 *     leaves it alone unless a reviewer confirms it, see
-		 *     [`AuditLog::is_suppressed`].
-		 *
-		 *     [`AuditLog::is_suppressed`]: crate::audit::AuditLog::is_suppressed
+		 *     `AuditLog::is_suppressed`.
 		 */
 		Dropped: {
 			/** @description The layer that dropped it. */
@@ -14774,14 +14585,12 @@ export interface components {
 		EntityCoRef: string;
 		/**
 		 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
-		 *     that [`Error`] renders to at the response boundary.
+		 *     that `Error` renders to at the response boundary.
 		 *
-		 *     It carries no builder logic — [`Error`] is the type handlers construct and
+		 *     It carries no builder logic — `Error` is the type handlers construct and
 		 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
 		 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
 		 *     (`context` is logged, `status` sets the HTTP status line).
-		 *
-		 *     [`Error`]: crate::response::Error
 		 */
 		ErrorResponse: {
 			/** @description User-friendly error message safe for client display. */
@@ -14803,7 +14612,7 @@ export interface components {
 		/**
 		 * @description Request payload to export a caller-selected set of workspace files to a
 		 *     connection. Each is written as a new provider file, never overwriting a
-		 *     source. Mirrors [`ImportWorkspaceFiles`] on the export side.
+		 *     source. Mirrors `ImportWorkspaceFiles` on the export side.
 		 */
 		ExportWorkspaceFiles: {
 			/**
@@ -14868,7 +14677,7 @@ export interface components {
 			| "xlsx"
 			| "xml";
 		/**
-		 * @description A [`Freeform`](Attribution::Freeform) rationale: a policy label, no
+		 * @description A `Freeform` rationale: a policy label, no
 		 *     citation.
 		 *
 		 *     It may carry a human description too.
@@ -14882,7 +14691,7 @@ export interface components {
 		/**
 		 * @description Typed credentials for Google Cloud Storage.
 		 *
-		 *     Secret fields are masked in the [`Debug`] output. Serialization exists only
+		 *     Secret fields are masked in the `Debug` output. Serialization exists only
 		 *     to persist the credentials encrypted at rest; they are never returned in API
 		 *     responses.
 		 */
@@ -14901,9 +14710,9 @@ export interface components {
 		/**
 		 * @description Which operator to apply to Article 9 special-category entities.
 		 *
-		 *     - [`Erase`](Self::Erase): the default no-lawful-basis posture.
+		 *     - `Erase`: the default no-lawful-basis posture.
 		 *       Every match is removed.
-		 *     - [`Pseudonymize`](Self::Pseudonymize): identity-preserving
+		 *     - `Pseudonymize`: identity-preserving
 		 *       surrogate. Suitable when an Article 9(2) carve-out
 		 *       (explicit consent, employment law, public-health public
 		 *       interest, ...) authorizes retention and downstream
@@ -14918,9 +14727,9 @@ export interface components {
 		 *     Three tiers, each strictly widening the previous one so a
 		 *     caller upgrading through the tiers never loses coverage:
 		 *
-		 *     - [`Article9`](Self::Article9): the nine Article 9(1)
+		 *     - `Article9`: the nine Article 9(1)
 		 *       special categories only. The default.
-		 *     - [`Article9WithReidHardening`](Self::Article9WithReidHardening) -
+		 *     - `Article9WithReidHardening` -
 		 *       Article 9 plus the quasi-identifiers that carry the most join
 		 *       risk against public datasets: `date_of_birth`, `postal_code`,
 		 *       and `gender` (the combination that re-identifies most of a
@@ -14933,7 +14742,7 @@ export interface components {
 		 *       the caller's own data and adversary, so no fixed label list
 		 *       can satisfy it. Callers whose threat model reaches wider
 		 *       extend the policy after building it.
-		 *     - [`Article9And10`](Self::Article9And10): Article 9 + Recital
+		 *     - `Article9And10`: Article 9 + Recital
 		 *       26 hardening + Article 10's criminal-justice labels
 		 *       (`criminal_record`, `criminal_charge`, `judicial_narrative`).
 		 *       Article 10 governs "personal data relating to criminal
@@ -14998,8 +14807,8 @@ export interface components {
 		 *
 		 *     An item is named by what it is, never by the format that carries it: EXIF,
 		 *     a PDF's `/Info`, an ID3 tag, and an HTML `<meta>` field are all
-		 *     [`Properties`](Self::Properties). Every item belongs to exactly one
-		 *     [`HiddenContentKind`], its [`kind`](Self::kind).
+		 *     `Properties`. Every item belongs to exactly one
+		 *     `HiddenContentKind`, its `kind`.
 		 */
 		HiddenContent:
 			| "properties"
@@ -15047,10 +14856,10 @@ export interface components {
 					remove_all: components["schemas"]["RemoveAll"];
 			  };
 		/**
-		 * @description The kind of a [`HiddenContent`] item, for choosing what to do with it.
+		 * @description The kind of a `HiddenContent` item, for choosing what to do with it.
 		 *
-		 *     [`Metadata`](Self::Metadata) and [`Collaboration`](Self::Collaboration) are
-		 *     what a [`HiddenContentPolicy`] chooses for; every other kind is always
+		 *     `Metadata` and `Collaboration` are
+		 *     what a `HiddenContentPolicy` chooses for; every other kind is always
 		 *     stripped.
 		 */
 		HiddenContentKind:
@@ -15072,9 +14881,9 @@ export interface components {
 		 *     sees exactly what will ship. Only two kinds of hidden content are a choice,
 		 *     because only for these do reasonable callers want different outcomes:
 		 *
-		 *     - [`metadata`](Self::metadata): document properties, EXIF and XMP, audio
+		 *     - `metadata`: document properties, EXIF and XMP, audio
 		 *       tags, HTML `<meta>` fields;
-		 *     - [`collaboration`](Self::collaboration): comments, tracked revisions,
+		 *     - `collaboration`: comments, tracked revisions,
 		 *       annotations.
 		 *
 		 *     Everything else hidden is handled the same way whatever the policy:
@@ -15093,12 +14902,12 @@ export interface components {
 			/**
 			 * @description What to do with collaboration content.
 			 *
-			 *     [`KeepOnlyEssential`](Disposition::KeepOnlyEssential) produces the final
+			 *     `KeepOnlyEssential` produces the final
 			 *     visible document: tracked insertions are accepted (their text kept),
 			 *     tracked deletions applied, and comments and annotations dropped with
-			 *     their authors. [`ScanAsContent`](Disposition::ScanAsContent) keeps them
+			 *     their authors. `ScanAsContent` keeps them
 			 *     and detects in their text like body text.
-			 *     [`FlagEverything`](Disposition::FlagEverything) also makes each
+			 *     `FlagEverything` also makes each
 			 *     comment, author, and tracked deletion an entity of its own.
 			 * @default keep_only_essential
 			 */
@@ -15106,13 +14915,13 @@ export interface components {
 			/**
 			 * @description What to do with document metadata.
 			 *
-			 *     [`KeepOnlyEssential`](Disposition::KeepOnlyEssential) keeps only the
+			 *     `KeepOnlyEssential` keeps only the
 			 *     fields the format needs to render correctly (an image's orientation and
 			 *     colour profile, an HTML page's character set).
-			 *     [`ScanAsContent`](Disposition::ScanAsContent) keeps the fields the
+			 *     `ScanAsContent` keeps the fields the
 			 *     format labels (a location, an author, a device) and strips the rest;
 			 *     each labelled field is an entity when the request's catalog declares its
-			 *     label. [`FlagEverything`](Disposition::FlagEverything) makes every
+			 *     label. `FlagEverything` makes every
 			 *     labelled field an entity.
 			 * @default keep_only_essential
 			 */
@@ -15125,13 +14934,13 @@ export interface components {
 		 *     them; HHS OCR's 2012 guidance doesn't narrow it either. In
 		 *     practice, covered entities and de-ID vendors treat bank
 		 *     accounts, IBANs, and payment cards as the core §(J) set -
-		 *     [`Standard`](Self::Standard). Cryptocurrency wallet addresses
+		 *     `Standard`. Cryptocurrency wallet addresses
 		 *     are the newer case: they identify a specific holder's account
 		 *     by function, and the §(R) catch-all pulls in "any other unique
 		 *     identifying number, characteristic, or code" tied to an
 		 *     individual, which arguably captures them. Deployments where
 		 *     crypto addresses can appear in patient-facing artifacts pick
-		 *     [`Extended`](Self::Extended); deployments where they can't
+		 *     `Extended`; deployments where they can't
 		 *     stay on `Standard`.
 		 *
 		 *     The compliant posture for anything account-shaped is
@@ -15146,16 +14955,16 @@ export interface components {
 		 *
 		 *     The tradeoff is analytic yield vs. downstream constraint:
 		 *
-		 *     - [`SafeHarbor`](Self::SafeHarbor): strips all eighteen
+		 *     - `SafeHarbor`: strips all eighteen
 		 *       identifier categories. No Data Use Agreement or statistician
 		 *       required, but dates, coarse geography, and ages ≥ 90 all
 		 *       disappear or collapse.
-		 *     - [`LimitedDataSet`](Self::LimitedDataSet): narrower
+		 *     - `LimitedDataSet`: narrower
 		 *       subtraction (§164.514(e)(2)) that keeps dates, town/city,
 		 *       state, ZIP, and ages verbatim. Suitable for research and
 		 *       public-health handoffs *only when* a Data Use Agreement
 		 *       governs the recipient's use.
-		 *     - [`ExpertDetermination`](Self::ExpertDetermination) -
+		 *     - `ExpertDetermination` -
 		 *       starting scaffold for §164.514(b)(1). Same label set as
 		 *       Safe Harbor with pseudonymization as the default terminal
 		 *       (identity-preserving across mentions). **Does not certify
@@ -15182,7 +14991,7 @@ export interface components {
 		/**
 		 * @description Path parameters for a provider-scoped identity operation: signing in with,
 		 *     re-authenticating with, linking, or unlinking a provider. Named identically to
-		 *     the stored [`IdentityProvider`], so the API and the account's identities name
+		 *     the stored `IdentityProvider`, so the API and the account's identities name
 		 *     each provider the same way.
 		 */
 		IdentityPathParams: {
@@ -15192,11 +15001,9 @@ export interface components {
 		/**
 		 * @description How an account authenticates.
 		 *
-		 *     Corresponds to the `IDENTITY_PROVIDER` `PostgreSQL` enum. [`Password`] is a
+		 *     Corresponds to the `IDENTITY_PROVIDER` `PostgreSQL` enum. `Password` is a
 		 *     locally-held Argon2 secret; the rest are external OIDC providers keyed by
 		 *     the provider's subject claim.
-		 *
-		 *     [`Password`]: Self::Password
 		 */
 		IdentityProvider: "password" | "google" | "microsoft";
 		/**
@@ -15240,31 +15047,23 @@ export interface components {
 		 *
 		 *     It records the effect on confidence and its tamper-evident links.
 		 *
-		 *     Events are recorded on an entity's [`AuditLog`], forming the full audit
+		 *     Events are recorded on an entity's `AuditLog`, forming the full audit
 		 *     trail of its life: each recognizer that found it, the fusion that
 		 *     joined them, any score calibration, and the redaction that hid it. The
 		 *     uniform spine (resulting score, when) is the same for every event; the
-		 *     [`kind`] carries the event-specific detail, who acted (read whatever the
-		 *     kind with [`actor`]), *and* the explanation of why the event happened.
+		 *     `kind` carries the event-specific detail, who acted (read whatever the
+		 *     kind with `actor`), *and* the explanation of why the event happened.
 		 *
-		 *     Each event links to its [`parents`] by their [`hash`]: an origin event (a
+		 *     Each event links to its `parents` by their `hash`: an origin event (a
 		 *     recognition or a reviewer's inclusion) has no parents, a normal step has
-		 *     one, and a [fusion](crate::entity::Entity::fuse) has several. Its own
-		 *     [`hash`] folds the payload together with the parents' hashes, so altering
-		 *     any event breaks every event downstream of it: [`AuditLog::verify`] walks
+		 *     one, and a fusion has several. Its own
+		 *     `hash` folds the payload together with the parents' hashes, so altering
+		 *     any event breaks every event downstream of it: `AuditLog::verify` walks
 		 *     the DAG and reports the first break.
 		 *
-		 *     `entity.confidence` always equals the [`confidence`] of the most recent
+		 *     `entity.confidence` always equals the `confidence` of the most recent
 		 *     event. The confidence *flowing in* is not stored: it is the parents'
-		 *     [`confidence`], recovered from the DAG.
-		 *
-		 *     [`AuditLog`]: crate::audit::AuditLog
-		 *     [`AuditLog::verify`]: crate::audit::AuditLog::verify
-		 *     [`kind`]: AuditEvent::kind
-		 *     [`actor`]: AuditEvent::actor
-		 *     [`parents`]: AuditEvent::parents
-		 *     [`hash`]: AuditEvent::hash
-		 *     [`confidence`]: AuditEvent::confidence
+		 *     `confidence`, recovered from the DAG.
 		 */
 		ImageAuditEvent: {
 			/**
@@ -15274,13 +15073,11 @@ export interface components {
 			confidence: components["schemas"]["Confidence"];
 			/**
 			 * @description This event's hash, over its payload and its parents' hashes. Assigned by
-			 *     [`AuditLog`] when the event is recorded; read it through
-			 *     [`hash`](Self::hash). Recomputing it is how the DAG is verified.
+			 *     `AuditLog` when the event is recorded; read it through
+			 *     `hash`. Recomputing it is how the DAG is verified.
 			 *
-			 *     Not publicly settable: only [`AuditLog`] assigns it, so a caller cannot
+			 *     Not publicly settable: only `AuditLog` assigns it, so a caller cannot
 			 *     forge a self-consistent event outside the recording path.
-			 *
-			 *     [`AuditLog`]: crate::audit::AuditLog
 			 */
 			hash: components["schemas"]["AuditHash"];
 			/**
@@ -15290,27 +15087,23 @@ export interface components {
 			kind: components["schemas"]["ImageAuditKind"];
 			/**
 			 * @description The events this one follows, by their hash. Empty for an origin event, one
-			 *     entry for a normal step, several for a fusion. Assigned by [`AuditLog`]
-			 *     when the event is recorded; read it through [`parents`](Self::parents).
+			 *     entry for a normal step, several for a fusion. Assigned by `AuditLog`
+			 *     when the event is recorded; read it through `parents`.
 			 *
 			 *     Not publicly settable: the links are the tamper-evident structure, so
-			 *     only [`AuditLog::record`] / [`AuditLog::record_fusion`] assign them.
-			 *
-			 *     [`AuditLog`]: crate::audit::AuditLog
-			 *     [`AuditLog::record`]: crate::audit::AuditLog::record
-			 *     [`AuditLog::record_fusion`]: crate::audit::AuditLog::record_fusion
+			 *     only `AuditLog::record` / `AuditLog::record_fusion` assign them.
 			 */
 			parents: components["schemas"]["AuditHash"][];
 			/** @description When the event happened (UTC). */
 			timestamp: string;
 		};
 		/**
-		 * @description What kind of [`AuditEvent`] happened, with its event-specific detail.
+		 * @description What kind of `AuditEvent` happened, with its event-specific detail.
 		 *
 		 *     It also carries the rationale for why it happened.
 		 *
 		 *     A thin tagged union: each variant wraps one payload struct (e.g.
-		 *     [`Redacted`], [`Selected`], [`Manual`]) that owns that kind's fields, its
+		 *     `Redacted`, `Selected`, `Manual`) that owns that kind's fields, its
 		 *     docs, and how it folds into the audit hash. Match on a variant to reach its
 		 *     payload:
 		 *
@@ -15325,13 +15118,8 @@ export interface components {
 		 *     ```
 		 *
 		 *     `#[non_exhaustive]`: new event kinds can be added compatibly. The
-		 *     recognition kinds ([`Pattern`], [`Model`]) carry the matched [`Location`];
+		 *     recognition kinds (`Pattern`, `Model`) carry the matched `Location`;
 		 *     the rest carry their own data.
-		 *
-		 *     [`AuditEvent`]: super::AuditEvent
-		 *     [`Pattern`]: AuditKind::Pattern
-		 *     [`Model`]: AuditKind::Model
-		 *     [`Location`]: Modality::Location
 		 */
 		ImageAuditKind:
 			| {
@@ -15405,9 +15193,9 @@ export interface components {
 					kind: "annotated";
 			  };
 		/**
-		 * @description An [`Entity`]'s full audit trail, as a tamper-evident DAG of events.
+		 * @description An `Entity`'s full audit trail, as a tamper-evident DAG of events.
 		 *
-		 *     It holds every [`AuditEvent`] in the entity's life.
+		 *     It holds every `AuditEvent` in the entity's life.
 		 *
 		 *     Where Presidio keeps a shallow, optional, per-stage explanation that is
 		 *     stripped by default, an `AuditLog` is always present and records the
@@ -15418,7 +15206,7 @@ export interface components {
 		 *
 		 *     The events form a **directed acyclic graph**, not a flat list. A recognizer
 		 *     records an origin event (no parents); each later step links to the event it
-		 *     follows; and a [fusion](crate::entity::Entity::fuse) links to *several* parents at
+		 *     follows; and a fusion links to *several* parents at
 		 *     once: the heads of the trails it combines. This is the true shape of a
 		 *     deduplicated entity: two recognizers are siblings, then a fusion joins them.
 		 *     The events are stored in the order they were recorded, which is a
@@ -15427,19 +15215,13 @@ export interface components {
 		 *
 		 *     Two chains ride the DAG's edges:
 		 *
-		 *     - a **confidence chain**, where each event's [`confidence`] is the entity's
+		 *     - a **confidence chain**, where each event's `confidence` is the entity's
 		 *       effective score after it; the score flowing *in* is its parents'
-		 *       confidence, so [`final_confidence`] and the full history are recoverable;
-		 *     - a **hash chain**, where each event's [`hash`] folds its payload together
+		 *       confidence, so `final_confidence` and the full history are recoverable;
+		 *     - a **hash chain**, where each event's `hash` folds its payload together
 		 *       with its parents' hashes, so any edit, reorder, insertion, or deletion of
-		 *       an earlier event breaks every event downstream. [`verify`] walks the DAG
+		 *       an earlier event breaks every event downstream. `verify` walks the DAG
 		 *       and reports the first break.
-		 *
-		 *     [`Entity`]: crate::entity::Entity
-		 *     [`confidence`]: AuditEvent::confidence
-		 *     [`hash`]: AuditEvent::hash
-		 *     [`final_confidence`]: Self::final_confidence
-		 *     [`verify`]: Self::verify
 		 */
 		ImageAuditLog: components["schemas"]["ImageAuditEvent"][];
 		/**
@@ -15465,21 +15247,17 @@ export interface components {
 					 *     itself, not to a nested one.
 					 *
 					 *     Text makes that a choice between two shapes. A caller with a
-					 *     decoded offset sends a [`Detected`] location, which always
+					 *     decoded offset sends a `Detected` location, which always
 					 *     carries a span; one holding only raw file bytes or a
 					 *     rendered region — a reviewer selecting text in a PDF, say —
-					 *     sends a [`Marked`] one, which carries no span and is
+					 *     sends a `Marked` one, which carries no span and is
 					 *     reverse-resolved by the engine. A location carrying neither a
 					 *     span nor an anchor is unrepresentable, so there is no
 					 *     names-nothing case to handle — a zero-length span is still a
-					 *     span, and still reports [`is_empty`].
+					 *     span, and still reports `is_empty`.
 					 *
 					 *     The other three media have no such choice: their
 					 *     coordinates are the only way in.
-					 *
-					 *     [`Detected`]: elide::modality::text::Detected
-					 *     [`Marked`]: elide::modality::text::Marked
-					 *     [`is_empty`]: elide::modality::text::TextLocation::is_empty
 					 */
 					location: components["schemas"]["ImageLocation"];
 					/**
@@ -15549,15 +15327,15 @@ export interface components {
 		/**
 		 * @description A detected piece of sensitive information, located in its modality.
 		 *
-		 *     Generic over the [`Modality`] `M`, which is what makes the model
+		 *     Generic over the `Modality` `M`, which is what makes the model
 		 *     multimodal: a text pipeline yields `Entity<Text>`, an audio pipeline
 		 *     `Entity<Audio>`, and so on. The entity's location is the modality's
-		 *     [`Location`] type, `M::Location`.
+		 *     `Location` type, `M::Location`.
 		 *
 		 *     # The entity is its trail
 		 *
-		 *     Everything an entity says is what its [`audit`] trail records, read along
-		 *     the trail's [line](AuditLog::line) from its origin to its tip: its label,
+		 *     Everything an entity says is what its `audit` trail records, read along
+		 *     the trail's line from its origin to its tip: its label,
 		 *     location, and confidence, where it matched in the recognized text, its
 		 *     language and coreference cluster, whether detection dropped it or a
 		 *     reviewer suppressed it, and the operator picked and applied. The fields are that reading, kept as it
@@ -15565,17 +15343,11 @@ export interface components {
 		 *     back whose fields disagree with its trail is refused.
 		 *
 		 *     A recognizer emits an entity started by a single recognition
-		 *     [`AuditEvent`] (its own finding). When several recognizers find the same
+		 *     `AuditEvent` (its own finding). When several recognizers find the same
 		 *     thing, a fusion step (in `elide-detection`) combines their entities into
-		 *     one: the survivor's [`location`] and [`confidence`] are the *fused*
+		 *     one: the survivor's `location` and `confidence` are the *fused*
 		 *     values, and every contributing recognition event, plus a fusion event, is
 		 *     retained in its audit trail.
-		 *
-		 *     [`Location`]: Modality::Location
-		 *     [`AuditEvent`]: crate::audit::AuditEvent
-		 *     [`audit`]: Entity::audit
-		 *     [`location`]: Entity::location
-		 *     [`confidence`]: Entity::confidence
 		 */
 		ImageEntity: {
 			audit: components["schemas"]["ImageAuditLog"];
@@ -15586,7 +15358,7 @@ export interface components {
 			confidence: components["schemas"]["Confidence"];
 			/**
 			 * @description Coreference identifier, if a recognizer resolved this entity as one
-			 *     mention of a cluster. Entities sharing an [`EntityCoRef`] denote the
+			 *     mention of a cluster. Entities sharing an `EntityCoRef` denote the
 			 *     same real-world thing.
 			 */
 			coref?: components["schemas"]["EntityCoRef"];
@@ -15594,7 +15366,7 @@ export interface components {
 			id: string;
 			/**
 			 * @description What kind of sensitive information this is (resolved via a
-			 *     [`LabelCatalog`](super::LabelCatalog)).
+			 *     `LabelCatalog`).
 			 */
 			label: components["schemas"]["LabelRef"];
 			/**
@@ -15625,7 +15397,7 @@ export interface components {
 		 *     author, a tracked deletion) was made a redaction subject of `label` at
 		 *     `location`, with its kind in `content`, by the stream that decoded it.
 		 *
-		 *     Distinct from [`Pattern`]/[`Model`] because a flagged item is not *matched*
+		 *     Distinct from `Pattern`/`Model` because a flagged item is not *matched*
 		 *     out of free content: the format names it, and it is simply present. There
 		 *     is nothing probabilistic to weigh, so the entity carries it as its own event
 		 *     kind rather than pretending a pattern fired.
@@ -15633,7 +15405,7 @@ export interface components {
 		ImageFlagged: {
 			/**
 			 * @description The kind of hidden content the item is, whose
-			 *     [`Disposition`](crate::redaction::Disposition) flagged it.
+			 *     `Disposition` flagged it.
 			 */
 			content: components["schemas"]["HiddenContentKind"];
 			/** @description The stream that flagged the item, named after its format. */
@@ -15689,8 +15461,8 @@ export interface components {
 		/**
 		 * @description A region of an image: a bounding box, optionally a tighter polygon.
 		 *
-		 *     An axis-aligned [`BoundingBox`] in pixel coordinates locates the
-		 *     region; an optional [`Polygon`] captures a rotated or quadrilateral
+		 *     An axis-aligned `BoundingBox` in pixel coordinates locates the
+		 *     region; an optional `Polygon` captures a rotated or quadrilateral
 		 *     shape when the source produced one (OCR engines that emit 4-point
 		 *     polygons), and an optional page number addresses multi-page documents.
 		 */
@@ -15712,7 +15484,7 @@ export interface components {
 		 * @description A reviewer's decision to suppress, confirm, relabel, or relocate an entity.
 		 *
 		 *     Its provenance is a person's decision, not a recognizer's, so the trail
-		 *     records who made it, what it set, and *why* (an [`Attribution`], when
+		 *     records who made it, what it set, and *why* (an `Attribution`, when
 		 *     supplied).
 		 */
 		ImageManual: {
@@ -15777,7 +15549,7 @@ export interface components {
 		 * @description Detail of a pattern or dictionary recognition: what, where, and by which
 		 *     rule.
 		 *
-		 *     The [`PatternRule`] in `rule` of the `recognizer` matched `label` at
+		 *     The `PatternRule` in `rule` of the `recognizer` matched `label` at
 		 *     `location`.
 		 */
 		ImagePattern: {
@@ -15798,28 +15570,25 @@ export interface components {
 			rule: components["schemas"]["PatternRule"];
 		};
 		/**
-		 * @description The redaction *execution*: the entity was hidden as a [`Selected`] event
+		 * @description The redaction *execution*: the entity was hidden as a `Selected` event
 		 *     decided.
 		 *
 		 *     It records how much what the operator wrote leaks, and where it wrote.
 		 *
 		 *     It names that selection event by its hash, so which operator ran and why
-		 *     are read from the decision itself, see [`AuditLog::applied_selection`]. Its
+		 *     are read from the decision itself, see `AuditLog::applied_selection`. Its
 		 *     own leak profile is the treatment that ran, which can leak less than the
-		 *     decision's when the operator has a fallback. [`AuditLog::verify`] checks the link names
+		 *     decision's when the operator has a fallback. `AuditLog::verify` checks the link names
 		 *     an earlier selection event on the same trail. `location` is where the
 		 *     operator wrote: the entity's location, with a mark resolved to the span it
 		 *     covers.
-		 *
-		 *     [`AuditLog::applied_selection`]: crate::audit::AuditLog::applied_selection
-		 *     [`AuditLog::verify`]: crate::audit::AuditLog::verify
 		 */
 		ImageRedacted: {
 			/** @description How much what the operator wrote leaks about the original. */
 			leak_profile: components["schemas"]["LeakProfile"];
 			/** @description Where the operator wrote. */
 			location: components["schemas"]["ImageLocation"];
-			/** @description The hash of the [`Selected`] event this redaction applied. */
+			/** @description The hash of the `Selected` event this redaction applied. */
 			selection: components["schemas"]["AuditHash"];
 		};
 		/** @description Operator spec a `redact` image rule carries. */
@@ -15868,11 +15637,9 @@ export interface components {
 		/** @description A context keyword near the entity lifted its confidence. */
 		ImageRefined: {
 			/**
-			 * @description The located [`Hint`] the keyword fired from, when the match came from an
+			 * @description The located `Hint` the keyword fired from, when the match came from an
 			 *     out-of-band hint (a column header, a key) rather than the in-text word
 			 *     window. `None` for an in-text-window match.
-			 *
-			 *     [`Hint`]: crate::modality::Hint
 			 */
 			hint?: components["schemas"]["ImageHint"];
 			/** @description Keyword that fired the boost. */
@@ -15880,10 +15647,8 @@ export interface components {
 			/**
 			 * @description Where the boosting keyword sits in the medium. For a hint match this
 			 *     mirrors the hint's own location; for an in-text-window match it is the
-			 *     keyword resolved through the modality's [`locate`]. `None` when the
+			 *     keyword resolved through the modality's `locate`. `None` when the
 			 *     keyword's stream range could not be placed.
-			 *
-			 *     [`locate`]: crate::modality::TextRecognizable::locate
 			 */
 			location?: components["schemas"]["ImageLocation"];
 			/** @description The recognizer whose context keyword fired. */
@@ -15998,43 +15763,38 @@ export interface components {
 		/**
 		 * @description A kind of sensitive information: its id, names, category, and tags.
 		 *
-		 *     A stable [`id`], per-language [`LabelLocale`]s, an optional [`category`],
+		 *     A stable `id`, per-language `LabelLocale`s, an optional `category`,
 		 *     and zero or more tags.
 		 *
 		 *     # Identity
 		 *
-		 *     Labels are identified by [`id`], a stable lowercase `snake_case`
+		 *     Labels are identified by `id`, a stable lowercase `snake_case`
 		 *     string (`"phone_number"`), never localized, and the catalog key that a
-		 *     [`LabelRef`] resolves through. Selectors match by id. Derived equality
+		 *     `LabelRef` resolves through. Selectors match by id. Derived equality
 		 *     is *structural*: two labels with the same id but different
-		 *     localizations or tags are not `==`; compare [`id`] for identity.
+		 *     localizations or tags are not `==`; compare `id` for identity.
 		 *
 		 *     # Localization
 		 *
-		 *     The display name and description are localized per [`LanguageTag`].
+		 *     The display name and description are localized per `LanguageTag`.
 		 *     English (`"en"`) is required at construction and is the fallback when a
-		 *     requested locale is absent, so [`localization`] always returns some
+		 *     requested locale is absent, so `localization` always returns some
 		 *     text, NER and LLM read the analysis language's name and description to
 		 *     prompt the model, keyed by the stable id.
 		 *
 		 *     # Category and tags
 		 *
-		 *     [`category`] is the single coarse group a label belongs to (`financial`,
+		 *     `category` is the single coarse group a label belongs to (`financial`,
 		 *     `health`, `identity`, …), for organizing detected entities by kind: a
 		 *     consumer groups a redaction audit into sections by it. It is an open,
 		 *     lowercase `snake_case` id, so a custom label can define its own. Built-in
 		 *     labels ship with one; a custom label has none unless set.
 		 *
-		 *     [`tags`] is a free-form list of *cross-cutting* markers a policy selector
+		 *     `tags` is a free-form list of *cross-cutting* markers a policy selector
 		 *     matches against, sensitivity flags a label may carry several of (`pii`,
 		 *     `phi`, `pci`, `sad`, `secret`). Distinct from the category: a label has at
 		 *     most one category but any number of tags. Custom labels can ship with zero
 		 *     of either.
-		 *
-		 *     [`id`]: Label::id
-		 *     [`localization`]: Label::localization
-		 *     [`category`]: Label::category
-		 *     [`tags`]: Label::tags
 		 */
 		Label: {
 			category?: string;
@@ -16043,21 +15803,19 @@ export interface components {
 			tags: string[];
 		};
 		/**
-		 * @description A registry of [`Label`]s keyed by id: the entity types a call detects.
+		 * @description A registry of `Label`s keyed by id: the entity types a call detects.
 		 *
 		 *     Holds the authoritative definitions (localized names + descriptions)
 		 *     for a run, and iterates them in id order, so a prompt or request built
 		 *     from it is the same on every run.
-		 *     A [`LabelRef`] carried on a detection or entity is resolved back to
-		 *     its full [`Label`] with [`get`].
-		 *
-		 *     [`get`]: LabelCatalog::get
+		 *     A `LabelRef` carried on a detection or entity is resolved back to
+		 *     its full `Label` with `get`.
 		 */
 		LabelCatalog: {
 			[key: string]: components["schemas"]["Label"];
 		};
 		/**
-		 * @description One entry inside a [`RuleDispatch::Table`]: a label and its
+		 * @description One entry inside a `RuleDispatch::Table`: a label and its
 		 *     per-modality operators.
 		 *
 		 *     Kept as a named struct rather than a `(LabelRef, ModalityRedactions)`
@@ -16094,21 +15852,18 @@ export interface components {
 			name: string;
 		};
 		/**
-		 * @description A lightweight reference to a [`Label`] by id, resolved through a catalog.
+		 * @description A lightweight reference to a `Label` by id, resolved through a catalog.
 		 *
 		 *     This is what detections and entities hold: cloning is cheap (short
-		 *     ids inline into the [`HipStr`]), and the full [`Label`], with its
+		 *     ids inline into the `HipStr`), and the full `Label`, with its
 		 *     localized names and descriptions, is resolved on demand from a
-		 *     [`LabelCatalog`].
+		 *     `LabelCatalog`.
 		 *
 		 *     Ordered by id, and displayed as its id.
-		 *
-		 *     [`Label`]: crate::entity::Label
-		 *     [`LabelCatalog`]: crate::entity::LabelCatalog
 		 */
 		LabelRef: string;
 		/**
-		 * @description A named set of labels a [`Policy`] detects and its rules can target
+		 * @description A named set of labels a `Policy` detects and its rules can target
 		 *     by name.
 		 *
 		 *     Scopes live on the policy that declares them and are visible
@@ -16124,8 +15879,6 @@ export interface components {
 		 *
 		 *     **Unknown scope names error at request validation**, not at
 		 *     apply time. A typo doesn't silently underfire.
-		 *
-		 *     [`Policy`]: super::Policy
 		 */
 		LabelScope: {
 			/**
@@ -16148,21 +15901,19 @@ export interface components {
 			 */
 			labels: components["schemas"]["LabelRef"][];
 			/**
-			 * @description Stable name a [`Predicate::LabelInScope`] references.
+			 * @description Stable name a `Predicate::LabelInScope` references.
 			 *
 			 *     Free-form; a policy layer picks the vocabulary. Recommend
 			 *     snake_case identifiers (`hipaa_safe_harbor`,
 			 *     `gdpr_article_9`): they read cleanly in audit provenance.
-			 *
-			 *     [`Predicate::LabelInScope`]: crate::policy::Predicate::LabelInScope
 			 */
 			name: string;
 		};
 		/**
-		 * @description A well-formed [BCP 47] language tag, such as `en`, `en-US`, or
+		 * @description A well-formed BCP 47 language tag, such as `en`, `en-US`, or
 		 *     `zh-Hant-HK`.
 		 *
-		 *     Wraps [`oxilangtag::LanguageTag`] over a [`HipStr`] backing store, so
+		 *     Wraps `oxilangtag::LanguageTag` over a `HipStr` backing store, so
 		 *     short tags (the overwhelming common case) stay inline without a heap
 		 *     allocation. Parsing validates the tag's structure up front, and
 		 *     deserializing parses the same way; the newtype therefore guarantees that
@@ -16170,27 +15921,22 @@ export interface components {
 		 *
 		 *     Used to record the language a recognizer is scoped to, or the
 		 *     detected language of a span of content.
-		 *
-		 *     [BCP 47]: https://www.rfc-editor.org/info/bcp47
 		 */
 		LanguageTag: string;
 		/**
 		 * @description An image's recognized text, laid out in space as located regions.
 		 *
-		 *     A flat, ordered list of [`LayoutRegion`]s (the recognized text runs in
-		 *     reading order). The flat [`text`], the regions joined by a space, is what a
-		 *     recognizer inspects; [`resolve`] maps a byte range of that text back to the
-		 *     [`ImageLocation`] it occupies, using the regions' boxes. Empty when the
+		 *     A flat, ordered list of `LayoutRegion`s (the recognized text runs in
+		 *     reading order). The flat `text`, the regions joined by a space, is what a
+		 *     recognizer inspects; `resolve` maps a byte range of that text back to the
+		 *     `ImageLocation` it occupies, using the regions' boxes. Empty when the
 		 *     backend recognized nothing.
-		 *
-		 *     [`text`]: Self::text
-		 *     [`resolve`]: Self::resolve
 		 */
 		Layout: {
 			/** @description Regions in reading order. */
 			regions: components["schemas"]["LayoutRegion"][];
 			/**
-			 * @description The regions' text joined by [`REGION_SEPARATOR`], cached so recognition
+			 * @description The regions' text joined by `REGION_SEPARATOR`, cached so recognition
 			 *     and byte-range resolution share one flat string.
 			 */
 			text: string;
@@ -16219,9 +15965,7 @@ export interface components {
 		 *
 		 *     Variants are ordered from most-leaky to least-leaky, so `Exposed <
 		 *     Recoverable < Partial < Irrecoverable`. Surfaced through
-		 *     [`Operator::leak_profile`] for policy authoring and audit reporting.
-		 *
-		 *     [`Operator::leak_profile`]: crate::redaction::Operator::leak_profile
+		 *     `Operator::leak_profile` for policy authoring and audit reporting.
 		 */
 		LeakProfile: "exposed" | "recoverable" | "partial" | "irrecoverable";
 		/** @description Query parameters for listing documents. */
@@ -16275,7 +16019,7 @@ export interface components {
 		 *
 		 *     The `provider` tag selects the variant and thereby the credential shape, so
 		 *     an `OpenAI` connection cannot carry Anthropic credentials. The key-bearing
-		 *     variants hold an [`AuthenticatedProvider`], which masks the key in `Debug`;
+		 *     variants hold an `AuthenticatedProvider`, which masks the key in `Debug`;
 		 *     serialization exists only to persist the config encrypted at rest, never to
 		 *     return it in API responses.
 		 */
@@ -16293,26 +16037,23 @@ export interface components {
 					provider: "anthropic";
 			  } & components["schemas"]["AuthenticatedProvider"]);
 		/**
-		 * @description A value localized per [`LanguageTag`], with an English-first fallback.
+		 * @description A value localized per `LanguageTag`, with an English-first fallback.
 		 *
 		 *     The reusable mechanism behind any text that varies by language: a
-		 *     [`Label`]'s display name and description, a redaction operator's bucket
+		 *     `Label`'s display name and description, a redaction operator's bucket
 		 *     label, and so on. English (`"en"`) is the conventional anchor,
-		 *     constructors seed it, and [`resolve`] falls back to it (then to any
+		 *     constructors seed it, and `resolve` falls back to it (then to any
 		 *     entry) when a requested locale is absent, so a caller that supplied
 		 *     English always gets *some* value.
 		 *
 		 *     Generic over the stored value `T`, so it carries a bare `HipStr`
 		 *     (a bucket label) or a richer struct (a label's name-plus-description)
 		 *     equally. It is a thin wrapper over a `HashMap<LanguageTag, T>`; the
-		 *     added value is the fallback policy in [`resolve`], kept in one place
+		 *     added value is the fallback policy in `resolve`, kept in one place
 		 *     rather than reimplemented at each use site.
 		 *
 		 *     Serialized as a map from tag to text, sorted by tag, so the same value
 		 *     always writes the same bytes and a digest over it holds.
-		 *
-		 *     [`Label`]: crate::entity::Label
-		 *     [`resolve`]: LocalizedText::resolve
 		 */
 		LocalizedText: {
 			[key: string]: components["schemas"]["LabelLocale"];
@@ -16332,7 +16073,7 @@ export interface components {
 		/**
 		 * @description A reviewer's mark with no decoded span, anchored to the whole location.
 		 *
-		 *     A mark on plain text gives a byte range, so it is a [`Detected::Inline`],
+		 *     A mark on plain text gives a byte range, so it is a `Detected::Inline`,
 		 *     not a `Marked`; hence no inline variant here.
 		 */
 		Marked:
@@ -16354,7 +16095,7 @@ export interface components {
 					rects: components["schemas"]["UnitBoundingBox"][];
 			  };
 		/**
-		 * @description What a [`CustomMatcher`] scans for: a regular expression or a list
+		 * @description What a `CustomMatcher` scans for: a regular expression or a list
 		 *     of terms.
 		 *
 		 *     An enum rather than two optional fields, so "neither supplied"
@@ -16424,31 +16165,23 @@ export interface components {
 		 *
 		 *     It records the effect on confidence and its tamper-evident links.
 		 *
-		 *     Events are recorded on an entity's [`AuditLog`], forming the full audit
+		 *     Events are recorded on an entity's `AuditLog`, forming the full audit
 		 *     trail of its life: each recognizer that found it, the fusion that
 		 *     joined them, any score calibration, and the redaction that hid it. The
 		 *     uniform spine (resulting score, when) is the same for every event; the
-		 *     [`kind`] carries the event-specific detail, who acted (read whatever the
-		 *     kind with [`actor`]), *and* the explanation of why the event happened.
+		 *     `kind` carries the event-specific detail, who acted (read whatever the
+		 *     kind with `actor`), *and* the explanation of why the event happened.
 		 *
-		 *     Each event links to its [`parents`] by their [`hash`]: an origin event (a
+		 *     Each event links to its `parents` by their `hash`: an origin event (a
 		 *     recognition or a reviewer's inclusion) has no parents, a normal step has
-		 *     one, and a [fusion](crate::entity::Entity::fuse) has several. Its own
-		 *     [`hash`] folds the payload together with the parents' hashes, so altering
-		 *     any event breaks every event downstream of it: [`AuditLog::verify`] walks
+		 *     one, and a fusion has several. Its own
+		 *     `hash` folds the payload together with the parents' hashes, so altering
+		 *     any event breaks every event downstream of it: `AuditLog::verify` walks
 		 *     the DAG and reports the first break.
 		 *
-		 *     `entity.confidence` always equals the [`confidence`] of the most recent
+		 *     `entity.confidence` always equals the `confidence` of the most recent
 		 *     event. The confidence *flowing in* is not stored: it is the parents'
-		 *     [`confidence`], recovered from the DAG.
-		 *
-		 *     [`AuditLog`]: crate::audit::AuditLog
-		 *     [`AuditLog::verify`]: crate::audit::AuditLog::verify
-		 *     [`kind`]: AuditEvent::kind
-		 *     [`actor`]: AuditEvent::actor
-		 *     [`parents`]: AuditEvent::parents
-		 *     [`hash`]: AuditEvent::hash
-		 *     [`confidence`]: AuditEvent::confidence
+		 *     `confidence`, recovered from the DAG.
 		 */
 		MetadataAuditEvent: {
 			/**
@@ -16458,13 +16191,11 @@ export interface components {
 			confidence: components["schemas"]["Confidence"];
 			/**
 			 * @description This event's hash, over its payload and its parents' hashes. Assigned by
-			 *     [`AuditLog`] when the event is recorded; read it through
-			 *     [`hash`](Self::hash). Recomputing it is how the DAG is verified.
+			 *     `AuditLog` when the event is recorded; read it through
+			 *     `hash`. Recomputing it is how the DAG is verified.
 			 *
-			 *     Not publicly settable: only [`AuditLog`] assigns it, so a caller cannot
+			 *     Not publicly settable: only `AuditLog` assigns it, so a caller cannot
 			 *     forge a self-consistent event outside the recording path.
-			 *
-			 *     [`AuditLog`]: crate::audit::AuditLog
 			 */
 			hash: components["schemas"]["AuditHash"];
 			/**
@@ -16474,27 +16205,23 @@ export interface components {
 			kind: components["schemas"]["MetadataAuditKind"];
 			/**
 			 * @description The events this one follows, by their hash. Empty for an origin event, one
-			 *     entry for a normal step, several for a fusion. Assigned by [`AuditLog`]
-			 *     when the event is recorded; read it through [`parents`](Self::parents).
+			 *     entry for a normal step, several for a fusion. Assigned by `AuditLog`
+			 *     when the event is recorded; read it through `parents`.
 			 *
 			 *     Not publicly settable: the links are the tamper-evident structure, so
-			 *     only [`AuditLog::record`] / [`AuditLog::record_fusion`] assign them.
-			 *
-			 *     [`AuditLog`]: crate::audit::AuditLog
-			 *     [`AuditLog::record`]: crate::audit::AuditLog::record
-			 *     [`AuditLog::record_fusion`]: crate::audit::AuditLog::record_fusion
+			 *     only `AuditLog::record` / `AuditLog::record_fusion` assign them.
 			 */
 			parents: components["schemas"]["AuditHash"][];
 			/** @description When the event happened (UTC). */
 			timestamp: string;
 		};
 		/**
-		 * @description What kind of [`AuditEvent`] happened, with its event-specific detail.
+		 * @description What kind of `AuditEvent` happened, with its event-specific detail.
 		 *
 		 *     It also carries the rationale for why it happened.
 		 *
 		 *     A thin tagged union: each variant wraps one payload struct (e.g.
-		 *     [`Redacted`], [`Selected`], [`Manual`]) that owns that kind's fields, its
+		 *     `Redacted`, `Selected`, `Manual`) that owns that kind's fields, its
 		 *     docs, and how it folds into the audit hash. Match on a variant to reach its
 		 *     payload:
 		 *
@@ -16509,13 +16236,8 @@ export interface components {
 		 *     ```
 		 *
 		 *     `#[non_exhaustive]`: new event kinds can be added compatibly. The
-		 *     recognition kinds ([`Pattern`], [`Model`]) carry the matched [`Location`];
+		 *     recognition kinds (`Pattern`, `Model`) carry the matched `Location`;
 		 *     the rest carry their own data.
-		 *
-		 *     [`AuditEvent`]: super::AuditEvent
-		 *     [`Pattern`]: AuditKind::Pattern
-		 *     [`Model`]: AuditKind::Model
-		 *     [`Location`]: Modality::Location
 		 */
 		MetadataAuditKind:
 			| {
@@ -16589,9 +16311,9 @@ export interface components {
 					kind: "annotated";
 			  };
 		/**
-		 * @description An [`Entity`]'s full audit trail, as a tamper-evident DAG of events.
+		 * @description An `Entity`'s full audit trail, as a tamper-evident DAG of events.
 		 *
-		 *     It holds every [`AuditEvent`] in the entity's life.
+		 *     It holds every `AuditEvent` in the entity's life.
 		 *
 		 *     Where Presidio keeps a shallow, optional, per-stage explanation that is
 		 *     stripped by default, an `AuditLog` is always present and records the
@@ -16602,7 +16324,7 @@ export interface components {
 		 *
 		 *     The events form a **directed acyclic graph**, not a flat list. A recognizer
 		 *     records an origin event (no parents); each later step links to the event it
-		 *     follows; and a [fusion](crate::entity::Entity::fuse) links to *several* parents at
+		 *     follows; and a fusion links to *several* parents at
 		 *     once: the heads of the trails it combines. This is the true shape of a
 		 *     deduplicated entity: two recognizers are siblings, then a fusion joins them.
 		 *     The events are stored in the order they were recorded, which is a
@@ -16611,33 +16333,27 @@ export interface components {
 		 *
 		 *     Two chains ride the DAG's edges:
 		 *
-		 *     - a **confidence chain**, where each event's [`confidence`] is the entity's
+		 *     - a **confidence chain**, where each event's `confidence` is the entity's
 		 *       effective score after it; the score flowing *in* is its parents'
-		 *       confidence, so [`final_confidence`] and the full history are recoverable;
-		 *     - a **hash chain**, where each event's [`hash`] folds its payload together
+		 *       confidence, so `final_confidence` and the full history are recoverable;
+		 *     - a **hash chain**, where each event's `hash` folds its payload together
 		 *       with its parents' hashes, so any edit, reorder, insertion, or deletion of
-		 *       an earlier event breaks every event downstream. [`verify`] walks the DAG
+		 *       an earlier event breaks every event downstream. `verify` walks the DAG
 		 *       and reports the first break.
-		 *
-		 *     [`Entity`]: crate::entity::Entity
-		 *     [`confidence`]: AuditEvent::confidence
-		 *     [`hash`]: AuditEvent::hash
-		 *     [`final_confidence`]: Self::final_confidence
-		 *     [`verify`]: Self::verify
 		 */
 		MetadataAuditLog: components["schemas"]["MetadataAuditEvent"][];
 		/**
 		 * @description A detected piece of sensitive information, located in its modality.
 		 *
-		 *     Generic over the [`Modality`] `M`, which is what makes the model
+		 *     Generic over the `Modality` `M`, which is what makes the model
 		 *     multimodal: a text pipeline yields `Entity<Text>`, an audio pipeline
 		 *     `Entity<Audio>`, and so on. The entity's location is the modality's
-		 *     [`Location`] type, `M::Location`.
+		 *     `Location` type, `M::Location`.
 		 *
 		 *     # The entity is its trail
 		 *
-		 *     Everything an entity says is what its [`audit`] trail records, read along
-		 *     the trail's [line](AuditLog::line) from its origin to its tip: its label,
+		 *     Everything an entity says is what its `audit` trail records, read along
+		 *     the trail's line from its origin to its tip: its label,
 		 *     location, and confidence, where it matched in the recognized text, its
 		 *     language and coreference cluster, whether detection dropped it or a
 		 *     reviewer suppressed it, and the operator picked and applied. The fields are that reading, kept as it
@@ -16645,17 +16361,11 @@ export interface components {
 		 *     back whose fields disagree with its trail is refused.
 		 *
 		 *     A recognizer emits an entity started by a single recognition
-		 *     [`AuditEvent`] (its own finding). When several recognizers find the same
+		 *     `AuditEvent` (its own finding). When several recognizers find the same
 		 *     thing, a fusion step (in `elide-detection`) combines their entities into
-		 *     one: the survivor's [`location`] and [`confidence`] are the *fused*
+		 *     one: the survivor's `location` and `confidence` are the *fused*
 		 *     values, and every contributing recognition event, plus a fusion event, is
 		 *     retained in its audit trail.
-		 *
-		 *     [`Location`]: Modality::Location
-		 *     [`AuditEvent`]: crate::audit::AuditEvent
-		 *     [`audit`]: Entity::audit
-		 *     [`location`]: Entity::location
-		 *     [`confidence`]: Entity::confidence
 		 */
 		MetadataEntity: {
 			audit: components["schemas"]["MetadataAuditLog"];
@@ -16666,7 +16376,7 @@ export interface components {
 			confidence: components["schemas"]["Confidence"];
 			/**
 			 * @description Coreference identifier, if a recognizer resolved this entity as one
-			 *     mention of a cluster. Entities sharing an [`EntityCoRef`] denote the
+			 *     mention of a cluster. Entities sharing an `EntityCoRef` denote the
 			 *     same real-world thing.
 			 */
 			coref?: components["schemas"]["EntityCoRef"];
@@ -16674,7 +16384,7 @@ export interface components {
 			id: string;
 			/**
 			 * @description What kind of sensitive information this is (resolved via a
-			 *     [`LabelCatalog`](super::LabelCatalog)).
+			 *     `LabelCatalog`).
 			 */
 			label: components["schemas"]["LabelRef"];
 			/**
@@ -16705,7 +16415,7 @@ export interface components {
 		 *     author, a tracked deletion) was made a redaction subject of `label` at
 		 *     `location`, with its kind in `content`, by the stream that decoded it.
 		 *
-		 *     Distinct from [`Pattern`]/[`Model`] because a flagged item is not *matched*
+		 *     Distinct from `Pattern`/`Model` because a flagged item is not *matched*
 		 *     out of free content: the format names it, and it is simply present. There
 		 *     is nothing probabilistic to weigh, so the entity carries it as its own event
 		 *     kind rather than pretending a pattern fired.
@@ -16713,7 +16423,7 @@ export interface components {
 		MetadataFlagged: {
 			/**
 			 * @description The kind of hidden content the item is, whose
-			 *     [`Disposition`](crate::redaction::Disposition) flagged it.
+			 *     `Disposition` flagged it.
 			 */
 			content: components["schemas"]["HiddenContentKind"];
 			/** @description The stream that flagged the item, named after its format. */
@@ -16772,8 +16482,8 @@ export interface components {
 		 *     The byte range narrows to part of the field's value.
 		 *
 		 *     The owning stream already says *which* scheme the field belongs to, so the
-		 *     location only needs the field's [`key`](Self::key) within it
-		 *     (`"GPSLatitude"`, `"modified"`). Without a [`span`](Self::span) it is the
+		 *     location only needs the field's `key` within it
+		 *     (`"GPSLatitude"`, `"modified"`). Without a `span` it is the
 		 *     whole field, what a format's label flags; with one it is that part of the
 		 *     value, what a recognizer found inside a free-text field.
 		 *
@@ -16793,7 +16503,7 @@ export interface components {
 		 * @description A reviewer's decision to suppress, confirm, relabel, or relocate an entity.
 		 *
 		 *     Its provenance is a person's decision, not a recognizer's, so the trail
-		 *     records who made it, what it set, and *why* (an [`Attribution`], when
+		 *     records who made it, what it set, and *why* (an `Attribution`, when
 		 *     supplied).
 		 */
 		MetadataManual: {
@@ -16858,7 +16568,7 @@ export interface components {
 		 * @description Detail of a pattern or dictionary recognition: what, where, and by which
 		 *     rule.
 		 *
-		 *     The [`PatternRule`] in `rule` of the `recognizer` matched `label` at
+		 *     The `PatternRule` in `rule` of the `recognizer` matched `label` at
 		 *     `location`.
 		 */
 		MetadataPattern: {
@@ -16879,38 +16589,33 @@ export interface components {
 			rule: components["schemas"]["PatternRule"];
 		};
 		/**
-		 * @description The redaction *execution*: the entity was hidden as a [`Selected`] event
+		 * @description The redaction *execution*: the entity was hidden as a `Selected` event
 		 *     decided.
 		 *
 		 *     It records how much what the operator wrote leaks, and where it wrote.
 		 *
 		 *     It names that selection event by its hash, so which operator ran and why
-		 *     are read from the decision itself, see [`AuditLog::applied_selection`]. Its
+		 *     are read from the decision itself, see `AuditLog::applied_selection`. Its
 		 *     own leak profile is the treatment that ran, which can leak less than the
-		 *     decision's when the operator has a fallback. [`AuditLog::verify`] checks the link names
+		 *     decision's when the operator has a fallback. `AuditLog::verify` checks the link names
 		 *     an earlier selection event on the same trail. `location` is where the
 		 *     operator wrote: the entity's location, with a mark resolved to the span it
 		 *     covers.
-		 *
-		 *     [`AuditLog::applied_selection`]: crate::audit::AuditLog::applied_selection
-		 *     [`AuditLog::verify`]: crate::audit::AuditLog::verify
 		 */
 		MetadataRedacted: {
 			/** @description How much what the operator wrote leaks about the original. */
 			leak_profile: components["schemas"]["LeakProfile"];
 			/** @description Where the operator wrote. */
 			location: components["schemas"]["MetadataLocation"];
-			/** @description The hash of the [`Selected`] event this redaction applied. */
+			/** @description The hash of the `Selected` event this redaction applied. */
 			selection: components["schemas"]["AuditHash"];
 		};
 		/** @description A context keyword near the entity lifted its confidence. */
 		MetadataRefined: {
 			/**
-			 * @description The located [`Hint`] the keyword fired from, when the match came from an
+			 * @description The located `Hint` the keyword fired from, when the match came from an
 			 *     out-of-band hint (a column header, a key) rather than the in-text word
 			 *     window. `None` for an in-text-window match.
-			 *
-			 *     [`Hint`]: crate::modality::Hint
 			 */
 			hint?: components["schemas"]["MetadataHint"];
 			/** @description Keyword that fired the boost. */
@@ -16918,10 +16623,8 @@ export interface components {
 			/**
 			 * @description Where the boosting keyword sits in the medium. For a hint match this
 			 *     mirrors the hint's own location; for an in-text-window match it is the
-			 *     keyword resolved through the modality's [`locate`]. `None` when the
+			 *     keyword resolved through the modality's `locate`. `None` when the
 			 *     keyword's stream range could not be placed.
-			 *
-			 *     [`locate`]: crate::modality::TextRecognizable::locate
 			 */
 			location?: components["schemas"]["MetadataLocation"];
 			/** @description The recognizer whose context keyword fired. */
@@ -16963,15 +16666,13 @@ export interface components {
 		 */
 		ModalityToken: "audio" | "image" | "tabular" | "text";
 		/**
-		 * @description Identifies the model behind a [`Model`] match, by name and, when known,
+		 * @description Identifies the model behind a `Model` match, by name and, when known,
 		 *     version.
 		 *
-		 *     What a backend's response names as its [`model`].
-		 *     Distinct from a [`ComponentId`]: it names the model, not the recognizer
-		 *     that asked it ([`Model::recognizer`]), and a model's version is often
+		 *     What a backend's response names as its `model`.
+		 *     Distinct from a `ComponentId`: it names the model, not the recognizer
+		 *     that asked it (`Model::recognizer`), and a model's version is often
 		 *     unknown.
-		 *
-		 *     [`model`]: crate::backend::Response::model
 		 */
 		ModelId: {
 			/** @description Model name (e.g. `"spacy-en-core-web-lg"`, `"gpt-4"`). */
@@ -16984,10 +16685,8 @@ export interface components {
 		 *
 		 *     Corresponds to the `NOTIFICATION_EVENT` `PostgreSQL` enum and is used for
 		 *     member, connection-sync, detection, redaction, and system notifications.
-		 *     The values mirror the [`WebhookEvent`] naming for the events the two
+		 *     The values mirror the `WebhookEvent` naming for the events the two
 		 *     channels share.
-		 *
-		 *     [`WebhookEvent`]: super::WebhookEvent
 		 */
 		NotificationEvent:
 			| "member.joined"
@@ -17049,7 +16748,7 @@ export interface components {
 			  };
 		/**
 		 * @description Path parameters for the OAuth start endpoint: which cloud file provider to
-		 *     begin authorizing. The provider is the crate's [`FileServiceProvider`], so the API and
+		 *     begin authorizing. The provider is the crate's `FileServiceProvider`, so the API and
 		 *     stored config name each provider identically.
 		 */
 		OAuthStartPathParams: {
@@ -17089,7 +16788,7 @@ export interface components {
 			redirectUri?: string;
 		};
 		/**
-		 * @description The rule behind a [`Pattern`] match: its name, regex, and validator.
+		 * @description The rule behind a `Pattern` match: its name, regex, and validator.
 		 *
 		 *     The pattern or dictionary rule's name, the regex it matched with, and the
 		 *     validator that confirmed it.
@@ -17105,10 +16804,10 @@ export interface components {
 		/**
 		 * @description Which PCI DSS subsection this template addresses.
 		 *
-		 *     - [`PanRender`](Self::PanRender): §3.5.1 render posture for
-		 *       stored Primary Account Numbers. Carries a [`PciPanRender`]
+		 *     - `PanRender`: §3.5.1 render posture for
+		 *       stored Primary Account Numbers. Carries a `PciPanRender`
 		 *       picking between the shipped render approaches.
-		 *     - [`SavErase`](Self::SavErase): §3.3.1 prohibition on
+		 *     - `SavErase`: §3.3.1 prohibition on
 		 *       storing Sensitive Authentication Data (CVV/CVC, track data,
 		 *       PIN blocks) after authorization. No options: SAV has one
 		 *       posture: erase.
@@ -17188,7 +16887,7 @@ export interface components {
 			 *
 			 *     It covers the policy's vocabulary and fires when no rule in this
 			 *     policy matched. Presence halts the chain; absence falls through
-			 *     to the next policy. [`Option`] enforces "at most one fallback
+			 *     to the next policy. `Option` enforces "at most one fallback
 			 *     per policy" at the type level.
 			 */
 			fallback?: components["schemas"]["ModalityRedactions"];
@@ -17203,12 +16902,9 @@ export interface components {
 			/**
 			 * @description Human-readable name, for display only; it does not key anything.
 			 *
-			 *     Names the policy in a redaction event's [`Attribution`]
-			 *     when a rule that fired carried no [`Attribution::Cited`]
+			 *     Names the policy in a redaction event's `Attribution`
+			 *     when a rule that fired carried no `Attribution::Cited`
 			 *     attribution to render.
-			 *
-			 *     [`Attribution`]: elide::redaction::Attribution
-			 *     [`Attribution::Cited`]: elide::redaction::Attribution::Cited
 			 */
 			name: string;
 			/** @description Ordered rules, where the first match wins within this policy. */
@@ -17224,10 +16920,8 @@ export interface components {
 			 *
 			 *     Detecting more than the rules act on is deliberate: scope a
 			 *     whole regulatory category, write rules for the labels
-			 *     needing special treatment, and let [`fallback`] sweep the
+			 *     needing special treatment, and let `fallback` sweep the
 			 *     rest.
-			 *
-			 *     [`fallback`]: Self::fallback
 			 */
 			scopes?: components["schemas"]["LabelScope"][];
 			/**
@@ -17288,7 +16982,7 @@ export interface components {
 		 *
 		 *     A policy's id is chosen by its author and kept across edits, so
 		 *     on its own it does not say which version ran. The
-		 *     [digest](Self::digest) does.
+		 *     digest does.
 		 */
 		PolicyRecord: {
 			/**
@@ -17309,28 +17003,24 @@ export interface components {
 			template?: components["schemas"]["TemplateOrigin"];
 		};
 		/**
-		 * @description One rule inside a [`Policy`]: which entities it claims and how it
+		 * @description One rule inside a `Policy`: which entities it claims and how it
 		 *     redacts them.
 		 *
 		 *     Identity is the UUID; `name` / `description` are display-only.
 		 *     `dispatch` picks the selection strategy.
-		 *
-		 *     [`Policy`]: super::Policy
 		 */
 		PolicyRule: {
 			/**
 			 * @description Why this rule exists: the authority it answers to.
 			 *
 			 *     The engine renders it into the redaction event's
-			 *     [`Attribution`] verbatim, so a reviewer sees the provision
+			 *     `Attribution` verbatim, so a reviewer sees the provision
 			 *     the rule answers to. `None` falls back to a freeform
 			 *     attribution under the enclosing policy's name and
 			 *     description — the rule itself is not named in the trail.
 			 *
 			 *     Optional so ad-hoc and hand-authored rules stay cheap to
 			 *     write; the shipped templates set it on every rule.
-			 *
-			 *     [`Attribution`]: elide::redaction::Attribution
 			 */
 			attribution?: components["schemas"]["Attribution"];
 			/** @description Optional description for reviewers. */
@@ -17338,7 +17028,7 @@ export interface components {
 			/**
 			 * @description How this rule selects targets and picks operators for them.
 			 *
-			 *     See [`RuleDispatch`] for the two shipped strategies.
+			 *     See `RuleDispatch` for the two shipped strategies.
 			 */
 			dispatch: components["schemas"]["RuleDispatch"];
 			/**
@@ -17346,12 +17036,12 @@ export interface components {
 			 * @description Stable identifier, shared by every attachment this rule expands
 			 *     into.
 			 *
-			 *     UUIDv7 is recommended. A [`RuleDispatch::Table`] expands into
+			 *     UUIDv7 is recommended. A `RuleDispatch::Table` expands into
 			 *     one attachment per entry, all under this UUID, so one authored
 			 *     rule stays one rule however many labels it dispatches over.
 			 *
 			 *     Not carried onto the audit trail: a redaction event names
-			 *     the [`attribution`](Self::attribution) the rule declared, or
+			 *     the `attribution` the rule declared, or
 			 *     its policy's, rather than the rule's own id.
 			 */
 			id: string;
@@ -17359,7 +17049,7 @@ export interface components {
 			name: string;
 		};
 		/**
-		 * @description A regulatory posture this crate ships a [`Template`] for.
+		 * @description A regulatory posture this crate ships a `Template` for.
 		 *
 		 *     Serialises as an internally-tagged object under `kind`,
 		 *     matching the house pattern for option-bearing enums
@@ -17367,7 +17057,7 @@ export interface components {
 		 *     it, and an option that is itself tagged nests. The schema
 		 *     carries typed examples, so they track the variants.
 		 *
-		 *     `kind` names the posture, not a [`Template::id`]: one posture
+		 *     `kind` names the posture, not a `Template::id`: one posture
 		 *     yields different templates depending on its options.
 		 * @example {
 		 *       "accounts": "standard",
@@ -17386,10 +17076,10 @@ export interface components {
 			| {
 					/**
 					 * @description Which §(J) account-identifier labels to remove,
-					 *     [`HipaaAccountNumbers::Standard`] by default.
+					 *     `HipaaAccountNumbers::Standard` by default.
 					 *
 					 *     The default covers bank account, IBAN, and payment card.
-					 *     Pick [`HipaaAccountNumbers::Extended`] to add crypto
+					 *     Pick `HipaaAccountNumbers::Extended` to add crypto
 					 *     wallet addresses under the §(R) catch-all reading.
 					 * @default standard
 					 */
@@ -17397,7 +17087,7 @@ export interface components {
 					/** @constant */
 					kind: "hipaa_deidentification";
 					/**
-					 * @description Which §164.514 method to apply; [`HipaaDeidMethod`] sets
+					 * @description Which §164.514 method to apply; `HipaaDeidMethod` sets
 					 *     out the tradeoff.
 					 */
 					method: components["schemas"]["HipaaDeidMethod"];
@@ -17407,19 +17097,19 @@ export interface components {
 					kind: "gdpr_article9";
 					/**
 					 * @description Which sensitive-data labels to cover,
-					 *     [`GdprSensitiveScope::Article9`] by default.
+					 *     `GdprSensitiveScope::Article9` by default.
 					 *
 					 *     The default covers the nine Article 9(1) categories only.
-					 *     Pick [`GdprSensitiveScope::Article9WithReidHardening`] to
+					 *     Pick `GdprSensitiveScope::Article9WithReidHardening` to
 					 *     add the quasi-identifier set, or
-					 *     [`GdprSensitiveScope::Article9And10`] to also cover
+					 *     `GdprSensitiveScope::Article9And10` to also cover
 					 *     Article 10 criminal-justice data.
 					 * @default article9
 					 */
 					scope?: components["schemas"]["GdprSensitiveScope"];
 					/**
 					 * @description Which operator to apply to matches;
-					 *     [`GdprArticle9Treatment`] sets out the tradeoff.
+					 *     `GdprArticle9Treatment` sets out the tradeoff.
 					 */
 					treatment: components["schemas"]["GdprArticle9Treatment"];
 			  }
@@ -17428,7 +17118,7 @@ export interface components {
 					kind: "pci_dss";
 					/**
 					 * @description Which DSS subsection this template addresses;
-					 *     [`PciDssPart`] lists the shipped ones.
+					 *     `PciDssPart` lists the shipped ones.
 					 */
 					part: components["schemas"]["PciDssPart"];
 			  }
@@ -17466,11 +17156,7 @@ export interface components {
 			| {
 					/** @constant */
 					kind: "label_in_scope";
-					/**
-					 * @description Name of the [`LabelScope`] to match against.
-					 *
-					 *     [`LabelScope`]: super::LabelScope
-					 */
+					/** @description Name of the `LabelScope` to match against. */
 					scope: string;
 			  }
 			| {
@@ -17520,7 +17206,7 @@ export interface components {
 		 *
 		 *     Untagged: the inner config's `provider` tag is the sole discriminator, so the
 		 *     stored/wire form is flat. A new inference kind is added as a variant of
-		 *     [`AssistantConfig`] with no change here.
+		 *     `AssistantConfig` with no change here.
 		 */
 		ProviderConfig: components["schemas"]["AssistantConfig"];
 		/** @description Opaque provider identifier (provider_<uuid>). */
@@ -17569,18 +17255,14 @@ export interface components {
 		/**
 		 * @description Whether to render a document's pages to images: never, auto, or always.
 		 *
-		 *     [`Auto`] is the default: use the text layer where it can be placed (redact
-		 *     by deleting glyphs) and render the other pages, for OCR. [`Always`]
+		 *     `Auto` is the default: use the text layer where it can be placed (redact
+		 *     by deleting glyphs) and render the other pages, for OCR. `Always`
 		 *     replaces every page by a redacted image of it, detected on what it shows,
 		 *     whatever its text layer holds, so nothing drawn on a page survives
-		 *     underneath. [`Never`] relies on the text layer only.
+		 *     underneath. `Never` relies on the text layer only.
 		 *
 		 *     Serializes with an internal `kind` tag (`{"kind": "auto"}`,
 		 *     `{"kind": "always", "dpi": 300}`, `{"kind": "never"}`).
-		 *
-		 *     [`Auto`]: RasterMode::Auto
-		 *     [`Always`]: RasterMode::Always
-		 *     [`Never`]: RasterMode::Never
 		 */
 		RasterMode:
 			| {
@@ -17588,7 +17270,7 @@ export interface components {
 					kind: "auto";
 			  }
 			| {
-					/** @description Resolution to render pages at; [`Dpi::OCR`] (300) is typical. */
+					/** @description Resolution to render pages at; `Dpi::OCR` (300) is typical. */
 					dpi: components["schemas"]["Dpi"];
 					/** @constant */
 					kind: "always";
@@ -17615,14 +17297,12 @@ export interface components {
 		 *
 		 *     A label with no matcher is legitimate: it joins the catalog, a
 		 *     policy may scope it, and a reviewer may add entities under it
-		 *     through [`Edit::Add`]. Nothing detects it automatically — there
+		 *     through `Edit::Add`. Nothing detects it automatically — there
 		 *     is no matcher to look for it — which is the point when the
 		 *     label marks something only a human can recognise.
 		 *
 		 *     A matcher with no label is refused, since it would detect into
 		 *     a vocabulary the catalog never held.
-		 *
-		 *     [`Edit::Add`]: https://docs.rs/elide-runtime-review
 		 */
 		Recognition: {
 			/**
@@ -17634,12 +17314,10 @@ export interface components {
 			 */
 			custom?: components["schemas"]["Label"][];
 			/**
-			 * @description How to detect the labels [`custom`] introduces.
+			 * @description How to detect the labels `custom` introduces.
 			 *
 			 *     Each names a label this request declares. Compiled fresh
 			 *     per request, so a request introducing none costs nothing.
-			 *
-			 *     [`custom`]: Self::custom
 			 */
 			matchers?: components["schemas"]["CustomMatcher"][];
 		};
@@ -17692,7 +17370,7 @@ export interface components {
 		 *     and credentials stay in the deployment.
 		 *
 		 *     Owned rather than borrowing from the engine, so a caller can keep
-		 *     it past the borrow that produced it; [`HipStr`] makes the clone
+		 *     it past the borrow that produced it; `HipStr` makes the clone
 		 *     cheap.
 		 */
 		RegisteredComponent: {
@@ -17764,7 +17442,7 @@ export interface components {
 		 * @description A competing detection of a *different* label lost to this entity.
 		 *
 		 *     It covered the same span and was resolved against this (winning) entity.
-		 *     The loser is kept beside it, its own trail holding a [`Dropped`] event
+		 *     The loser is kept beside it, its own trail holding a `Dropped` event
 		 *     superseded by this entity, unless the analyzer discards what it drops.
 		 */
 		Resolved: {
@@ -17795,7 +17473,7 @@ export interface components {
 			| {
 					/**
 					 * Format: uint32
-					 * @description Number of days to retain data, from 1 to [`MAX_RETENTION_DAYS`].
+					 * @description Number of days to retain data, from 1 to `MAX_RETENTION_DAYS`.
 					 */
 					days: number;
 					/** @constant */
@@ -17817,7 +17495,7 @@ export interface components {
 			redactedDocuments?: components["schemas"]["Retention"];
 		};
 		/**
-		 * @description Retention for every scope. Missing fields default to [`Retention::Ephemeral`],
+		 * @description Retention for every scope. Missing fields default to `Retention::Ephemeral`,
 		 *     so an empty settings blob deletes each class of data once the processing
 		 *     window has passed.
 		 */
@@ -17981,7 +17659,7 @@ export interface components {
 			| "partially_approved"
 			| "approved";
 		/**
-		 * @description How a [`PolicyRule`] selects candidate entities and pairs them
+		 * @description How a `PolicyRule` selects candidate entities and pairs them
 		 *     with operators.
 		 *
 		 *     A rule's `dispatch`, tagged by `kind`:
@@ -18000,8 +17678,8 @@ export interface components {
 					 *     Modalities the rule doesn't cover fall through to the policy
 					 *     fallback (or the next policy in the chain).
 					 *
-					 *     Boxed to keep [`RuleDispatch`]'s stack footprint
-					 *     small: [`ModalityRedactions`] carries four optional
+					 *     Boxed to keep `RuleDispatch`'s stack footprint
+					 *     small: `ModalityRedactions` carries four optional
 					 *     per-modality operator enums and dominates the variant
 					 *     size. `Table`'s `Vec<LabelEntry>` already heap-allocates
 					 *     its entries, so boxing here keeps the two variants
@@ -18014,7 +17692,7 @@ export interface components {
 					 * @description Entity-level predicate deciding whether the rule fires on a
 					 *     recognised entity.
 					 *
-					 *     Predicates compose; see [`Predicate`] for the full grammar.
+					 *     Predicates compose; see `Predicate` for the full grammar.
 					 */
 					predicate: components["schemas"]["Predicate"];
 			  }
@@ -18030,16 +17708,13 @@ export interface components {
 		 *     A serializable summary, the automatic "why" behind a redaction.
 		 *
 		 *     The anonymizer selects an operator by walking an ordered rule list and
-		 *     taking the first match. That decision is recorded on the [`Selected`]
+		 *     taking the first match. That decision is recorded on the `Selected`
 		 *     event as a `RuleMatch` so an audit can see *why* this operator ran
 		 *     ("matched label EMAIL_ADDRESS", "carried tag financial", "the fallback").
 		 *
 		 *     This is a summary, not the live rule: a predicate rule can't carry its
-		 *     closure into provenance, so [`Predicate`] records only that a predicate
+		 *     closure into provenance, so `Predicate` records only that a predicate
 		 *     matched, not which one.
-		 *
-		 *     [`Selected`]: crate::audit::AuditKind::Selected
-		 *     [`Predicate`]: RuleMatch::Predicate
 		 */
 		RuleMatch:
 			| {
@@ -18053,7 +17728,7 @@ export interface components {
 		/**
 		 * @description Typed credentials for S3-compatible provider.
 		 *
-		 *     Secret fields are masked in the [`Debug`] output. Serialization exists only
+		 *     Secret fields are masked in the `Debug` output. Serialization exists only
 		 *     to persist the credentials encrypted at rest; they are never returned in API
 		 *     responses.
 		 */
@@ -18093,16 +17768,12 @@ export interface components {
 		 *     recognizer may bias its detection on them (the LLM prompt lists them so the
 		 *     model attends to the right terms), and a scope-aware operator predicate may
 		 *     branch on them at selection time (redact the same document differently per
-		 *     [`audience`]).
+		 *     `audience`).
 		 *
-		 *     - [`tags`] classify the *document* (`"medical"`, `"gdpr-request"`).
-		 *     - [`purpose`] is why the request exists (`"fraud_detection"`).
-		 *     - [`audience`] is who the redacted output is for (`"support_agent"`,
+		 *     - `tags` classify the *document* (`"medical"`, `"gdpr-request"`).
+		 *     - `purpose` is why the request exists (`"fraud_detection"`).
+		 *     - `audience` is who the redacted output is for (`"support_agent"`,
 		 *       `"auditor"`), the axis PCI-style "same document, two masks" branches on.
-		 *
-		 *     [`tags`]: Self::tags
-		 *     [`purpose`]: Self::purpose
-		 *     [`audience`]: Self::audience
 		 */
 		ScopeMetadata: {
 			/**
@@ -18125,12 +17796,9 @@ export interface components {
 			 *     for domain-specific terms; those that don't ignore the field.
 			 *
 			 *     Named `tags`, not `labels`, to keep "label" reserved for the entity
-			 *     taxonomy ([`LabelRef`]/[`LabelCatalog`]): these classify the
+			 *     taxonomy (`LabelRef`/`LabelCatalog`): these classify the
 			 *     *document*, whereas the scope's catalog names the entity *types* to
 			 *     emit.
-			 *
-			 *     [`LabelRef`]: crate::entity::LabelRef
-			 *     [`LabelCatalog`]: crate::entity::LabelCatalog
 			 * @default []
 			 */
 			tags?: string[];
@@ -18142,13 +17810,13 @@ export interface components {
 		 *     the entity edited) first.
 		 *
 		 *     It carries the whole decision: which operator, how much its output leaks,
-		 *     which rule chose it, and the policy's rationale. The [`Redacted`] event that
+		 *     which rule chose it, and the policy's rationale. The `Redacted` event that
 		 *     applies it names this event by its hash.
 		 */
 		Selected: {
 			/**
 			 * @description The author-supplied policy rationale, when the matched rule carried an
-			 *     [`Attribution`]; `None` otherwise.
+			 *     `Attribution`; `None` otherwise.
 			 */
 			attribution?: components["schemas"]["Attribution"];
 			/** @description How much the operator's output leaks about the original. */
@@ -18196,12 +17864,9 @@ export interface components {
 		/**
 		 * @description Which SHA-2 variant a hashing operator uses: SHA-256 or SHA-512.
 		 *
-		 *     Shared by [`Sha2Hash`] (unkeyed digest) and [`HmacHash`] (keyed HMAC):
+		 *     Shared by `Sha2Hash` (unkeyed digest) and `HmacHash` (keyed HMAC):
 		 *     both pick the same underlying width, so the choice lives in one enum
 		 *     rather than one per operator.
-		 *
-		 *     [`Sha2Hash`]: super::Sha2Hash
-		 *     [`HmacHash`]: super::HmacHash
 		 */
 		Sha2Algorithm: "sha256" | "sha512";
 		/** @description Request payload for signup. */
@@ -18232,21 +17897,19 @@ export interface components {
 		 */
 		Source: {
 			/**
-			 * @description The salt the [certificate] seals the file's digest with, drawn
+			 * @description The salt the certificate seals the file's digest with, drawn
 			 *     fresh by each analyze.
 			 *
 			 *     The certificate's recipient could confirm a guessed withheld
 			 *     value against a plain digest of the original, so it carries
-			 *     the [sealed](Salt::seal) one. Given this and the original,
+			 *     the sealed one. Given this and the original,
 			 *     anyone can check it.
-			 *
-			 *     [certificate]: crate::certificate::DocumentCertificate
 			 */
 			salt: components["schemas"]["Salt"];
 			/**
 			 * @description The file's digest.
 			 *
-			 *     [`Engine::anonymize`](crate::Engine::anonymize) refuses any
+			 *     `Engine::anonymize` refuses any
 			 *     other file: the report's entities sit at offsets into these
 			 *     bytes, and in others they would land on different content.
 			 */
@@ -18258,15 +17921,13 @@ export interface components {
 		 *     The part is named for a container whose body spans several files, saying
 		 *     which one that range indexes.
 		 *
-		 *     [`TextLocation`]'s `span` indexes the *decoded* text stream a codec hands
+		 *     `TextLocation`'s `span` indexes the *decoded* text stream a codec hands
 		 *     the pipeline (entities resolved, container parts concatenated). A `SourceRef`
 		 *     is the *exact raw* byte range the decoded span came from, accounting for XML
 		 *     escapes where `&amp;` (5 raw bytes) decodes to `&` (1). `part` names the
 		 *     container file the range is in (`word/header1.xml`) for a multi-file body
 		 *     like DOCX, and is `None` for a single-file source (XML, HTML). It lets a
 		 *     consumer point back at the untouched source bytes.
-		 *
-		 *     [`TextLocation`]: super::TextLocation
 		 */
 		SourceRef: {
 			/**
@@ -18296,7 +17957,7 @@ export interface components {
 		 *     shape like
 		 *     `{ "provider": "s3", "rootPath": "in/", "credentials": { "bucket": "b", "accessKeyId": "...", "secretAccessKey": "..." } }`.
 		 *
-		 *     Secrets are masked in [`Debug`]; serialization exists only to persist the
+		 *     Secrets are masked in `Debug`; serialization exists only to persist the
 		 *     config encrypted at rest, never to return it in API responses.
 		 */
 		StorageConfig:
@@ -18451,31 +18112,23 @@ export interface components {
 		 *
 		 *     It records the effect on confidence and its tamper-evident links.
 		 *
-		 *     Events are recorded on an entity's [`AuditLog`], forming the full audit
+		 *     Events are recorded on an entity's `AuditLog`, forming the full audit
 		 *     trail of its life: each recognizer that found it, the fusion that
 		 *     joined them, any score calibration, and the redaction that hid it. The
 		 *     uniform spine (resulting score, when) is the same for every event; the
-		 *     [`kind`] carries the event-specific detail, who acted (read whatever the
-		 *     kind with [`actor`]), *and* the explanation of why the event happened.
+		 *     `kind` carries the event-specific detail, who acted (read whatever the
+		 *     kind with `actor`), *and* the explanation of why the event happened.
 		 *
-		 *     Each event links to its [`parents`] by their [`hash`]: an origin event (a
+		 *     Each event links to its `parents` by their `hash`: an origin event (a
 		 *     recognition or a reviewer's inclusion) has no parents, a normal step has
-		 *     one, and a [fusion](crate::entity::Entity::fuse) has several. Its own
-		 *     [`hash`] folds the payload together with the parents' hashes, so altering
-		 *     any event breaks every event downstream of it: [`AuditLog::verify`] walks
+		 *     one, and a fusion has several. Its own
+		 *     `hash` folds the payload together with the parents' hashes, so altering
+		 *     any event breaks every event downstream of it: `AuditLog::verify` walks
 		 *     the DAG and reports the first break.
 		 *
-		 *     `entity.confidence` always equals the [`confidence`] of the most recent
+		 *     `entity.confidence` always equals the `confidence` of the most recent
 		 *     event. The confidence *flowing in* is not stored: it is the parents'
-		 *     [`confidence`], recovered from the DAG.
-		 *
-		 *     [`AuditLog`]: crate::audit::AuditLog
-		 *     [`AuditLog::verify`]: crate::audit::AuditLog::verify
-		 *     [`kind`]: AuditEvent::kind
-		 *     [`actor`]: AuditEvent::actor
-		 *     [`parents`]: AuditEvent::parents
-		 *     [`hash`]: AuditEvent::hash
-		 *     [`confidence`]: AuditEvent::confidence
+		 *     `confidence`, recovered from the DAG.
 		 */
 		TabularAuditEvent: {
 			/**
@@ -18485,13 +18138,11 @@ export interface components {
 			confidence: components["schemas"]["Confidence"];
 			/**
 			 * @description This event's hash, over its payload and its parents' hashes. Assigned by
-			 *     [`AuditLog`] when the event is recorded; read it through
-			 *     [`hash`](Self::hash). Recomputing it is how the DAG is verified.
+			 *     `AuditLog` when the event is recorded; read it through
+			 *     `hash`. Recomputing it is how the DAG is verified.
 			 *
-			 *     Not publicly settable: only [`AuditLog`] assigns it, so a caller cannot
+			 *     Not publicly settable: only `AuditLog` assigns it, so a caller cannot
 			 *     forge a self-consistent event outside the recording path.
-			 *
-			 *     [`AuditLog`]: crate::audit::AuditLog
 			 */
 			hash: components["schemas"]["AuditHash"];
 			/**
@@ -18501,27 +18152,23 @@ export interface components {
 			kind: components["schemas"]["TabularAuditKind"];
 			/**
 			 * @description The events this one follows, by their hash. Empty for an origin event, one
-			 *     entry for a normal step, several for a fusion. Assigned by [`AuditLog`]
-			 *     when the event is recorded; read it through [`parents`](Self::parents).
+			 *     entry for a normal step, several for a fusion. Assigned by `AuditLog`
+			 *     when the event is recorded; read it through `parents`.
 			 *
 			 *     Not publicly settable: the links are the tamper-evident structure, so
-			 *     only [`AuditLog::record`] / [`AuditLog::record_fusion`] assign them.
-			 *
-			 *     [`AuditLog`]: crate::audit::AuditLog
-			 *     [`AuditLog::record`]: crate::audit::AuditLog::record
-			 *     [`AuditLog::record_fusion`]: crate::audit::AuditLog::record_fusion
+			 *     only `AuditLog::record` / `AuditLog::record_fusion` assign them.
 			 */
 			parents: components["schemas"]["AuditHash"][];
 			/** @description When the event happened (UTC). */
 			timestamp: string;
 		};
 		/**
-		 * @description What kind of [`AuditEvent`] happened, with its event-specific detail.
+		 * @description What kind of `AuditEvent` happened, with its event-specific detail.
 		 *
 		 *     It also carries the rationale for why it happened.
 		 *
 		 *     A thin tagged union: each variant wraps one payload struct (e.g.
-		 *     [`Redacted`], [`Selected`], [`Manual`]) that owns that kind's fields, its
+		 *     `Redacted`, `Selected`, `Manual`) that owns that kind's fields, its
 		 *     docs, and how it folds into the audit hash. Match on a variant to reach its
 		 *     payload:
 		 *
@@ -18536,13 +18183,8 @@ export interface components {
 		 *     ```
 		 *
 		 *     `#[non_exhaustive]`: new event kinds can be added compatibly. The
-		 *     recognition kinds ([`Pattern`], [`Model`]) carry the matched [`Location`];
+		 *     recognition kinds (`Pattern`, `Model`) carry the matched `Location`;
 		 *     the rest carry their own data.
-		 *
-		 *     [`AuditEvent`]: super::AuditEvent
-		 *     [`Pattern`]: AuditKind::Pattern
-		 *     [`Model`]: AuditKind::Model
-		 *     [`Location`]: Modality::Location
 		 */
 		TabularAuditKind:
 			| {
@@ -18616,9 +18258,9 @@ export interface components {
 					kind: "annotated";
 			  };
 		/**
-		 * @description An [`Entity`]'s full audit trail, as a tamper-evident DAG of events.
+		 * @description An `Entity`'s full audit trail, as a tamper-evident DAG of events.
 		 *
-		 *     It holds every [`AuditEvent`] in the entity's life.
+		 *     It holds every `AuditEvent` in the entity's life.
 		 *
 		 *     Where Presidio keeps a shallow, optional, per-stage explanation that is
 		 *     stripped by default, an `AuditLog` is always present and records the
@@ -18629,7 +18271,7 @@ export interface components {
 		 *
 		 *     The events form a **directed acyclic graph**, not a flat list. A recognizer
 		 *     records an origin event (no parents); each later step links to the event it
-		 *     follows; and a [fusion](crate::entity::Entity::fuse) links to *several* parents at
+		 *     follows; and a fusion links to *several* parents at
 		 *     once: the heads of the trails it combines. This is the true shape of a
 		 *     deduplicated entity: two recognizers are siblings, then a fusion joins them.
 		 *     The events are stored in the order they were recorded, which is a
@@ -18638,19 +18280,13 @@ export interface components {
 		 *
 		 *     Two chains ride the DAG's edges:
 		 *
-		 *     - a **confidence chain**, where each event's [`confidence`] is the entity's
+		 *     - a **confidence chain**, where each event's `confidence` is the entity's
 		 *       effective score after it; the score flowing *in* is its parents'
-		 *       confidence, so [`final_confidence`] and the full history are recoverable;
-		 *     - a **hash chain**, where each event's [`hash`] folds its payload together
+		 *       confidence, so `final_confidence` and the full history are recoverable;
+		 *     - a **hash chain**, where each event's `hash` folds its payload together
 		 *       with its parents' hashes, so any edit, reorder, insertion, or deletion of
-		 *       an earlier event breaks every event downstream. [`verify`] walks the DAG
+		 *       an earlier event breaks every event downstream. `verify` walks the DAG
 		 *       and reports the first break.
-		 *
-		 *     [`Entity`]: crate::entity::Entity
-		 *     [`confidence`]: AuditEvent::confidence
-		 *     [`hash`]: AuditEvent::hash
-		 *     [`final_confidence`]: Self::final_confidence
-		 *     [`verify`]: Self::verify
 		 */
 		TabularAuditLog: components["schemas"]["TabularAuditEvent"][];
 		/**
@@ -18676,21 +18312,17 @@ export interface components {
 					 *     itself, not to a nested one.
 					 *
 					 *     Text makes that a choice between two shapes. A caller with a
-					 *     decoded offset sends a [`Detected`] location, which always
+					 *     decoded offset sends a `Detected` location, which always
 					 *     carries a span; one holding only raw file bytes or a
 					 *     rendered region — a reviewer selecting text in a PDF, say —
-					 *     sends a [`Marked`] one, which carries no span and is
+					 *     sends a `Marked` one, which carries no span and is
 					 *     reverse-resolved by the engine. A location carrying neither a
 					 *     span nor an anchor is unrepresentable, so there is no
 					 *     names-nothing case to handle — a zero-length span is still a
-					 *     span, and still reports [`is_empty`].
+					 *     span, and still reports `is_empty`.
 					 *
 					 *     The other three media have no such choice: their
 					 *     coordinates are the only way in.
-					 *
-					 *     [`Detected`]: elide::modality::text::Detected
-					 *     [`Marked`]: elide::modality::text::Marked
-					 *     [`is_empty`]: elide::modality::text::TextLocation::is_empty
 					 */
 					location: components["schemas"]["TabularLocation"];
 					/**
@@ -18760,15 +18392,15 @@ export interface components {
 		/**
 		 * @description A detected piece of sensitive information, located in its modality.
 		 *
-		 *     Generic over the [`Modality`] `M`, which is what makes the model
+		 *     Generic over the `Modality` `M`, which is what makes the model
 		 *     multimodal: a text pipeline yields `Entity<Text>`, an audio pipeline
 		 *     `Entity<Audio>`, and so on. The entity's location is the modality's
-		 *     [`Location`] type, `M::Location`.
+		 *     `Location` type, `M::Location`.
 		 *
 		 *     # The entity is its trail
 		 *
-		 *     Everything an entity says is what its [`audit`] trail records, read along
-		 *     the trail's [line](AuditLog::line) from its origin to its tip: its label,
+		 *     Everything an entity says is what its `audit` trail records, read along
+		 *     the trail's line from its origin to its tip: its label,
 		 *     location, and confidence, where it matched in the recognized text, its
 		 *     language and coreference cluster, whether detection dropped it or a
 		 *     reviewer suppressed it, and the operator picked and applied. The fields are that reading, kept as it
@@ -18776,17 +18408,11 @@ export interface components {
 		 *     back whose fields disagree with its trail is refused.
 		 *
 		 *     A recognizer emits an entity started by a single recognition
-		 *     [`AuditEvent`] (its own finding). When several recognizers find the same
+		 *     `AuditEvent` (its own finding). When several recognizers find the same
 		 *     thing, a fusion step (in `elide-detection`) combines their entities into
-		 *     one: the survivor's [`location`] and [`confidence`] are the *fused*
+		 *     one: the survivor's `location` and `confidence` are the *fused*
 		 *     values, and every contributing recognition event, plus a fusion event, is
 		 *     retained in its audit trail.
-		 *
-		 *     [`Location`]: Modality::Location
-		 *     [`AuditEvent`]: crate::audit::AuditEvent
-		 *     [`audit`]: Entity::audit
-		 *     [`location`]: Entity::location
-		 *     [`confidence`]: Entity::confidence
 		 */
 		TabularEntity: {
 			audit: components["schemas"]["TabularAuditLog"];
@@ -18797,7 +18423,7 @@ export interface components {
 			confidence: components["schemas"]["Confidence"];
 			/**
 			 * @description Coreference identifier, if a recognizer resolved this entity as one
-			 *     mention of a cluster. Entities sharing an [`EntityCoRef`] denote the
+			 *     mention of a cluster. Entities sharing an `EntityCoRef` denote the
 			 *     same real-world thing.
 			 */
 			coref?: components["schemas"]["EntityCoRef"];
@@ -18805,7 +18431,7 @@ export interface components {
 			id: string;
 			/**
 			 * @description What kind of sensitive information this is (resolved via a
-			 *     [`LabelCatalog`](super::LabelCatalog)).
+			 *     `LabelCatalog`).
 			 */
 			label: components["schemas"]["LabelRef"];
 			/**
@@ -18836,7 +18462,7 @@ export interface components {
 		 *     author, a tracked deletion) was made a redaction subject of `label` at
 		 *     `location`, with its kind in `content`, by the stream that decoded it.
 		 *
-		 *     Distinct from [`Pattern`]/[`Model`] because a flagged item is not *matched*
+		 *     Distinct from `Pattern`/`Model` because a flagged item is not *matched*
 		 *     out of free content: the format names it, and it is simply present. There
 		 *     is nothing probabilistic to weigh, so the entity carries it as its own event
 		 *     kind rather than pretending a pattern fired.
@@ -18844,7 +18470,7 @@ export interface components {
 		TabularFlagged: {
 			/**
 			 * @description The kind of hidden content the item is, whose
-			 *     [`Disposition`](crate::redaction::Disposition) flagged it.
+			 *     `Disposition` flagged it.
 			 */
 			content: components["schemas"]["HiddenContentKind"];
 			/** @description The stream that flagged the item, named after its format. */
@@ -18900,21 +18526,16 @@ export interface components {
 		/**
 		 * @description A cell in tabular content by row and column, optionally a byte range in it.
 		 *
-		 *     Identifies a cell by zero-based [`row_index`] and
-		 *     [`column_index`], optionally narrowed to a byte
+		 *     Identifies a cell by zero-based `row_index` and
+		 *     `column_index`, optionally narrowed to a byte
 		 *     range within the cell text for an entity that spans only part of the
-		 *     cell. [`sheet_name`] scopes the cell to one sheet of
-		 *     a multi-sheet workbook; [`column_name`] is a
+		 *     cell. `sheet_name` scopes the cell to one sheet of
+		 *     a multi-sheet workbook; `column_name` is a
 		 *     human-readable header carried for provenance.
 		 *
 		 *     Overlap and ordering treat the sheet, cell, and byte range as
 		 *     coordinates. The column name is redundant with the column index, so it
 		 *     is carried but excluded from comparison.
-		 *
-		 *     [`row_index`]: Self::row_index
-		 *     [`column_index`]: Self::column_index
-		 *     [`sheet_name`]: Self::sheet_name
-		 *     [`column_name`]: Self::column_name
 		 */
 		TabularLocation: {
 			/**
@@ -18941,7 +18562,7 @@ export interface components {
 		 * @description A reviewer's decision to suppress, confirm, relabel, or relocate an entity.
 		 *
 		 *     Its provenance is a person's decision, not a recognizer's, so the trail
-		 *     records who made it, what it set, and *why* (an [`Attribution`], when
+		 *     records who made it, what it set, and *why* (an `Attribution`, when
 		 *     supplied).
 		 */
 		TabularManual: {
@@ -19006,7 +18627,7 @@ export interface components {
 		 * @description Detail of a pattern or dictionary recognition: what, where, and by which
 		 *     rule.
 		 *
-		 *     The [`PatternRule`] in `rule` of the `recognizer` matched `label` at
+		 *     The `PatternRule` in `rule` of the `recognizer` matched `label` at
 		 *     `location`.
 		 */
 		TabularPattern: {
@@ -19027,28 +18648,25 @@ export interface components {
 			rule: components["schemas"]["PatternRule"];
 		};
 		/**
-		 * @description The redaction *execution*: the entity was hidden as a [`Selected`] event
+		 * @description The redaction *execution*: the entity was hidden as a `Selected` event
 		 *     decided.
 		 *
 		 *     It records how much what the operator wrote leaks, and where it wrote.
 		 *
 		 *     It names that selection event by its hash, so which operator ran and why
-		 *     are read from the decision itself, see [`AuditLog::applied_selection`]. Its
+		 *     are read from the decision itself, see `AuditLog::applied_selection`. Its
 		 *     own leak profile is the treatment that ran, which can leak less than the
-		 *     decision's when the operator has a fallback. [`AuditLog::verify`] checks the link names
+		 *     decision's when the operator has a fallback. `AuditLog::verify` checks the link names
 		 *     an earlier selection event on the same trail. `location` is where the
 		 *     operator wrote: the entity's location, with a mark resolved to the span it
 		 *     covers.
-		 *
-		 *     [`AuditLog::applied_selection`]: crate::audit::AuditLog::applied_selection
-		 *     [`AuditLog::verify`]: crate::audit::AuditLog::verify
 		 */
 		TabularRedacted: {
 			/** @description How much what the operator wrote leaks about the original. */
 			leak_profile: components["schemas"]["LeakProfile"];
 			/** @description Where the operator wrote. */
 			location: components["schemas"]["TabularLocation"];
-			/** @description The hash of the [`Selected`] event this redaction applied. */
+			/** @description The hash of the `Selected` event this redaction applied. */
 			selection: components["schemas"]["AuditHash"];
 		};
 		/** @description Operator spec a `redact` tabular rule carries. */
@@ -19075,11 +18693,9 @@ export interface components {
 		/** @description A context keyword near the entity lifted its confidence. */
 		TabularRefined: {
 			/**
-			 * @description The located [`Hint`] the keyword fired from, when the match came from an
+			 * @description The located `Hint` the keyword fired from, when the match came from an
 			 *     out-of-band hint (a column header, a key) rather than the in-text word
 			 *     window. `None` for an in-text-window match.
-			 *
-			 *     [`Hint`]: crate::modality::Hint
 			 */
 			hint?: components["schemas"]["TabularHint"];
 			/** @description Keyword that fired the boost. */
@@ -19087,10 +18703,8 @@ export interface components {
 			/**
 			 * @description Where the boosting keyword sits in the medium. For a hint match this
 			 *     mirrors the hint's own location; for an in-text-window match it is the
-			 *     keyword resolved through the modality's [`locate`]. `None` when the
+			 *     keyword resolved through the modality's `locate`. `None` when the
 			 *     keyword's stream range could not be placed.
-			 *
-			 *     [`locate`]: crate::modality::TextRecognizable::locate
 			 */
 			location?: components["schemas"]["TabularLocation"];
 			/** @description The recognizer whose context keyword fired. */
@@ -19106,7 +18720,7 @@ export interface components {
 			modality: "tabular";
 		};
 		/**
-		 * @description The shipped template a [`Policy`] was built from, by id and version.
+		 * @description The shipped template a `Policy` was built from, by id and version.
 		 *
 		 *     Records **provenance, not fidelity**. Templates are plain data
 		 *     and callers are expected to mutate the returned policy before
@@ -19122,8 +18736,6 @@ export interface components {
 		 *     can differ materially from one built from v2 (a widened label
 		 *     set, a changed operator), and an audit that records only the id
 		 *     cannot tell the two apart.
-		 *
-		 *     [`Policy`]: super::Policy
 		 */
 		TemplateOrigin: {
 			/**
@@ -19147,8 +18759,8 @@ export interface components {
 		 * @description Fallback operator for a value a declinable primary operator doesn't
 		 *     apply to.
 		 *
-		 *     The declinable primaries are [`TextRedaction::Clamp`] and
-		 *     [`TextRedaction::GeneralizeDate`].
+		 *     The declinable primaries are `TextRedaction::Clamp` and
+		 *     `TextRedaction::GeneralizeDate`.
 		 *
 		 *     The four operators that always apply and produce a deterministic
 		 *     output without needing engine-side infrastructure (no key
@@ -19158,10 +18770,8 @@ export interface components {
 		 *     or `→ Mask` / `→ Keep` on the rare occasion those fit.
 		 *
 		 *     Absent from the primary's spec, elide's baked-in default is
-		 *     [`Remove`]: a bare [`TextRedaction::Clamp`] without a `fallback`
+		 *     `Remove`: a bare `TextRedaction::Clamp` without a `fallback`
 		 *     removes values that aren't numeric.
-		 *
-		 *     [`Remove`]: TerminalFallback::Remove
 		 */
 		TerminalFallback:
 			| {
@@ -19249,31 +18859,23 @@ export interface components {
 		 *
 		 *     It records the effect on confidence and its tamper-evident links.
 		 *
-		 *     Events are recorded on an entity's [`AuditLog`], forming the full audit
+		 *     Events are recorded on an entity's `AuditLog`, forming the full audit
 		 *     trail of its life: each recognizer that found it, the fusion that
 		 *     joined them, any score calibration, and the redaction that hid it. The
 		 *     uniform spine (resulting score, when) is the same for every event; the
-		 *     [`kind`] carries the event-specific detail, who acted (read whatever the
-		 *     kind with [`actor`]), *and* the explanation of why the event happened.
+		 *     `kind` carries the event-specific detail, who acted (read whatever the
+		 *     kind with `actor`), *and* the explanation of why the event happened.
 		 *
-		 *     Each event links to its [`parents`] by their [`hash`]: an origin event (a
+		 *     Each event links to its `parents` by their `hash`: an origin event (a
 		 *     recognition or a reviewer's inclusion) has no parents, a normal step has
-		 *     one, and a [fusion](crate::entity::Entity::fuse) has several. Its own
-		 *     [`hash`] folds the payload together with the parents' hashes, so altering
-		 *     any event breaks every event downstream of it: [`AuditLog::verify`] walks
+		 *     one, and a fusion has several. Its own
+		 *     `hash` folds the payload together with the parents' hashes, so altering
+		 *     any event breaks every event downstream of it: `AuditLog::verify` walks
 		 *     the DAG and reports the first break.
 		 *
-		 *     `entity.confidence` always equals the [`confidence`] of the most recent
+		 *     `entity.confidence` always equals the `confidence` of the most recent
 		 *     event. The confidence *flowing in* is not stored: it is the parents'
-		 *     [`confidence`], recovered from the DAG.
-		 *
-		 *     [`AuditLog`]: crate::audit::AuditLog
-		 *     [`AuditLog::verify`]: crate::audit::AuditLog::verify
-		 *     [`kind`]: AuditEvent::kind
-		 *     [`actor`]: AuditEvent::actor
-		 *     [`parents`]: AuditEvent::parents
-		 *     [`hash`]: AuditEvent::hash
-		 *     [`confidence`]: AuditEvent::confidence
+		 *     `confidence`, recovered from the DAG.
 		 */
 		TextAuditEvent: {
 			/**
@@ -19283,13 +18885,11 @@ export interface components {
 			confidence: components["schemas"]["Confidence"];
 			/**
 			 * @description This event's hash, over its payload and its parents' hashes. Assigned by
-			 *     [`AuditLog`] when the event is recorded; read it through
-			 *     [`hash`](Self::hash). Recomputing it is how the DAG is verified.
+			 *     `AuditLog` when the event is recorded; read it through
+			 *     `hash`. Recomputing it is how the DAG is verified.
 			 *
-			 *     Not publicly settable: only [`AuditLog`] assigns it, so a caller cannot
+			 *     Not publicly settable: only `AuditLog` assigns it, so a caller cannot
 			 *     forge a self-consistent event outside the recording path.
-			 *
-			 *     [`AuditLog`]: crate::audit::AuditLog
 			 */
 			hash: components["schemas"]["AuditHash"];
 			/**
@@ -19299,27 +18899,23 @@ export interface components {
 			kind: components["schemas"]["TextAuditKind"];
 			/**
 			 * @description The events this one follows, by their hash. Empty for an origin event, one
-			 *     entry for a normal step, several for a fusion. Assigned by [`AuditLog`]
-			 *     when the event is recorded; read it through [`parents`](Self::parents).
+			 *     entry for a normal step, several for a fusion. Assigned by `AuditLog`
+			 *     when the event is recorded; read it through `parents`.
 			 *
 			 *     Not publicly settable: the links are the tamper-evident structure, so
-			 *     only [`AuditLog::record`] / [`AuditLog::record_fusion`] assign them.
-			 *
-			 *     [`AuditLog`]: crate::audit::AuditLog
-			 *     [`AuditLog::record`]: crate::audit::AuditLog::record
-			 *     [`AuditLog::record_fusion`]: crate::audit::AuditLog::record_fusion
+			 *     only `AuditLog::record` / `AuditLog::record_fusion` assign them.
 			 */
 			parents: components["schemas"]["AuditHash"][];
 			/** @description When the event happened (UTC). */
 			timestamp: string;
 		};
 		/**
-		 * @description What kind of [`AuditEvent`] happened, with its event-specific detail.
+		 * @description What kind of `AuditEvent` happened, with its event-specific detail.
 		 *
 		 *     It also carries the rationale for why it happened.
 		 *
 		 *     A thin tagged union: each variant wraps one payload struct (e.g.
-		 *     [`Redacted`], [`Selected`], [`Manual`]) that owns that kind's fields, its
+		 *     `Redacted`, `Selected`, `Manual`) that owns that kind's fields, its
 		 *     docs, and how it folds into the audit hash. Match on a variant to reach its
 		 *     payload:
 		 *
@@ -19334,13 +18930,8 @@ export interface components {
 		 *     ```
 		 *
 		 *     `#[non_exhaustive]`: new event kinds can be added compatibly. The
-		 *     recognition kinds ([`Pattern`], [`Model`]) carry the matched [`Location`];
+		 *     recognition kinds (`Pattern`, `Model`) carry the matched `Location`;
 		 *     the rest carry their own data.
-		 *
-		 *     [`AuditEvent`]: super::AuditEvent
-		 *     [`Pattern`]: AuditKind::Pattern
-		 *     [`Model`]: AuditKind::Model
-		 *     [`Location`]: Modality::Location
 		 */
 		TextAuditKind:
 			| {
@@ -19414,9 +19005,9 @@ export interface components {
 					kind: "annotated";
 			  };
 		/**
-		 * @description An [`Entity`]'s full audit trail, as a tamper-evident DAG of events.
+		 * @description An `Entity`'s full audit trail, as a tamper-evident DAG of events.
 		 *
-		 *     It holds every [`AuditEvent`] in the entity's life.
+		 *     It holds every `AuditEvent` in the entity's life.
 		 *
 		 *     Where Presidio keeps a shallow, optional, per-stage explanation that is
 		 *     stripped by default, an `AuditLog` is always present and records the
@@ -19427,7 +19018,7 @@ export interface components {
 		 *
 		 *     The events form a **directed acyclic graph**, not a flat list. A recognizer
 		 *     records an origin event (no parents); each later step links to the event it
-		 *     follows; and a [fusion](crate::entity::Entity::fuse) links to *several* parents at
+		 *     follows; and a fusion links to *several* parents at
 		 *     once: the heads of the trails it combines. This is the true shape of a
 		 *     deduplicated entity: two recognizers are siblings, then a fusion joins them.
 		 *     The events are stored in the order they were recorded, which is a
@@ -19436,19 +19027,13 @@ export interface components {
 		 *
 		 *     Two chains ride the DAG's edges:
 		 *
-		 *     - a **confidence chain**, where each event's [`confidence`] is the entity's
+		 *     - a **confidence chain**, where each event's `confidence` is the entity's
 		 *       effective score after it; the score flowing *in* is its parents'
-		 *       confidence, so [`final_confidence`] and the full history are recoverable;
-		 *     - a **hash chain**, where each event's [`hash`] folds its payload together
+		 *       confidence, so `final_confidence` and the full history are recoverable;
+		 *     - a **hash chain**, where each event's `hash` folds its payload together
 		 *       with its parents' hashes, so any edit, reorder, insertion, or deletion of
-		 *       an earlier event breaks every event downstream. [`verify`] walks the DAG
+		 *       an earlier event breaks every event downstream. `verify` walks the DAG
 		 *       and reports the first break.
-		 *
-		 *     [`Entity`]: crate::entity::Entity
-		 *     [`confidence`]: AuditEvent::confidence
-		 *     [`hash`]: AuditEvent::hash
-		 *     [`final_confidence`]: Self::final_confidence
-		 *     [`verify`]: Self::verify
 		 */
 		TextAuditLog: components["schemas"]["TextAuditEvent"][];
 		/**
@@ -19474,21 +19059,17 @@ export interface components {
 					 *     itself, not to a nested one.
 					 *
 					 *     Text makes that a choice between two shapes. A caller with a
-					 *     decoded offset sends a [`Detected`] location, which always
+					 *     decoded offset sends a `Detected` location, which always
 					 *     carries a span; one holding only raw file bytes or a
 					 *     rendered region — a reviewer selecting text in a PDF, say —
-					 *     sends a [`Marked`] one, which carries no span and is
+					 *     sends a `Marked` one, which carries no span and is
 					 *     reverse-resolved by the engine. A location carrying neither a
 					 *     span nor an anchor is unrepresentable, so there is no
 					 *     names-nothing case to handle — a zero-length span is still a
-					 *     span, and still reports [`is_empty`].
+					 *     span, and still reports `is_empty`.
 					 *
 					 *     The other three media have no such choice: their
 					 *     coordinates are the only way in.
-					 *
-					 *     [`Detected`]: elide::modality::text::Detected
-					 *     [`Marked`]: elide::modality::text::Marked
-					 *     [`is_empty`]: elide::modality::text::TextLocation::is_empty
 					 */
 					location: components["schemas"]["TextLocation"];
 					/**
@@ -19558,15 +19139,15 @@ export interface components {
 		/**
 		 * @description A detected piece of sensitive information, located in its modality.
 		 *
-		 *     Generic over the [`Modality`] `M`, which is what makes the model
+		 *     Generic over the `Modality` `M`, which is what makes the model
 		 *     multimodal: a text pipeline yields `Entity<Text>`, an audio pipeline
 		 *     `Entity<Audio>`, and so on. The entity's location is the modality's
-		 *     [`Location`] type, `M::Location`.
+		 *     `Location` type, `M::Location`.
 		 *
 		 *     # The entity is its trail
 		 *
-		 *     Everything an entity says is what its [`audit`] trail records, read along
-		 *     the trail's [line](AuditLog::line) from its origin to its tip: its label,
+		 *     Everything an entity says is what its `audit` trail records, read along
+		 *     the trail's line from its origin to its tip: its label,
 		 *     location, and confidence, where it matched in the recognized text, its
 		 *     language and coreference cluster, whether detection dropped it or a
 		 *     reviewer suppressed it, and the operator picked and applied. The fields are that reading, kept as it
@@ -19574,17 +19155,11 @@ export interface components {
 		 *     back whose fields disagree with its trail is refused.
 		 *
 		 *     A recognizer emits an entity started by a single recognition
-		 *     [`AuditEvent`] (its own finding). When several recognizers find the same
+		 *     `AuditEvent` (its own finding). When several recognizers find the same
 		 *     thing, a fusion step (in `elide-detection`) combines their entities into
-		 *     one: the survivor's [`location`] and [`confidence`] are the *fused*
+		 *     one: the survivor's `location` and `confidence` are the *fused*
 		 *     values, and every contributing recognition event, plus a fusion event, is
 		 *     retained in its audit trail.
-		 *
-		 *     [`Location`]: Modality::Location
-		 *     [`AuditEvent`]: crate::audit::AuditEvent
-		 *     [`audit`]: Entity::audit
-		 *     [`location`]: Entity::location
-		 *     [`confidence`]: Entity::confidence
 		 */
 		TextEntity: {
 			audit: components["schemas"]["TextAuditLog"];
@@ -19595,7 +19170,7 @@ export interface components {
 			confidence: components["schemas"]["Confidence"];
 			/**
 			 * @description Coreference identifier, if a recognizer resolved this entity as one
-			 *     mention of a cluster. Entities sharing an [`EntityCoRef`] denote the
+			 *     mention of a cluster. Entities sharing an `EntityCoRef` denote the
 			 *     same real-world thing.
 			 */
 			coref?: components["schemas"]["EntityCoRef"];
@@ -19603,7 +19178,7 @@ export interface components {
 			id: string;
 			/**
 			 * @description What kind of sensitive information this is (resolved via a
-			 *     [`LabelCatalog`](super::LabelCatalog)).
+			 *     `LabelCatalog`).
 			 */
 			label: components["schemas"]["LabelRef"];
 			/**
@@ -19634,7 +19209,7 @@ export interface components {
 		 *     author, a tracked deletion) was made a redaction subject of `label` at
 		 *     `location`, with its kind in `content`, by the stream that decoded it.
 		 *
-		 *     Distinct from [`Pattern`]/[`Model`] because a flagged item is not *matched*
+		 *     Distinct from `Pattern`/`Model` because a flagged item is not *matched*
 		 *     out of free content: the format names it, and it is simply present. There
 		 *     is nothing probabilistic to weigh, so the entity carries it as its own event
 		 *     kind rather than pretending a pattern fired.
@@ -19642,7 +19217,7 @@ export interface components {
 		TextFlagged: {
 			/**
 			 * @description The kind of hidden content the item is, whose
-			 *     [`Disposition`](crate::redaction::Disposition) flagged it.
+			 *     `Disposition` flagged it.
 			 */
 			content: components["schemas"]["HiddenContentKind"];
 			/** @description The stream that flagged the item, named after its format. */
@@ -19700,20 +19275,20 @@ export interface components {
 		 *
 		 *     Two independent facts, one per level:
 		 *
-		 *     - **Is there a decoded span?** A [`Detected`] location was found by a
+		 *     - **Is there a decoded span?** A `Detected` location was found by a
 		 *       recognizer over the decoded detection text and always carries a byte span;
-		 *       a [`Marked`] location is a reviewer's selection on a medium with no decoded
+		 *       a `Marked` location is a reviewer's selection on a medium with no decoded
 		 *       text (a PDF region, or a specific container part) and has none.
 		 *     - **Where does the text physically live?** Each level's variant says: the span
-		 *       is its own source (plain text, [`Detected::Inline`]), raw bytes elsewhere
+		 *       is its own source (plain text, `Detected::Inline`), raw bytes elsewhere
 		 *       (OOXML/JSON escapes, the `Source` variants), or a rendered-page region (PDF,
 		 *       the `Rendered` variants).
 		 *
 		 *     A reviewer marking plain text gives a byte range, so it is a
-		 *     [`Detected::Inline`], not a `Marked` — which is why [`Marked`] has no inline
+		 *     `Detected::Inline`, not a `Marked` — which is why `Marked` has no inline
 		 *     variant, and a location naming nothing is unrepresentable.
 		 *
-		 *     Ordering, overlap, and union are defined on the decoded span (a [`Marked`]
+		 *     Ordering, overlap, and union are defined on the decoded span (a `Marked`
 		 *     location has none, so it never range-dedups); the physical anchor rides along.
 		 */
 		TextLocation:
@@ -19723,7 +19298,7 @@ export interface components {
 		 * @description A reviewer's decision to suppress, confirm, relabel, or relocate an entity.
 		 *
 		 *     Its provenance is a person's decision, not a recognizer's, so the trail
-		 *     records who made it, what it set, and *why* (an [`Attribution`], when
+		 *     records who made it, what it set, and *why* (an `Attribution`, when
 		 *     supplied).
 		 */
 		TextManual: {
@@ -19788,7 +19363,7 @@ export interface components {
 		 * @description Detail of a pattern or dictionary recognition: what, where, and by which
 		 *     rule.
 		 *
-		 *     The [`PatternRule`] in `rule` of the `recognizer` matched `label` at
+		 *     The `PatternRule` in `rule` of the `recognizer` matched `label` at
 		 *     `location`.
 		 */
 		TextPattern: {
@@ -19809,28 +19384,25 @@ export interface components {
 			rule: components["schemas"]["PatternRule"];
 		};
 		/**
-		 * @description The redaction *execution*: the entity was hidden as a [`Selected`] event
+		 * @description The redaction *execution*: the entity was hidden as a `Selected` event
 		 *     decided.
 		 *
 		 *     It records how much what the operator wrote leaks, and where it wrote.
 		 *
 		 *     It names that selection event by its hash, so which operator ran and why
-		 *     are read from the decision itself, see [`AuditLog::applied_selection`]. Its
+		 *     are read from the decision itself, see `AuditLog::applied_selection`. Its
 		 *     own leak profile is the treatment that ran, which can leak less than the
-		 *     decision's when the operator has a fallback. [`AuditLog::verify`] checks the link names
+		 *     decision's when the operator has a fallback. `AuditLog::verify` checks the link names
 		 *     an earlier selection event on the same trail. `location` is where the
 		 *     operator wrote: the entity's location, with a mark resolved to the span it
 		 *     covers.
-		 *
-		 *     [`AuditLog::applied_selection`]: crate::audit::AuditLog::applied_selection
-		 *     [`AuditLog::verify`]: crate::audit::AuditLog::verify
 		 */
 		TextRedacted: {
 			/** @description How much what the operator wrote leaks about the original. */
 			leak_profile: components["schemas"]["LeakProfile"];
 			/** @description Where the operator wrote. */
 			location: components["schemas"]["TextLocation"];
-			/** @description The hash of the [`Selected`] event this redaction applied. */
+			/** @description The hash of the `Selected` event this redaction applied. */
 			selection: components["schemas"]["AuditHash"];
 		};
 		/** @description Operator spec a `redact` text rule carries. */
@@ -19895,9 +19467,7 @@ export interface components {
 					 *     catalogue, which `Fake` can't generate.
 					 *
 					 *     Supports the same `{label}` / `{value}` / `{coref}`
-					 *     placeholders as [`Replace`]. Defaults to `[{label}]`.
-					 *
-					 *     [`Replace`]: TextRedaction::Replace
+					 *     placeholders as `Replace`. Defaults to `[{label}]`.
 					 * @default [{label}]
 					 */
 					fallback_template?: string;
@@ -19997,11 +19567,9 @@ export interface components {
 		/** @description A context keyword near the entity lifted its confidence. */
 		TextRefined: {
 			/**
-			 * @description The located [`Hint`] the keyword fired from, when the match came from an
+			 * @description The located `Hint` the keyword fired from, when the match came from an
 			 *     out-of-band hint (a column header, a key) rather than the in-text word
 			 *     window. `None` for an in-text-window match.
-			 *
-			 *     [`Hint`]: crate::modality::Hint
 			 */
 			hint?: components["schemas"]["TextHint"];
 			/** @description Keyword that fired the boost. */
@@ -20009,10 +19577,8 @@ export interface components {
 			/**
 			 * @description Where the boosting keyword sits in the medium. For a hint match this
 			 *     mirrors the hint's own location; for an in-text-window match it is the
-			 *     keyword resolved through the modality's [`locate`]. `None` when the
+			 *     keyword resolved through the modality's `locate`. `None` when the
 			 *     keyword's stream range could not be placed.
-			 *
-			 *     [`locate`]: crate::modality::TextRecognizable::locate
 			 */
 			location?: components["schemas"]["TextLocation"];
 			/** @description The recognizer whose context keyword fired. */
@@ -20037,14 +19603,10 @@ export interface components {
 		 *     `TimeSpan`; the endpoints are non-negative offsets by construction.
 		 *
 		 *     Half-open like a byte range: `[start, end)`, so two intervals that
-		 *     merely touch (`a.end == b.start`) do not [`overlap`].
+		 *     merely touch (`a.end == b.start`) do not `overlap`.
 		 *
-		 *     [`from_millis`] and [`as_millis`] bridge the millisecond-based APIs
+		 *     `from_millis` and `as_millis` bridge the millisecond-based APIs
 		 *     that surround it (audio durations, provider timings reported in ms).
-		 *
-		 *     [`overlap`]: Self::overlaps
-		 *     [`from_millis`]: Self::from_millis
-		 *     [`as_millis`]: Self::start_millis
 		 */
 		TimeSpan: {
 			/**
@@ -20074,7 +19636,7 @@ export interface components {
 			 *     Producers without a stopword list set this to `false`.
 			 */
 			is_stop: boolean;
-			/** @description Lemma when the producer emitted one; otherwise == [`text`](Self::text). */
+			/** @description Lemma when the producer emitted one; otherwise == `text`. */
 			lemma: string;
 			/**
 			 * @description Byte range this token occupies in the source text. Use this to map back
@@ -20087,19 +19649,19 @@ export interface components {
 		/** @description Expiration options for API tokens. */
 		TokenExpiration: "never" | "in7Days" | "in30Days" | "in90Days" | "in1Year";
 		/**
-		 * @description An owned token sequence, the [`Text`](super::Text) modality's artifact.
+		 * @description An owned token sequence, the `Text` modality's artifact.
 		 *
 		 *     A tokenizing enricher produces it, and a context enhancer reads it.
 		 *
 		 *     Tokens are sorted by `offset.start` (producers should emit them in order;
 		 *     consumer-side code assumes this). A context enhancer borrows the underlying
-		 *     slice via [`as_slice`](Tokens::as_slice) and walks it by count when scoring an
-		 *     entity's neighbourhood. Empty ([`Default`]) until a tokenizing enricher fills
+		 *     slice via `as_slice` and walks it by count when scoring an
+		 *     entity's neighbourhood. Empty (`Default`) until a tokenizing enricher fills
 		 *     it, the enhancer then tokenizes on demand instead.
 		 */
 		Tokens: components["schemas"]["Token"][];
 		/**
-		 * @description One span of a [`Transcription`]: the audio it covers and the text heard.
+		 * @description One span of a `Transcription`: the audio it covers and the text heard.
 		 *
 		 *     It may also carry diarization, language, confidence, and per-word timings.
 		 *
@@ -20127,7 +19689,7 @@ export interface components {
 			 */
 			words?: components["schemas"]["TranscriptWord"][];
 		};
-		/** @description One word within a [`TranscriptSegment`], with its own time span. */
+		/** @description One word within a `TranscriptSegment`, with its own time span. */
 		TranscriptWord: {
 			/** @description Per-word confidence, when reported. */
 			confidence?: components["schemas"]["Confidence"];
@@ -20139,32 +19701,27 @@ export interface components {
 		/**
 		 * @description A timestamped transcript of an audio clip, its text keyed by time span.
 		 *
-		 *     An ordered set of [`TranscriptSegment`]s. The flat
-		 *     [`text`], the segments joined, is what a recognizer
-		 *     inspects; [`resolve`] maps a byte range of that text back
-		 *     to the [`TimeSpan`] it occupies, using the segments' (and their words')
+		 *     An ordered set of `TranscriptSegment`s. The flat
+		 *     `text`, the segments joined, is what a recognizer
+		 *     inspects; `resolve` maps a byte range of that text back
+		 *     to the `TimeSpan` it occupies, using the segments' (and their words')
 		 *     timings. Empty when the backend produced nothing (silence, or a no-op
 		 *     backend).
-		 *
-		 *     [`text`]: Self::text
-		 *     [`resolve`]: Self::resolve
 		 */
 		Transcription: {
 			/** @description Segments in stream order. */
 			segments: components["schemas"]["TranscriptSegment"][];
 			/**
-			 * @description The segments' text joined by [`SEGMENT_SEPARATOR`], cached so
+			 * @description The segments' text joined by `SEGMENT_SEPARATOR`, cached so
 			 *     recognition and byte-range resolution share one flat string. Each
 			 *     segment's text begins at a known offset within it (see
-			 *     [`segment_offsets`]).
-			 *
-			 *     [`segment_offsets`]: Self::segment_offsets
+			 *     `segment_offsets`).
 			 */
 			text: string;
 		};
 		/**
 		 * @description Configuration for a provider reached without an API key (Ollama), addressed
-		 *     by a caller-supplied base URL. Carries no secret, so it derives [`Debug`].
+		 *     by a caller-supplied base URL. Carries no secret, so it derives `Debug`.
 		 */
 		UnauthenticatedProvider: {
 			/** @description Base URL of the server (e.g. `http://localhost:11434`). */
@@ -20520,7 +20077,7 @@ export interface components {
 		/**
 		 * @description The export-only query parameter: the output format. Kept separate from the
 		 *     shared filter and window so each is extracted on its own (see
-		 *     [`WorkspaceActivityFilterQuery`] for why flattening is avoided).
+		 *     `WorkspaceActivityFilterQuery` for why flattening is avoided).
 		 */
 		WorkspaceActivityExportOptions: {
 			/** @description Output format; defaults to `csv`. */
@@ -20531,13 +20088,11 @@ export interface components {
 		 *     whose activities to keep.
 		 *
 		 *     This is its own query struct so an endpoint composes it alongside the shared
-		 *     [`CursorPagination`] and [`DateWindow`] as separate query extractors, rather
+		 *     `CursorPagination` and `DateWindow` as separate query extractors, rather
 		 *     than `#[serde(flatten)]`ing them into one struct: the query extractor
 		 *     (`serde_html_form`) mis-handles flattened sub-structs — a flattened pagination
 		 *     struct fails to deserialize even a bare `?limit=` — so each concern is
 		 *     extracted on its own.
-		 *
-		 *     [`CursorPagination`]: crate::handler::request::CursorPagination
 		 */
 		WorkspaceActivityFilterQuery: {
 			/**
@@ -20693,9 +20248,7 @@ export interface components {
 		 * @description Path parameters for connection operations.
 		 *
 		 *     The workspace is resolved separately from the `{workspaceId}` segment by
-		 *     the [`WorkspaceContext`] extractor.
-		 *
-		 *     [`WorkspaceContext`]: crate::extract::WorkspaceContext
+		 *     the `WorkspaceContext` extractor.
 		 */
 		WorkspaceConnectionPathParams: {
 			/** @description Opaque identifier of the connection. */
@@ -21642,10 +21195,8 @@ export interface components {
 		/**
 		 * @description Path parameters for policy operations.
 		 *
-		 *     The workspace is resolved by the [`WorkspaceContext`] extractor from the
+		 *     The workspace is resolved by the `WorkspaceContext` extractor from the
 		 *     `{workspaceId}` path segment.
-		 *
-		 *     [`WorkspaceContext`]: crate::extract::WorkspaceContext
 		 */
 		WorkspacePolicyPathParams: {
 			/**
@@ -21658,7 +21209,7 @@ export interface components {
 		 * @description Lightweight policy view for lists.
 		 *
 		 *     Carries only the metadata, without loading the policy body, so a page of
-		 *     policies stays small. The full [`WorkspacePolicy`] (with its `definition`) is
+		 *     policies stays small. The full `WorkspacePolicy` (with its `definition`) is
 		 *     returned by the single-policy endpoint.
 		 */
 		WorkspacePolicySummary: {
@@ -21774,9 +21325,7 @@ export interface components {
 		 * @description Path parameters for provider operations.
 		 *
 		 *     The workspace is resolved separately from the `{workspaceId}` segment by the
-		 *     [`WorkspaceContext`] extractor.
-		 *
-		 *     [`WorkspaceContext`]: crate::extract::WorkspaceContext
+		 *     `WorkspaceContext` extractor.
 		 */
 		WorkspaceProviderPathParams: {
 			/** @description Opaque identifier of the provider. */
@@ -21935,7 +21484,7 @@ export interface components {
 		 *     approval lifecycle (0..N per document, concurrent per audience), opened explicitly. It
 		 *     carries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their
 		 *     `approvals` (each of one redaction), and the `redactionId` its quorum approved, if
-		 *     any; its stream is a [`WorkspaceReviewEntry`] timeline.
+		 *     any; its stream is a `WorkspaceReviewEntry` timeline.
 		 */
 		WorkspaceReview: {
 			/**
@@ -22227,7 +21776,7 @@ export interface components {
 		 * @description A connection's scheduled-sync configuration (its cron config), present only
 		 *     for connections that sync on a timer. A connection can transfer on demand
 		 *     without this — it is purely the schedule, not a capability marker. When the
-		 *     connection last synced is on [`WorkspaceConnection`] itself, since a connection with no
+		 *     connection last synced is on `WorkspaceConnection` itself, since a connection with no
 		 *     schedule still syncs.
 		 */
 		WorkspaceSyncSchedule: {
