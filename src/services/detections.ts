@@ -239,7 +239,7 @@ export class Detections {
 	/**
 	 * Download a detection's report as a file.
 	 *
-	 * `format` is `csv` (default) — a zip of entities.csv, provenance.csv, and
+	 * `format` is `csv` (default) — a zip of entities.csv, trail.csv, and
 	 * reviews.csv — or `json`, a pretty-printed JSON file.
 	 *
 	 * @param workspaceId - Workspace id
