@@ -5921,7 +5921,9 @@ export interface paths {
 		get: {
 			parameters: {
 				query?: never;
-				header?: never;
+				header?: {
+					"if-none-match"?: string;
+				};
 				path: {
 					/** @description Workspace identifier. */
 					workspaceId: string;
@@ -5935,6 +5937,10 @@ export interface paths {
 				/** @description A report's entities without their trails: what each says, whether a reviewer suppressed it, and where it came from. Shaped like the report: its parts in path order, each with its entities. Entities detection dropped are left out. */
 				200: {
 					headers: {
+						/** @description `private, no-cache`: a client may keep the response but revalidates it before each use. */
+						"Cache-Control": string;
+						/** @description Tag of the response's current version: send it in `If-None-Match` to revalidate a cached copy. */
+						ETag: string;
 						[name: string]: unknown;
 					};
 					content: {
@@ -5944,6 +5950,10 @@ export interface paths {
 				/** @description The entities match the `If-None-Match` tag; no body. */
 				304: {
 					headers: {
+						/** @description `private, no-cache`: a client may keep the response but revalidates it before each use. */
+						"Cache-Control": string;
+						/** @description Tag of the response's current version: send it in `If-None-Match` to revalidate a cached copy. */
+						ETag: string;
 						[name: string]: unknown;
 					};
 					content?: never;
@@ -6025,7 +6035,9 @@ export interface paths {
 		get: {
 			parameters: {
 				query?: never;
-				header?: never;
+				header?: {
+					"if-none-match"?: string;
+				};
 				path: {
 					/** @description Workspace identifier. */
 					workspaceId: string;
@@ -6040,6 +6052,10 @@ export interface paths {
 			responses: {
 				200: {
 					headers: {
+						/** @description `private, no-cache`: a client may keep the response but revalidates it before each use. */
+						"Cache-Control": string;
+						/** @description Tag of the response's current version: send it in `If-None-Match` to revalidate a cached copy. */
+						ETag: string;
 						[name: string]: unknown;
 					};
 					content: {
@@ -6049,6 +6065,10 @@ export interface paths {
 				/** @description The entity matches the `If-None-Match` tag; no body. */
 				304: {
 					headers: {
+						/** @description `private, no-cache`: a client may keep the response but revalidates it before each use. */
+						"Cache-Control": string;
+						/** @description Tag of the response's current version: send it in `If-None-Match` to revalidate a cached copy. */
+						ETag: string;
 						[name: string]: unknown;
 					};
 					content?: never;
@@ -6432,7 +6452,7 @@ export interface paths {
 				 *     A redaction is one redact pass over a detection, produced with a specific set
 				 *     of reviewer edits. It owns the redacted output document (downloadable through
 				 *     the normal file endpoints) and an applied report recording what was redacted and
-				 *     why (fetched from the redaction's `review` endpoint).
+				 *     why (fetched from the redaction's `report` endpoint).
 				 *
 				 *     Named `WorkspaceRedactionResult` rather than `Redaction` because the engine's audit
 				 *     schema already carries a `Redaction` (an audit event), and the two must not
@@ -19343,8 +19363,8 @@ export interface components {
 			/**
 			 * @description Current detection status.
 			 *
-			 *     The detections are available to fetch from the detection's `analysis`
-			 *     endpoint once this reaches `complete`.
+			 *     The detection's findings can be listed from its `entities` endpoint once
+			 *     this reaches `complete`.
 			 */
 			status: components["schemas"]["DetectionStatus"];
 			/** @description Account that triggered the detection. */
@@ -20347,7 +20367,7 @@ export interface components {
 		 *     A redaction is one redact pass over a detection, produced with a specific set
 		 *     of reviewer edits. It owns the redacted output document (downloadable through
 		 *     the normal file endpoints) and an applied report recording what was redacted and
-		 *     why (fetched from the redaction's `review` endpoint).
+		 *     why (fetched from the redaction's `report` endpoint).
 		 *
 		 *     Named `WorkspaceRedactionResult` rather than `Redaction` because the engine's audit
 		 *     schema already carries a `Redaction` (an audit event), and the two must not

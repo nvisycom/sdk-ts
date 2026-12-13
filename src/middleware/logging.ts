@@ -24,7 +24,9 @@ export function createLoggingMiddleware(): Middleware {
 				`[nvisy] ${request.method} ${url.pathname} ${response.status} (${duration}ms)`,
 			);
 
-			if (!response.ok) {
+			// 304 is not `ok` but is a successful conditional-request answer with
+			// no body; only dump the body for genuine error responses.
+			if (!response.ok && response.status !== 304) {
 				const cloned = response.clone();
 				try {
 					const body = await cloned.json();

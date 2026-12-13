@@ -11,7 +11,8 @@ and this project adheres to
 ### Added
 
 - `Detections.listEntities` (`GET .../detections/{id}/entities`), returning a
-  `ReportSummary` — the detection's entities without their trails
+  `ReportSummary` — the detection's entities without their trails. For one
+  entity's full trail, use `getEntity`
 - `Detections.getEntity` (`GET .../detections/{id}/entities/{entityId}`),
   returning a `PartEntity` — one entity with its full audit trail
 - Report/entity datatypes: `ReportSummary`, `PartSummary`, `PartEntity`,

@@ -169,6 +169,9 @@ export class Detections {
 	 * report, each with what it says, whether a reviewer suppressed it, and
 	 * where it came from. For one entity's full trail, use {@link getEntity}.
 	 *
+	 * The endpoint supports conditional requests (`If-None-Match` / `ETag`); to
+	 * revalidate a cached copy, call it through {@link Nvisy.api} directly.
+	 *
 	 * @param workspaceId - Workspace id
 	 * @param detectionId - Detection ID
 	 * @returns Promise that resolves with the report summary
@@ -189,6 +192,9 @@ export class Detections {
 
 	/**
 	 * Get one entity of a detection, with its full audit trail.
+	 *
+	 * The endpoint supports conditional requests (`If-None-Match` / `ETag`); to
+	 * revalidate a cached copy, call it through {@link Nvisy.api} directly.
 	 *
 	 * @param workspaceId - Workspace id
 	 * @param detectionId - Detection ID
