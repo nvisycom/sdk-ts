@@ -5456,7 +5456,7 @@ export interface paths {
 		put?: never;
 		/**
 		 * Start a detection
-		 * @description Starts analysis for a document against named policies (a `policies` source) or a list of built-in labels (a `labels` source, run as a derived policy that an identical label list reuses), and returns 202 with the detection in the `pending` state; the analysis runs in the background. Watch the detection's status via the SSE stream at `.../detections/{detectionId}/events` (or re-read the detection) and fetch the findings from `.../detections/{detectionId}/analysis` once it reaches `complete`. A repeated Idempotency-Key returns the existing detection.
+		 * @description Starts analysis for a document against named policies (a `policies` source) or a list of built-in labels (a `labels` source, run as a derived policy that an identical label list reuses), and returns 202 with the detection in the `pending` state; the analysis runs in the background. Watch the detection's status via the SSE stream at `.../detections/{detectionId}/events` (or re-read the detection) and fetch the findings from `.../detections/{detectionId}/entities` once it reaches `complete`. A repeated Idempotency-Key returns the existing detection.
 		 */
 		post: {
 			parameters: {
@@ -5786,7 +5786,7 @@ export interface paths {
 		head?: never;
 		/**
 		 * Edit a detection
-		 * @description Replaces the detection's reviewer edits (suppress a false positive, retag a detection, or add one the analysis missed), or clears them when `edits` is omitted. Send the whole set: join every `edit` of the detection's `edits`, revised. Each decision is credited to the reviewer who set it: one left unchanged keeps its author, and a new or changed one is credited to the caller, so at redact time each audit event names the reviewer who made that decision. A retag's label and location are separate decisions. The edits are validated against the detection's analysis before being stored (400 on an unknown target, a modality mismatch, or a contradiction), persist on the detection, and are layered over its base analysis at redact time so they survive between redactions. Text spans are UTF-8 byte offsets into the decoded text, not character offsets. Pass the `editSetRev` you last read; a stale value is rejected with 409. Requires RunRedactions.
+		 * @description Replaces the detection's reviewer edits (suppress a false positive, retag a detection, or add one the analysis missed), or clears them when `edits` is omitted. Send the whole set: join every `edit` of the detection's `edits`, revised. Each decision is credited to the reviewer who set it: one left unchanged keeps its author, and a new or changed one is credited to the caller, so at redact time each audit event names the reviewer who made that decision. A retag's label and location are separate decisions. The edits are validated against the detection's analysis before being stored (400 on an unknown target, a modality mismatch, or a contradiction), persist on the detection, and are layered over its report at redact time so they survive between redactions. Text spans are UTF-8 byte offsets into the decoded text, not character offsets. Pass the `editSetRev` you last read; a stale value is rejected with 409. Requires RunRedactions.
 		 */
 		patch: {
 			parameters: {
@@ -5804,7 +5804,7 @@ export interface paths {
 			 * @description Request payload to set a detection's reviewer edits.
 			 *
 			 *     The edits (suppress a false positive, retag a detection, add one the analysis
-			 *     missed) persist on the detection and are layered over its base analysis at redact
+			 *     missed) persist on the detection and are layered over its report at redact
 			 *     time, so they survive between redactions. They replace the detection's edits as a
 			 *     whole: a decision left unchanged keeps its author, and a new or changed one is
 			 *     credited to the caller. Omit `edits` to clear them.
@@ -5905,7 +5905,7 @@ export interface paths {
 		};
 		trace?: never;
 	};
-	"/workspaces/{workspaceId}/detections/{detectionId}/analysis": {
+	"/workspaces/{workspaceId}/detections/{detectionId}/entities": {
 		parameters: {
 			query?: never;
 			header?: never;
@@ -5913,8 +5913,10 @@ export interface paths {
 			cookie?: never;
 		};
 		/**
-		 * Get detection findings
-		 * @description Returns the detection's base analysis: what detection found, without reviewer edits. The edits are stored on the detection (`edits`) and applied at redact time; a redaction's applied result is its review audit.
+		 * List detection entities
+		 * @description Returns what detection found, without reviewer edits: the report's parts in path order, each with the entities detection kept, without their audit trails. Each entity says what it is and where, whether a reviewer suppressed it, and its `origins` (each detection that found it). Entities detection dropped are left out; the full report, trails included, is the report download. The edits are stored on the detection (`edits`) and applied at redact time.
+		 *
+		 *     A stored report never changes: the response carries an `ETag` and `Cache-Control: private, no-cache`, and a request sending that tag in `If-None-Match` gets `304 Not Modified` without the body.
 		 */
 		get: {
 			parameters: {
@@ -5930,18 +5932,21 @@ export interface paths {
 			};
 			requestBody?: never;
 			responses: {
-				/**
-				 * @description What analyze found in one document, and every review decision since.
-				 *
-				 *     It holds no decisions until a review is applied.
-				 */
+				/** @description A report's entities without their trails: what each says, whether a reviewer suppressed it, and where it came from. Shaped like the report: its parts in path order, each with its entities. Entities detection dropped are left out. */
 				200: {
 					headers: {
 						[name: string]: unknown;
 					};
 					content: {
-						"application/json": components["schemas"]["Audit"];
+						"application/json": components["schemas"]["ReportSummary"];
 					};
+				};
+				/** @description The entities match the `If-None-Match` tag; no body. */
+				304: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content?: never;
 				};
 				/** @description Bad Request */
 				400: {
@@ -6006,7 +6011,7 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
-	"/workspaces/{workspaceId}/detections/{detectionId}/audit": {
+	"/workspaces/{workspaceId}/detections/{detectionId}/entities/{entityId}": {
 		parameters: {
 			query?: never;
 			header?: never;
@@ -6014,35 +6019,39 @@ export interface paths {
 			cookie?: never;
 		};
 		/**
-		 * Download detection audit
-		 * @description Downloads the detection's audit as a file. `format` is `csv` (default) — a zip of entities.csv, provenance.csv, and reviews.csv — or `json`, a pretty-printed JSON file.
+		 * Get detection entity
+		 * @description Returns one entity of the detection's report, as in the full report: what it is and where, its state, and its audit trail. `id` is the path of the part holding it and `modality` that part's modality. Entities detection dropped are found too. Caches like the entity list: the response carries the report's `ETag`, and a request sending it in `If-None-Match` gets `304 Not Modified` without the body.
 		 */
 		get: {
 			parameters: {
-				query?: {
-					/** @description Output format; defaults to `csv`. */
-					format?: components["schemas"]["ExportFormat"];
-				};
+				query?: never;
 				header?: never;
 				path: {
 					/** @description Workspace identifier. */
 					workspaceId: string;
 					/** @description Opaque identifier of the detection. */
 					detectionId: components["schemas"]["DetectionId"];
+					/** @description Identifier of the entity within the detection's report. */
+					entityId: string;
 				};
 				cookie?: never;
 			};
 			requestBody?: never;
 			responses: {
-				/** @description The detection's exported audit. */
 				200: {
 					headers: {
 						[name: string]: unknown;
 					};
 					content: {
-						"application/json": unknown;
-						"application/zip": unknown;
+						"application/json": components["schemas"]["PartEntity"];
 					};
+				};
+				/** @description The entity matches the `If-None-Match` tag; no body. */
+				304: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content?: never;
 				};
 				/** @description Bad Request */
 				400: {
@@ -6071,7 +6080,15 @@ export interface paths {
 						"application/json": components["schemas"]["ErrorResponse"];
 					};
 				};
-				/** @description Not Found */
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
 				404: {
 					headers: {
 						[name: string]: unknown;
@@ -6299,7 +6316,7 @@ export interface paths {
 		};
 		/**
 		 * List detection redactions
-		 * @description Returns a detection's redactions, most recent first, cursor-paginated. Each redaction is one redact pass with its own reviewer edits, output document, and review audit.
+		 * @description Returns a detection's redactions, most recent first, cursor-paginated. Each redaction is one redact pass with its own reviewer edits, output document, and applied report.
 		 */
 		get: {
 			parameters: {
@@ -6385,7 +6402,7 @@ export interface paths {
 		put?: never;
 		/**
 		 * Redact a detection
-		 * @description Applies the detection's policies to its stored analysis — with the detection's reviewer edits layered on first (set via the edit endpoint), each under the reviewer who set it — and produces a new redaction: a redacted document plus a review audit recording what was redacted and who decided each edit. A detection can be redacted more than once. The body is optional; a policy using the `encrypt` or `hmac_hash` operator needs its `key` (32 bytes, base64), which is used for this request only and never stored, so only its holder can decrypt the values or match the pseudonyms. Requires RunRedactions.
+		 * @description Applies the detection's policies to its stored analysis — with the detection's reviewer edits layered on first (set via the edit endpoint), each under the reviewer who set it — and produces a new redaction: a redacted document plus a applied report recording what was redacted and who decided each edit. A detection can be redacted more than once. The body is optional; a policy using the `encrypt` or `hmac_hash` operator needs its `key` (32 bytes, base64), which is used for this request only and never stored, so only its holder can decrypt the values or match the pseudonyms. Requires RunRedactions.
 		 */
 		post: {
 			parameters: {
@@ -6414,7 +6431,7 @@ export interface paths {
 				 *
 				 *     A redaction is one redact pass over a detection, produced with a specific set
 				 *     of reviewer edits. It owns the redacted output document (downloadable through
-				 *     the normal file endpoints) and a review audit recording what was redacted and
+				 *     the normal file endpoints) and an applied report recording what was redacted and
 				 *     why (fetched from the redaction's `review` endpoint).
 				 *
 				 *     Named `WorkspaceRedactionResult` rather than `Redaction` because the engine's audit
@@ -6502,6 +6519,107 @@ export interface paths {
 				};
 			};
 		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/workspaces/{workspaceId}/detections/{detectionId}/report": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Download detection report
+		 * @description Downloads the detection's report as a file. `format` is `csv` (default) — a zip of entities.csv, trail.csv, and reviews.csv — or `json`, a pretty-printed JSON file.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Output format; defaults to `csv`. */
+					format?: components["schemas"]["ExportFormat"];
+				};
+				header?: never;
+				path: {
+					/** @description Workspace identifier. */
+					workspaceId: string;
+					/** @description Opaque identifier of the detection. */
+					detectionId: components["schemas"]["DetectionId"];
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description The detection's exported report. */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": unknown;
+						"application/zip": unknown;
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Forbidden */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+				/**
+				 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
+				 *     that `Error` renders to at the response boundary.
+				 *
+				 *     It carries no builder logic — `Error` is the type handlers construct and
+				 *     thread through `Result`, and it builds an `ErrorResponse` directly in its
+				 *     `IntoResponse` impl. `context` and `status` are not part of the JSON body
+				 *     (`context` is logged, `status` sets the HTTP status line).
+				 */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						"application/json": components["schemas"]["ErrorResponse"];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -9552,7 +9670,7 @@ export interface paths {
 		};
 		/**
 		 * List workspace redactions
-		 * @description Returns all redactions across the workspace, most recent first, cursor-paginated, with optional detection and document filters. Each redaction is one redact pass with its own reviewer edits, output document, and review audit.
+		 * @description Returns all redactions across the workspace, most recent first, cursor-paginated, with optional detection and document filters. Each redaction is one redact pass with its own reviewer edits, output document, and applied report.
 		 */
 		get: {
 			parameters: {
@@ -9654,7 +9772,7 @@ export interface paths {
 		};
 		/**
 		 * Get redaction certificate
-		 * @description Returns the certificate the redaction was issued with: what it withheld and what it left visible, and why; the files it read and wrote by digest; the policies it ran under; and each reviewer decision behind it. Its `redaction.digest` matches the redaction's review audit. `status` is where it stands now, as its PDF and its verification show it: `superseded` once a review approved another redaction of the document after this one was made, `complete` once a review approved this one, `needs_review` while a review of the document is open or the workspace requires one, and otherwise `needs_review` only if a finding was left visible because no rule matched it. `approval` is the review state `status` follows (`approved`, `pending`, `untracked`, or `superseded`), which tells an approved release from one nothing was left to check. `activity` is everything that happened to the file, as the PDF prints it: the upload and the detection, which the certificate does not record, each reviewer's decisions, the redaction, and each approval of it by a review that reached its quorum with it. `redacted_by`, each decision's `by`, and each activity's `by` are account ids, which `accounts` resolves. Text callers wrote, such as `document.name` and each decision's `reason`, is carried as written and can hold a withheld value: check it before handing the certificate over.
+		 * @description Returns the certificate the redaction was issued with: what it withheld and what it left visible, and why; the files it read and wrote by digest; the policies it ran under; and each reviewer decision behind it. Its `redaction.digest` matches the redaction's applied report. `status` is where it stands now, as its PDF and its verification show it: `superseded` once a review approved another redaction of the document after this one was made, `complete` once a review approved this one, `needs_review` while a review of the document is open or the workspace requires one, and otherwise `needs_review` only if a finding was left visible because no rule matched it. `approval` is the review state `status` follows (`approved`, `pending`, `untracked`, or `superseded`), which tells an approved release from one nothing was left to check. `activity` is everything that happened to the file, as the PDF prints it: the upload and the detection, which the certificate does not record, each reviewer's decisions, the redaction, and each approval of it by a review that reached its quorum with it. `redacted_by`, each decision's `by`, and each activity's `by` are account ids, which `accounts` resolves. Text callers wrote, such as `document.name` and each decision's `reason`, is carried as written and can hold a withheld value: check it before handing the certificate over.
 		 */
 		get: {
 			parameters: {
@@ -9805,7 +9923,7 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
-	"/workspaces/{workspaceId}/redactions/{redactionId}/review": {
+	"/workspaces/{workspaceId}/redactions/{redactionId}/report": {
 		parameters: {
 			query?: never;
 			header?: never;
@@ -9813,8 +9931,8 @@ export interface paths {
 			cookie?: never;
 		};
 		/**
-		 * Get redaction review
-		 * @description Returns the redaction's review audit: the applied report of what it redacted, each entity's trail running from detection through the reviewer decisions in force at redact time to the redaction that ran on it. Unlike the detection's findings, it is fixed once the redaction is made. Each reviewer event's `by` is the account id of the reviewer who made that decision, and `accounts` resolves every one of them.
+		 * Get redaction report
+		 * @description Returns the redaction's applied report: what it redacted, each entity's trail running from detection through the reviewer decisions in force at redact time to the redaction that ran on it. Unlike the detection's findings, it is fixed once the redaction is made. Each reviewer event's `by` is the account id of the reviewer who made that decision, and `accounts` resolves every one of them.
 		 */
 		get: {
 			parameters: {
@@ -9830,13 +9948,13 @@ export interface paths {
 			};
 			requestBody?: never;
 			responses: {
-				/** @description Response type for a redaction's review audit. */
+				/** @description Response type for a redaction's applied report. */
 				200: {
 					headers: {
 						[name: string]: unknown;
 					};
 					content: {
-						"application/json": components["schemas"]["WorkspaceRedactionReview"];
+						"application/json": components["schemas"]["WorkspaceRedactionReport"];
 					};
 				};
 				/** @description Bad Request */
@@ -12641,10 +12759,9 @@ export interface components {
 		/**
 		 * @description One change to an analyzed document: an add, a retag, or a suppress.
 		 *
-		 *     An `add` carries no id because the entity does not
-		 *     exist yet; the engine mints one when the edit is applied, so a
-		 *     client cannot collide with a real detection or shadow an existing
-		 *     entity.
+		 *     An `add` carries no id because the entity does not exist yet; the engine
+		 *     mints one when the edit is applied, so a client cannot collide with a real
+		 *     detection or shadow an existing entity.
 		 */
 		AudioEdit:
 			| {
@@ -12659,25 +12776,24 @@ export interface components {
 					 */
 					location: components["schemas"]["AudioLocation"];
 					/**
-					 * @description The part this belongs to, as its path within the document;
-					 *     empty for its own content.
+					 * @description The part this belongs to, as its path within the document; empty for its
+					 *     own content.
 					 *
-					 *     `["word/media/image1.png"]` names media it embeds. Empty is the
-					 *     common case, and is left out of the wire form.
+					 *     `["word/media/image1.png"]` names media it embeds. Empty is the common
+					 *     case, and is left out of the wire form.
 					 *
-					 *     Nested media needs this: the report holds an embedded image
-					 *     as its own part, and an addition to one has nowhere to go
-					 *     without naming it. Text usually does not — a source
-					 *     reference already names the part it came from, alongside the
-					 *     raw range.
+					 *     Nested media needs this: the report holds an embedded image as its own
+					 *     part, and an addition to one has nowhere to go without naming it. Text
+					 *     usually does not — a source reference already names the part it came
+					 *     from, alongside the raw range.
 					 */
 					part?: string[];
 					/**
 					 * @description Why the reviewer made this edit, when they said, shown on the
 					 *     certificate as written.
 					 *
-					 *     The certificate goes to whoever the redacted document is
-					 *     handed, so this should say why, never quote what was withheld.
+					 *     The certificate goes to whoever the redacted document is handed, so this
+					 *     should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  }
@@ -12691,17 +12807,14 @@ export interface components {
 					kind: "retag";
 					/** @description The corrected label, when recognition got it wrong. */
 					label?: components["schemas"]["LabelRef"];
-					/**
-					 * @description The corrected location, when the span clipped the value or
-					 *     ran past it.
-					 */
+					/** @description The corrected location, when the span clipped the value or ran past it. */
 					location?: components["schemas"]["AudioLocation"];
 					/**
 					 * @description Why the reviewer made this edit, when they said, shown on the
 					 *     certificate as written.
 					 *
-					 *     The certificate goes to whoever the redacted document is
-					 *     handed, so this should say why, never quote what was withheld.
+					 *     The certificate goes to whoever the redacted document is handed, so this
+					 *     should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  }
@@ -12717,8 +12830,8 @@ export interface components {
 					 * @description Why the reviewer made this edit, when they said, shown on the
 					 *     certificate as written.
 					 *
-					 *     The certificate goes to whoever the redacted document is
-					 *     handed, so this should say why, never quote what was withheld.
+					 *     The certificate goes to whoever the redacted document is handed, so this
+					 *     should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  };
@@ -12755,6 +12868,52 @@ export interface components {
 			location: components["schemas"]["AudioLocation"];
 			/** @description Byte range of the match in the recognized text it was found in (the OCR layout text, the audio transcript, or the text itself): the key into that enrichment artifact, which holds context the location cannot (which OCR block, which speaker). Absent or `null` for an entity not found in text, such as a vision model's box. An audit key, not a coordinate: redaction uses the location. */
 			recognized_range?: components["schemas"]["Range_of_uint"];
+		};
+		AudioEntityPart: {
+			entity: components["schemas"]["AudioEntity"];
+			id: string[];
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			modality: "audio";
+		};
+		/** @description One entity without its trail. */
+		AudioEntitySummary: {
+			/**
+			 * @description Effective confidence in `0.0..=1.0`, the confidence of the trail's
+			 *     latest event.
+			 */
+			confidence: components["schemas"]["Confidence"];
+			/**
+			 * @description Coreference identifier, if a recognizer resolved this entity as one
+			 *     mention of a cluster. Entities sharing an `EntityCoRef` denote the
+			 *     same real-world thing.
+			 */
+			coref?: components["schemas"]["EntityCoRef"];
+			/**
+			 * Format: uuid
+			 * @description The entity's id, which a reviewer's edits name it by.
+			 */
+			id: string;
+			/** @description What kind of sensitive information this is, by label id. */
+			label: components["schemas"]["LabelRef"];
+			/** @description The language of the entity's surrounding text, when a recognizer resolved one. Absent or `null` when unknown or language-agnostic. */
+			language?: string;
+			/**
+			 * @description Location of the entity within the medium (fused, if it came from more
+			 *     than one detection).
+			 */
+			location: components["schemas"]["AudioLocation"];
+			/**
+			 * @description Where it came from, in the order recorded: one for each origin fused
+			 *     into it.
+			 */
+			origins: components["schemas"]["EntityOrigin"][];
+			/** @description Byte range of the match in the recognized text it was found in (the OCR layout text, the audio transcript, or the text itself): the key into that enrichment artifact, which holds context the location cannot (which OCR block, which speaker). Absent or `null` for an entity not found in text, such as a vision model's box. An audit key, not a coordinate: redaction uses the location. */
+			recognized_range?: components["schemas"]["Range_of_uint"];
+			/** @description Whether a reviewer suppressed it, so redaction leaves it alone. */
+			suppressed: boolean;
 		};
 		/**
 		 * @description Detail of a flagged item: hidden content made a redaction subject.
@@ -12951,8 +13110,7 @@ export interface components {
 					amplitude?: number;
 					/**
 					 * Format: float
-					 * @description Tone frequency in Hertz, by default 1 kHz, the broadcast
-					 *     convention.
+					 * @description Tone frequency in Hertz, by default 1 kHz, the broadcast convention.
 					 * @default 1000
 					 */
 					hz?: number;
@@ -12985,46 +13143,27 @@ export interface components {
 			modality: "audio";
 		};
 		/**
-		 * @description What analyze found in one document, and every review decision since.
-		 *
-		 *     It holds no decisions until a review is applied.
-		 */
-		Audit: {
-			/** @description What anonymize runs under again. */
-			replay: components["schemas"]["Replay"];
-			/** @description The detections, each with its provenance. Change it only through a review, which records each decision on the entities it touches. */
-			report: {
-				analyzed?: components["schemas"]["Analyzed"][];
-				charsets?: components["schemas"]["CharsetItem"][];
-				engine?: string;
-				format?: string;
-				/** Format: uuid */
-				id: string;
-				in_scope?: components["schemas"]["LabelRef"][];
-				parts: (
-					| components["schemas"]["AudioReportPart"]
-					| components["schemas"]["ImageReportPart"]
-					| components["schemas"]["MetadataReportPart"]
-					| components["schemas"]["TabularReportPart"]
-					| components["schemas"]["TextReportPart"]
-				)[];
-				policy?: components["schemas"]["HiddenContentPolicy"];
-				source: components["schemas"]["AuditDigest"];
-				stripped?: components["schemas"]["StrippedItem"][];
-				unanalyzed?: {
-					id: string[];
-					modality: string;
-				}[];
-			};
-			/** @description The file the detections were read from. */
-			source: components["schemas"]["Source"];
-		};
-		/**
 		 * @description A 32-byte BLAKE3 digest, in lowercase hex, that links and verifies an audit trail's events.
 		 *
 		 *     Each event hashes its payload together with its parents' hashes, so altering an event breaks the hash of every event descended from it. The all-zero hash is the link an origin event (one with no parents) chains from.
 		 */
 		AuditDigest: string;
+		/** @description The kind of an audit event, by the tag it is written under, without its detail. */
+		AuditKindTag:
+			| "pattern"
+			| "model"
+			| "flagged"
+			| "fused"
+			| "resolved"
+			| "contested"
+			| "calibrated"
+			| "dropped"
+			| "refined"
+			| "redacted"
+			| "selected"
+			| "included"
+			| "manual"
+			| "annotated";
 		/**
 		 * @description The sign-in methods this deployment offers, and whether it accepts sign-ups.
 		 *
@@ -13186,8 +13325,8 @@ export interface components {
 			| {
 					/**
 					 * Format: uint
-					 * @description How many findings they decided on, each counted once
-					 *     however many decisions they made about it.
+					 * @description How many findings they decided on, each counted once however many
+					 *     decisions they made about it.
 					 */
 					findings: number;
 					/** @constant */
@@ -13210,12 +13349,10 @@ export interface components {
 		/**
 		 * @description Where a release stands in the host's review, as the host knows it.
 		 *
-		 *     Approval happens after the redaction runs, and the certificate is
-		 *     sealed when it is issued, so it is the host's to say, not the
-		 *     certificate's. It carries no data of its own: who approved, and
-		 *     when, is the host's own event in the
-		 *     activity, so the two cannot
-		 *     disagree.
+		 *     Approval happens after the redaction runs, and the certificate is sealed
+		 *     when it is issued, so it is the host's to say, not the certificate's. It
+		 *     carries no data of its own: who approved, and when, is the host's own event
+		 *     in the activity, so the two cannot disagree.
 		 */
 		CertificateApproval: "untracked" | "pending" | "approved" | "superseded";
 		/** @description Path parameters for verifying a certificate by its public reference. */
@@ -13313,44 +13450,12 @@ export interface components {
 		ClampBucket:
 			| string
 			| {
-					/**
-					 * @description The template string. `{n}` is substituted; other text
-					 *     is literal.
-					 */
+					/** @description The template string. `{n}` is substituted; other text is literal. */
 					format: string;
 			  }
 			| {
 					[key: string]: string;
 			  };
-		/** @description How the codec decodes this document: raster mode, CSV header and delimiter. Every field defaults to the codec's own behavior, so a caller with no opinion leaves it out. */
-		CodecParams: {
-			/**
-			 * Format: uint8
-			 * @description The CSV field separator, as a byte. Absent or `null` by default, and the codec detects it, falling back to a comma when nothing stands out. That can misread a TSV or semicolon-delimited file, so pass the byte when the format is known.
-			 */
-			csv_delimiter?: number;
-			/**
-			 * @description Whether a CSV's first row is its header.
-			 *
-			 *     Defaults to `true`, the codec's own behavior. A header row
-			 *     gains column-name context hints for the data below it, but
-			 *     is protected from a row-drop redaction — so a *headerless*
-			 *     file needs `false`, or its first row of real data cannot be
-			 *     dropped.
-			 * @default true
-			 */
-			csv_has_headers?: boolean;
-			/**
-			 * @description How container formats carrying both a text layer and page
-			 *     images treat OCR.
-			 *
-			 *     Defaults to `auto`, the codec's own behavior.
-			 * @default {
-			 *       "kind": "auto"
-			 *     }
-			 */
-			raster_mode?: components["schemas"]["RasterMode"];
-		};
 		/**
 		 * @description A color as 8-bit RGB, like the fill of a block redaction.
 		 *
@@ -13749,48 +13854,6 @@ export interface components {
 			 */
 			limit?: number;
 		};
-		/**
-		 * @description How to detect one caller-authored label.
-		 *
-		 *     Names a label the same request declares in `custom`. A
-		 *     matcher for a shipped built-in is rejected: elide already
-		 *     detects those, and two definitions for one label would race in
-		 *     reconciliation.
-		 */
-		CustomMatcher: {
-			/**
-			 * Format: float
-			 * @description Score stamped on every match, defaulting to `0.6`.
-			 *
-			 *     Reconciliation keeps the higher-confidence entity when two
-			 *     detections overlap, so this is what decides whether a
-			 *     custom match beats a built-in one covering the same span.
-			 * @default 0.6000000238418579
-			 */
-			confidence?: number;
-			/**
-			 * @description The label this detects, which the request must declare in
-			 *     `custom`.
-			 */
-			label: components["schemas"]["LabelRef"];
-			/**
-			 * @description What to match on: a pattern or a list of terms, tagged by
-			 *     `kind`.
-			 *
-			 *     The wire form is `{ "kind": "pattern", "pattern": "..." }` or
-			 *     `{ "kind": "terms", "terms": [...] }`. Nested rather than
-			 *     flattened into the matcher, so a matcher rejects a field it does
-			 *     not know.
-			 */
-			match_on: components["schemas"]["MatchOn"];
-			/**
-			 * @description Human-readable name, which the audit records as the entity's
-			 *     recognizer.
-			 *
-			 *     A trail can then tell a caller's matcher from a shipped pattern.
-			 */
-			name: string;
-		};
 		/** @description How coarse a generalized date becomes. Every rendering is numeric and keeps the input's own layout (ISO dashes or US slashes). */
 		DateGranularity: "year" | "year_month" | "hour";
 		/** @description Which written date convention the input is read in. It only governs reading; the output keeps each value's own convention. It is never inferred from the language: `03/04/1987` is a real date either way (March 4 or April 3), so the policy states it. */
@@ -13891,8 +13954,10 @@ export interface components {
 					 */
 					page: number;
 					/**
-					 * @description The regions in page-normalized `0.0..=1.0` coordinates (top-left),
-					 *     one per line the span wraps across. Non-empty.
+					 * @description Where the page draws the span, in page-normalized `0.0..=1.0`
+					 *     coordinates (top-left), one per line it wraps across. Empty when
+					 *     the page draws none of it: text in the file that never shows, such
+					 *     as an invisible or clipped-away layer.
 					 */
 					rects: components["schemas"]["UnitBoundingBox"][];
 					/** @description The match's byte range in the decoded (page-local) text. */
@@ -13943,6 +14008,16 @@ export interface components {
 			detectionId: components["schemas"]["DetectionId"];
 			/** @description Display name of the analyzed document, if known. */
 			inputDocumentName?: string;
+		};
+		/** @description Path parameters for one entity of a detection's report. */
+		DetectionEntityPathParams: {
+			/** @description Opaque identifier of the detection. */
+			detectionId: components["schemas"]["DetectionId"];
+			/**
+			 * Format: uuid
+			 * @description Identifier of the entity within the detection's report.
+			 */
+			entityId: string;
 		};
 		/** @description Params of a `detection.failed` notification. */
 		DetectionFailedParams: {
@@ -14072,43 +14147,37 @@ export interface components {
 		/**
 		 * @description What one anonymize withheld from a document, and what it ran over.
 		 *
-		 *     It records the files anonymize read and wrote, and the policies it
-		 *     ran under.
+		 *     It records the files anonymize read and wrote, and the policies it ran
+		 *     under.
 		 *
-		 *     Issued by the engine's anonymize, to be handed to whoever
-		 *     receives the redacted file: a court, a records requester, a
-		 *     regulator. Nothing it is built from holds a value withheld but
-		 *     the reasons reviewers gave: free text, carried as written, so
-		 *     read them before handing it over.
+		 *     Issued by the engine's anonymize, to be handed to whoever receives the
+		 *     redacted file: a court, a records requester, a regulator. Nothing it is
+		 *     built from holds a value withheld but the reasons reviewers gave: free text,
+		 *     carried as written, so read them before handing it over.
 		 *
-		 *     Each part can be checked against what it describes: the
-		 *     document's digests against the files, each
-		 *     policy's digest against the policy, and the
-		 *     redaction's report digest against the stored
-		 *     applied report.
+		 *     Each part can be checked against what it describes: the document's digests
+		 *     against the files, each policy's digest against the policy, and the
+		 *     redaction's report digest against the stored applied report.
 		 */
 		DocumentCertificate: {
 			/**
 			 * @description What the caller asserted about the document when it was analyzed.
 			 *
-			 *     It holds the document's languages and jurisdictions, and the
-			 *     request's purpose, audience, and tags.
+			 *     It holds the document's languages and jurisdictions, and the request's
+			 *     purpose, audience, and tags.
 			 */
 			context: components["schemas"]["DocumentContext"];
 			/** @description The file anonymize read, and the file it wrote. */
 			document: components["schemas"]["DocumentRecord"];
 			/** @description When the certificate was issued: when anonymize finished. */
 			issued_at: string;
-			/**
-			 * @description Every policy anonymize ran under, in the order it was given
-			 *     them.
-			 */
+			/** @description Every policy anonymize ran under, in the order it was given them. */
 			policies: components["schemas"]["PolicyRecord"][];
 			/**
 			 * @description Who ran the redaction, as the caller named them when they asked.
 			 *
-			 *     It is an account id, which the PDF's letterhead can print as a
-			 *     display name.
+			 *     It is an account id, which the PDF's letterhead can print as a display
+			 *     name.
 			 */
 			redacted_by: string;
 			/**
@@ -14123,26 +14192,25 @@ export interface components {
 			/**
 			 * @description Jurisdictions the caller asserts apply.
 			 *
-			 *     Read by policy predicates that vary by jurisdiction, so a
-			 *     rule can act on a document from one country and not another.
+			 *     Read by policy predicates that vary by jurisdiction, so a rule can act
+			 *     on a document from one country and not another.
 			 */
 			countries?: components["schemas"]["CountryCode"][];
 			/**
 			 * @description Languages the caller asserts the document is in.
 			 *
-			 *     Recognizers that take a language hint use it; the
-			 *     language-detection enricher fills the gap when this is
-			 *     empty.
+			 *     Recognizers that take a language hint use it; the language-detection
+			 *     enricher fills the gap when this is empty.
 			 *
-			 *     Bare tags, each an assertion: authoritative, so the enricher
-			 *     skips detection rather than second-guessing it. A detected
-			 *     claim is the enricher's to write, not a request's to supply,
-			 *     and a tag cannot express one.
+			 *     Bare tags, each an assertion: authoritative, so the enricher skips
+			 *     detection rather than second-guessing it. A detected claim is the
+			 *     enricher's to write, not a request's to supply, and a tag cannot express
+			 *     one.
 			 */
 			languages?: components["schemas"]["LanguageTag"][];
 			/**
-			 * @description Free-form request context: document tags, request purpose, and
-			 *     output audience.
+			 * @description Free-form request context: document tags, request purpose, and output
+			 *     audience.
 			 *
 			 *     Its shape is elide's `ScopeMetadata`.
 			 */
@@ -14154,15 +14222,15 @@ export interface components {
 		 * @description The kind of a human-facing document.
 		 *
 		 *     Corresponds to the `DOCUMENT_KIND` `PostgreSQL` enum. Machine byproducts
-		 *     (detection audits, review audits, enrichment intermediates) are not
+		 *     (detection reports, applied reports, enrichment intermediates) are not
 		 *     documents — they reference blobs directly from their own tables.
 		 */
 		DocumentKind: "original" | "redacted";
 		/** @description A user-facing document modality bucket. */
 		DocumentModality: "text" | "tabular" | "image" | "audio";
 		/**
-		 * @description The file a certificate vouches for: the one anonymize read, and
-		 *     the one it wrote.
+		 * @description The file a certificate vouches for: the one anonymize read, and the one it
+		 *     wrote.
 		 */
 		DocumentRecord: {
 			/** @description The MIME type the caller gave, if any. */
@@ -14174,13 +14242,12 @@ export interface components {
 			/**
 			 * @description The digest of the file anonymize read, sealed with a salt.
 			 *
-			 *     The issuer keeps the salt; the digest is SHA-256 of the salt's
-			 *     32 bytes followed by the file.
+			 *     The issuer keeps the salt; the digest is SHA-256 of the salt's 32 bytes
+			 *     followed by the file.
 			 *
-			 *     Not the plain digest: the recipient knows all of the file
-			 *     but the values withheld, and could confirm a guess at one
-			 *     against it. Whoever the issuer gives the salt (64 hex digits)
-			 *     and the file can check it with
+			 *     Not the plain digest: the recipient knows all of the file but the values
+			 *     withheld, and could confirm a guess at one against it. Whoever the
+			 *     issuer gives the salt (64 hex digits) and the file can check it with
 			 *     `{ printf %s "$SALT" | xxd -r -p; cat file; } | sha256sum`.
 			 */
 			sealed: components["schemas"]["Sha256"];
@@ -14202,11 +14269,6 @@ export interface components {
 			| "in_review"
 			| "approved";
 		/**
-		 * Format: uint16
-		 * @description A rendering resolution in dots per inch; 300 is the usual resolution for OCR.
-		 */
-		Dpi: number;
-		/**
 		 * @description Detection left this entity out: a layer rejected it, or another superseded it.
 		 *
 		 *     The entity is kept, so the trail says why it is missing, but redaction leaves it alone unless a reviewer confirms it.
@@ -14224,7 +14286,7 @@ export interface components {
 		/**
 		 * @description Reviewer edits for one document, one list per modality.
 		 *
-		 *     Empty by default: an audit nobody has reviewed carries none.
+		 *     Empty by default: a pending report nobody has reviewed carries none.
 		 */
 		EditSet: {
 			/** @description Edits to audio entities. */
@@ -14246,7 +14308,7 @@ export interface components {
 		 * @description Request payload to set a detection's reviewer edits.
 		 *
 		 *     The edits (suppress a false positive, retag a detection, add one the analysis
-		 *     missed) persist on the detection and are layered over its base analysis at redact
+		 *     missed) persist on the detection and are layered over its report at redact
 		 *     time, so they survive between redactions. They replace the detection's edits as a
 		 *     whole: a decision left unchanged keeps its author, and a new or changed one is
 		 *     credited to the caller. Omit `edits` to clear them.
@@ -14284,6 +14346,27 @@ export interface components {
 		 *     is not safe to write into a redacted document as is.
 		 */
 		EntityCoRef: string;
+		/**
+		 * @description One origin of an entity: a pattern or model recognition, a flagged item of
+		 *     hidden content, or a reviewer's inclusion.
+		 */
+		EntityOrigin: {
+			/** @description How confident it was. */
+			confidence: components["schemas"]["Confidence"];
+			/** @description What it was: `pattern`, `model`, `flagged`, or `included`. */
+			kind: components["schemas"]["AuditKindTag"];
+			/** @description The label it was found as. */
+			label: components["schemas"]["LabelRef"];
+			/** @description The pattern or model that matched, when the recognizer named one. */
+			matched_by?: string;
+			/**
+			 * @description The recognizer or format that found it. Absent for a reviewer's
+			 *     inclusion.
+			 */
+			recognizer?: components["schemas"]["ComponentId"];
+			/** @description The reviewer who included it. Present only for an inclusion. */
+			reviewer?: string;
+		};
 		/**
 		 * @description The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view
 		 *     that `Error` renders to at the response boundary.
@@ -14406,47 +14489,40 @@ export interface components {
 		/**
 		 * @description Which operator to apply to Article 9 special-category entities.
 		 *
-		 *     - `erase`: the default no-lawful-basis posture.
-		 *       Every match is removed.
-		 *     - `pseudonymize`: identity-preserving
-		 *       surrogate. Suitable when an Article 9(2) carve-out
-		 *       (explicit consent, employment law, public-health public
-		 *       interest, ...) authorizes retention and downstream
-		 *       analytics need per-entity coreference across mentions. The
-		 *       9(2) basis itself remains the caller's out-of-band
-		 *       obligation to establish and document.
+		 *     - `erase`: the default no-lawful-basis posture. Every match is removed.
+		 *     - `pseudonymize`: identity-preserving surrogate. Suitable when an
+		 *       Article 9(2) carve-out (explicit consent, employment law, public-health
+		 *       public interest, ...) authorizes retention and downstream analytics need
+		 *       per-entity coreference across mentions. The 9(2) basis itself remains the
+		 *       caller's out-of-band obligation to establish and document.
 		 */
 		GdprArticle9Treatment: "erase" | "pseudonymize";
 		/**
 		 * @description Which sensitive-data labels the template's scope covers.
 		 *
-		 *     Three tiers, each strictly widening the previous one so a
-		 *     caller upgrading through the tiers never loses coverage:
+		 *     Three tiers, each strictly widening the previous one so a caller upgrading
+		 *     through the tiers never loses coverage:
 		 *
-		 *     - `article9`: the nine Article 9(1)
-		 *       special categories only. The default.
-		 *     - `article9_with_reid_hardening` -
-		 *       Article 9 plus the quasi-identifiers that carry the most join
-		 *       risk against public datasets: `date_of_birth`, `postal_code`,
-		 *       and `gender` (the combination that re-identifies most of a
-		 *       population on its own), widened with `age`, `city`,
-		 *       `nationality`, `citizenship`, and `occupation`.
+		 *     - `article9`: the nine Article 9(1) special categories only. The
+		 *       default.
+		 *     - `article9_with_reid_hardening` - Article 9 plus the quasi-identifiers
+		 *       that carry the most join risk against public datasets: `date_of_birth`,
+		 *       `postal_code`, and `gender` (the combination that re-identifies most of a
+		 *       population on its own), widened with `age`, `city`, `nationality`,
+		 *       `citizenship`, and `occupation`.
 		 *
-		 *       A product-defined tier, not a complete answer to Recital 26:
-		 *       the Recital sets a reasonableness test over "all the means
-		 *       reasonably likely to be used" to re-identify, judged against
-		 *       the caller's own data and adversary, so no fixed label list
-		 *       can satisfy it. Callers whose threat model reaches wider
-		 *       extend the policy after building it.
-		 *     - `article9_and10`: Article 9 + Recital
-		 *       26 hardening + Article 10's criminal-justice labels
-		 *       (`criminal_record`, `criminal_charge`, `judicial_narrative`).
-		 *       Article 10 governs "personal data relating to criminal
-		 *       convictions and offences", processed only under authorized
-		 *       official-authority control or specific Union/Member-State
-		 *       law. Callers with criminal-justice adjacency (background-
-		 *       check services, court-records handling, HR compliance) pick
-		 *       this tier.
+		 *       A product-defined tier, not a complete answer to Recital 26: the Recital
+		 *       sets a reasonableness test over "all the means reasonably likely to be
+		 *       used" to re-identify, judged against the caller's own data and adversary,
+		 *       so no fixed label list can satisfy it. Callers whose threat model reaches
+		 *       wider extend the policy after building it.
+		 *     - `article9_and10`: Article 9 + Recital 26 hardening + Article 10's
+		 *       criminal-justice labels (`criminal_record`, `criminal_charge`,
+		 *       `judicial_narrative`). Article 10 governs "personal data relating to
+		 *       criminal convictions and offences", processed only under authorized
+		 *       official-authority control or specific Union/Member-State law. Callers
+		 *       with criminal-justice adjacency (background-check services, court-records
+		 *       handling, HR compliance) pick this tier.
 		 */
 		GdprSensitiveScope:
 			| "article9"
@@ -14483,11 +14559,11 @@ export interface components {
 			 */
 			id: string;
 			/**
-			 * @description Why the reviewer decided so, when they said, shown on the
-			 *     certificate as written.
+			 * @description Why the reviewer decided so, when they said, shown on the certificate as
+			 *     written.
 			 *
-			 *     The certificate goes to whoever the redacted document is
-			 *     handed, so this should say why, never quote what was withheld.
+			 *     The certificate goes to whoever the redacted document is handed, so this
+			 *     should say why, never quote what was withheld.
 			 */
 			reason?: string;
 		};
@@ -14530,12 +14606,12 @@ export interface components {
 		/**
 		 * @description A reviewer's decisions about one document's hidden content.
 		 *
-		 *     On the wire either `{"choose": {"remove": [...], "keep": [...]}}`
-		 *     or `{"remove_all": {...}}`, never both: removing every item and
-		 *     keeping one answer the same question differently.
+		 *     On the wire either `{"choose": {"remove": [...], "keep": [...]}}` or
+		 *     `{"remove_all": {...}}`, never both: removing every item and keeping one
+		 *     answer the same question differently.
 		 *
-		 *     Empty by default: with no decision, anonymize removes exactly
-		 *     the items analyze marked sensitive.
+		 *     Empty by default: with no decision, anonymize removes exactly the items
+		 *     analyze marked sensitive.
 		 */
 		HiddenContentEdits:
 			| {
@@ -14598,23 +14674,19 @@ export interface components {
 		/**
 		 * @description Which account-identifier labels §164.514(b)(2)(i)(J) covers.
 		 *
-		 *     The regulation names "account numbers" without enumerating
-		 *     them; HHS OCR's 2012 guidance doesn't narrow it either. In
-		 *     practice, covered entities and de-ID vendors treat bank
-		 *     accounts, IBANs, and payment cards as the core §(J) set -
-		 *     `standard`. Cryptocurrency wallet addresses
-		 *     are the newer case: they identify a specific holder's account
-		 *     by function, and the §(R) catch-all pulls in "any other unique
-		 *     identifying number, characteristic, or code" tied to an
-		 *     individual, which arguably captures them. Deployments where
-		 *     crypto addresses can appear in patient-facing artifacts pick
-		 *     `extended`; deployments where they can't
-		 *     stay on `standard`.
+		 *     The regulation names "account numbers" without enumerating them; HHS OCR's
+		 *     2012 guidance doesn't narrow it either. In practice, covered entities and
+		 *     de-ID vendors treat bank accounts, IBANs, and payment cards as the core §(J)
+		 *     set - `standard`. Cryptocurrency wallet addresses are the newer case: they
+		 *     identify a specific holder's account by function, and the §(R) catch-all
+		 *     pulls in "any other unique identifying number, characteristic, or code" tied
+		 *     to an individual, which arguably captures them. Deployments where crypto
+		 *     addresses can appear in patient-facing artifacts pick `extended`;
+		 *     deployments where they can't stay on `standard`.
 		 *
-		 *     The compliant posture for anything account-shaped is
-		 *     "remove"; the split is only about how broadly this template
-		 *     pre-declares the account label scope. A caller who wants
-		 *     broader coverage combines this template's policy with a
+		 *     The compliant posture for anything account-shaped is "remove"; the split is
+		 *     only about how broadly this template pre-declares the account label scope. A
+		 *     caller who wants broader coverage combines this template's policy with a
 		 *     separate PII scope on the same request.
 		 */
 		HipaaAccountNumbers: "standard" | "extended";
@@ -14623,23 +14695,19 @@ export interface components {
 		 *
 		 *     The tradeoff is analytic yield vs. downstream constraint:
 		 *
-		 *     - `safe_harbor`: strips all eighteen
-		 *       identifier categories. No Data Use Agreement or statistician
-		 *       required, but dates, coarse geography, and ages ≥ 90 all
-		 *       disappear or collapse.
-		 *     - `limited_data_set`: narrower
-		 *       subtraction (§164.514(e)(2)) that keeps dates, town/city,
-		 *       state, ZIP, and ages verbatim. Suitable for research and
-		 *       public-health handoffs *only when* a Data Use Agreement
-		 *       governs the recipient's use.
-		 *     - `expert_determination` -
-		 *       starting scaffold for §164.514(b)(1). Same label set as
-		 *       Safe Harbor with pseudonymization as the default terminal
+		 *     - `safe_harbor`: strips all eighteen identifier categories. No Data Use
+		 *       Agreement or statistician required, but dates, coarse geography, and ages
+		 *       ≥ 90 all disappear or collapse.
+		 *     - `limited_data_set`: narrower subtraction (§164.514(e)(2)) that keeps
+		 *       dates, town/city, state, ZIP, and ages verbatim. Suitable for research and
+		 *       public-health handoffs *only when* a Data Use Agreement governs the
+		 *       recipient's use.
+		 *     - `expert_determination` - starting scaffold for §164.514(b)(1). Same
+		 *       label set as Safe Harbor with pseudonymization as the default terminal
 		 *       (identity-preserving across mentions). **Does not certify
-		 *       de-identification**: a qualified statistician must
-		 *       document that re-identification risk is "very small" under
-		 *       the applicable methodology before the output can be treated
-		 *       as de-identified.
+		 *       de-identification**: a qualified statistician must document that
+		 *       re-identification risk is "very small" under the applicable methodology
+		 *       before the output can be treated as de-identified.
 		 */
 		HipaaDeidMethod:
 			| "safe_harbor"
@@ -14819,10 +14887,9 @@ export interface components {
 		/**
 		 * @description One change to an analyzed document: an add, a retag, or a suppress.
 		 *
-		 *     An `add` carries no id because the entity does not
-		 *     exist yet; the engine mints one when the edit is applied, so a
-		 *     client cannot collide with a real detection or shadow an existing
-		 *     entity.
+		 *     An `add` carries no id because the entity does not exist yet; the engine
+		 *     mints one when the edit is applied, so a client cannot collide with a real
+		 *     detection or shadow an existing entity.
 		 */
 		ImageEdit:
 			| {
@@ -14837,25 +14904,24 @@ export interface components {
 					 */
 					location: components["schemas"]["ImageLocation"];
 					/**
-					 * @description The part this belongs to, as its path within the document;
-					 *     empty for its own content.
+					 * @description The part this belongs to, as its path within the document; empty for its
+					 *     own content.
 					 *
-					 *     `["word/media/image1.png"]` names media it embeds. Empty is the
-					 *     common case, and is left out of the wire form.
+					 *     `["word/media/image1.png"]` names media it embeds. Empty is the common
+					 *     case, and is left out of the wire form.
 					 *
-					 *     Nested media needs this: the report holds an embedded image
-					 *     as its own part, and an addition to one has nowhere to go
-					 *     without naming it. Text usually does not — a source
-					 *     reference already names the part it came from, alongside the
-					 *     raw range.
+					 *     Nested media needs this: the report holds an embedded image as its own
+					 *     part, and an addition to one has nowhere to go without naming it. Text
+					 *     usually does not — a source reference already names the part it came
+					 *     from, alongside the raw range.
 					 */
 					part?: string[];
 					/**
 					 * @description Why the reviewer made this edit, when they said, shown on the
 					 *     certificate as written.
 					 *
-					 *     The certificate goes to whoever the redacted document is
-					 *     handed, so this should say why, never quote what was withheld.
+					 *     The certificate goes to whoever the redacted document is handed, so this
+					 *     should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  }
@@ -14869,17 +14935,14 @@ export interface components {
 					kind: "retag";
 					/** @description The corrected label, when recognition got it wrong. */
 					label?: components["schemas"]["LabelRef"];
-					/**
-					 * @description The corrected location, when the span clipped the value or
-					 *     ran past it.
-					 */
+					/** @description The corrected location, when the span clipped the value or ran past it. */
 					location?: components["schemas"]["ImageLocation"];
 					/**
 					 * @description Why the reviewer made this edit, when they said, shown on the
 					 *     certificate as written.
 					 *
-					 *     The certificate goes to whoever the redacted document is
-					 *     handed, so this should say why, never quote what was withheld.
+					 *     The certificate goes to whoever the redacted document is handed, so this
+					 *     should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  }
@@ -14895,8 +14958,8 @@ export interface components {
 					 * @description Why the reviewer made this edit, when they said, shown on the
 					 *     certificate as written.
 					 *
-					 *     The certificate goes to whoever the redacted document is
-					 *     handed, so this should say why, never quote what was withheld.
+					 *     The certificate goes to whoever the redacted document is handed, so this
+					 *     should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  };
@@ -14933,6 +14996,52 @@ export interface components {
 			location: components["schemas"]["ImageLocation"];
 			/** @description Byte range of the match in the recognized text it was found in (the OCR layout text, the audio transcript, or the text itself): the key into that enrichment artifact, which holds context the location cannot (which OCR block, which speaker). Absent or `null` for an entity not found in text, such as a vision model's box. An audit key, not a coordinate: redaction uses the location. */
 			recognized_range?: components["schemas"]["Range_of_uint"];
+		};
+		ImageEntityPart: {
+			entity: components["schemas"]["ImageEntity"];
+			id: string[];
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			modality: "image";
+		};
+		/** @description One entity without its trail. */
+		ImageEntitySummary: {
+			/**
+			 * @description Effective confidence in `0.0..=1.0`, the confidence of the trail's
+			 *     latest event.
+			 */
+			confidence: components["schemas"]["Confidence"];
+			/**
+			 * @description Coreference identifier, if a recognizer resolved this entity as one
+			 *     mention of a cluster. Entities sharing an `EntityCoRef` denote the
+			 *     same real-world thing.
+			 */
+			coref?: components["schemas"]["EntityCoRef"];
+			/**
+			 * Format: uuid
+			 * @description The entity's id, which a reviewer's edits name it by.
+			 */
+			id: string;
+			/** @description What kind of sensitive information this is, by label id. */
+			label: components["schemas"]["LabelRef"];
+			/** @description The language of the entity's surrounding text, when a recognizer resolved one. Absent or `null` when unknown or language-agnostic. */
+			language?: string;
+			/**
+			 * @description Location of the entity within the medium (fused, if it came from more
+			 *     than one detection).
+			 */
+			location: components["schemas"]["ImageLocation"];
+			/**
+			 * @description Where it came from, in the order recorded: one for each origin fused
+			 *     into it.
+			 */
+			origins: components["schemas"]["EntityOrigin"][];
+			/** @description Byte range of the match in the recognized text it was found in (the OCR layout text, the audio transcript, or the text itself): the key into that enrichment artifact, which holds context the location cannot (which OCR block, which speaker). Absent or `null` for an entity not found in text, such as a vision model's box. An audit key, not a coordinate: redaction uses the location. */
+			recognized_range?: components["schemas"]["Range_of_uint"];
+			/** @description Whether a reviewer suppressed it, so redaction leaves it alone. */
+			suppressed: boolean;
 		};
 		/**
 		 * @description Detail of a flagged item: hidden content made a redaction subject.
@@ -15304,31 +15413,28 @@ export interface components {
 		/** @description A reference to a label by its id. */
 		LabelRef: string;
 		/**
-		 * @description A named set of labels a `Policy` detects and its rules can target
-		 *     by name.
+		 * @description A named set of labels a `Policy` detects and its rules can target by name.
 		 *
-		 *     Scopes live on the policy that declares them and are visible
-		 *     only to that policy's own rules. Two policies that both declare
-		 *     `hipaa_18` with different labelsets stay independent: nothing is
-		 *     stamped onto the shared label catalog, so there is no request-
-		 *     wide namespace one policy could use to reach into another's.
+		 *     Scopes live on the policy that declares them and are visible only to that
+		 *     policy's own rules. Two policies that both declare `hipaa_18` with different
+		 *     labelsets stay independent: nothing is stamped onto the shared label
+		 *     catalog, so there is no request-wide namespace one policy could use to reach
+		 *     into another's.
 		 *
-		 *     Templates ship one scope per canonical label list
-		 *     (`"hipaa_safe_harbor"`, `"gdpr_article_9"`, `"ccpa_personal_information"`).
-		 *     A policy may declare several: the union is what it detects, and
-		 *     a rule can target one by name.
+		 *     Templates ship one scope per canonical label list (`"hipaa_safe_harbor"`,
+		 *     `"gdpr_article_9"`, `"ccpa_personal_information"`). A policy may declare
+		 *     several: the union is what it detects, and a rule can target one by name.
 		 *
-		 *     **Unknown scope names error at request validation**, not at
-		 *     apply time. A typo doesn't silently underfire.
+		 *     **Unknown scope names error at request validation**, not at apply time. A
+		 *     typo doesn't silently underfire.
 		 */
 		LabelScope: {
 			/**
 			 * @description Why this set exists: the authority that defines it.
 			 *
-			 *     A scope usually maps to one regulatory category (HIPAA's
-			 *     eighteen identifiers, GDPR Article 9(1)'s nine special
-			 *     categories), so this is where that mapping is recorded as
-			 *     data rather than prose.
+			 *     A scope usually maps to one regulatory category (HIPAA's eighteen
+			 *     identifiers, GDPR Article 9(1)'s nine special categories), so this is
+			 *     where that mapping is recorded as data rather than prose.
 			 */
 			attribution?: components["schemas"]["Attribution"];
 			/** @description Optional description for reviewers. */
@@ -15336,17 +15442,17 @@ export interface components {
 			/**
 			 * @description The labels this scope covers, by ref.
 			 *
-			 *     A label the current build doesn't emit (a modality-gated
-			 *     one, say) is simply never detected; rules keyed off the
-			 *     scope still fire on whatever labels *are* present.
+			 *     A label the current build doesn't emit (a modality-gated one, say) is
+			 *     simply never detected; rules keyed off the scope still fire on whatever
+			 *     labels *are* present.
 			 */
 			labels: components["schemas"]["LabelRef"][];
 			/**
 			 * @description Stable name a `label_in_scope` predicate references.
 			 *
-			 *     Free-form; a policy layer picks the vocabulary. Recommend
-			 *     snake_case identifiers (`hipaa_safe_harbor`,
-			 *     `gdpr_article_9`): they read cleanly in audit provenance.
+			 *     Free-form; a policy layer picks the vocabulary. Recommend snake_case
+			 *     identifiers (`hipaa_safe_harbor`, `gdpr_article_9`): they read cleanly
+			 *     on the trail.
 			 */
 			name: string;
 		};
@@ -15493,20 +15599,6 @@ export interface components {
 					page: number;
 					/** @description The regions in page-normalized coordinates. Non-empty. */
 					rects: components["schemas"]["UnitBoundingBox"][];
-			  };
-		/** @description What a custom matcher scans for: a regular expression or a list of terms. Exactly one of the two. */
-		MatchOn:
-			| {
-					/** @constant */
-					kind: "pattern";
-					/** @description The expression, in RE2-style syntax: no lookaround and no backreferences. */
-					pattern: string;
-			  }
-			| {
-					/** @constant */
-					kind: "terms";
-					/** @description The literals to scan for. */
-					terms: string[];
 			  };
 		/** @description Params of a member activity (`member.*`). */
 		MemberActivityParams: {
@@ -15692,6 +15784,52 @@ export interface components {
 			location: components["schemas"]["MetadataLocation"];
 			/** @description Byte range of the match in the recognized text it was found in (the OCR layout text, the audio transcript, or the text itself): the key into that enrichment artifact, which holds context the location cannot (which OCR block, which speaker). Absent or `null` for an entity not found in text, such as a vision model's box. An audit key, not a coordinate: redaction uses the location. */
 			recognized_range?: components["schemas"]["Range_of_uint"];
+		};
+		MetadataEntityPart: {
+			entity: components["schemas"]["MetadataEntity"];
+			id: string[];
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			modality: "metadata";
+		};
+		/** @description One entity without its trail. */
+		MetadataEntitySummary: {
+			/**
+			 * @description Effective confidence in `0.0..=1.0`, the confidence of the trail's
+			 *     latest event.
+			 */
+			confidence: components["schemas"]["Confidence"];
+			/**
+			 * @description Coreference identifier, if a recognizer resolved this entity as one
+			 *     mention of a cluster. Entities sharing an `EntityCoRef` denote the
+			 *     same real-world thing.
+			 */
+			coref?: components["schemas"]["EntityCoRef"];
+			/**
+			 * Format: uuid
+			 * @description The entity's id, which a reviewer's edits name it by.
+			 */
+			id: string;
+			/** @description What kind of sensitive information this is, by label id. */
+			label: components["schemas"]["LabelRef"];
+			/** @description The language of the entity's surrounding text, when a recognizer resolved one. Absent or `null` when unknown or language-agnostic. */
+			language?: string;
+			/**
+			 * @description Location of the entity within the medium (fused, if it came from more
+			 *     than one detection).
+			 */
+			location: components["schemas"]["MetadataLocation"];
+			/**
+			 * @description Where it came from, in the order recorded: one for each origin fused
+			 *     into it.
+			 */
+			origins: components["schemas"]["EntityOrigin"][];
+			/** @description Byte range of the match in the recognized text it was found in (the OCR layout text, the audio transcript, or the text itself): the key into that enrichment artifact, which holds context the location cannot (which OCR block, which speaker). Absent or `null` for an entity not found in text, such as a vision model's box. An audit key, not a coordinate: redaction uses the location. */
+			recognized_range?: components["schemas"]["Range_of_uint"];
+			/** @description Whether a reviewer suppressed it, so redaction leaves it alone. */
+			suppressed: boolean;
 		};
 		/**
 		 * @description Detail of a flagged item: hidden content made a redaction subject.
@@ -16037,6 +16175,60 @@ export interface components {
 			 */
 			redirectUri?: string;
 		};
+		PartEntity:
+			| components["schemas"]["AudioEntityPart"]
+			| components["schemas"]["ImageEntityPart"]
+			| components["schemas"]["MetadataEntityPart"]
+			| components["schemas"]["TabularEntityPart"]
+			| components["schemas"]["TextEntityPart"];
+		/**
+		 * @description One part of a report and its entities, tagged by the modality they were
+		 *     decoded as.
+		 *
+		 *     Each part's `id` is its path within the document, empty for the document's
+		 *     own content, and its `entities` are in the part's order.
+		 */
+		PartSummary:
+			| {
+					/** @description The part's entities. */
+					entities: components["schemas"]["TextEntitySummary"][];
+					/** @description The part's path within the document. */
+					id: string[];
+					/** @constant */
+					modality: "text";
+			  }
+			| {
+					/** @description The part's entities. */
+					entities: components["schemas"]["TabularEntitySummary"][];
+					/** @description The part's path within the document. */
+					id: string[];
+					/** @constant */
+					modality: "tabular";
+			  }
+			| {
+					/** @description The part's entities. */
+					entities: components["schemas"]["ImageEntitySummary"][];
+					/** @description The part's path within the document. */
+					id: string[];
+					/** @constant */
+					modality: "image";
+			  }
+			| {
+					/** @description The part's entities. */
+					entities: components["schemas"]["AudioEntitySummary"][];
+					/** @description The part's path within the document. */
+					id: string[];
+					/** @constant */
+					modality: "audio";
+			  }
+			| {
+					/** @description The part's entities. */
+					entities: components["schemas"]["MetadataEntitySummary"][];
+					/** @description The part's path within the document. */
+					id: string[];
+					/** @constant */
+					modality: "metadata";
+			  };
 		/**
 		 * @description The rule behind a `Pattern` match: its name, regex, and validator.
 		 *
@@ -16054,22 +16246,18 @@ export interface components {
 		/**
 		 * @description Which PCI DSS subsection this template addresses.
 		 *
-		 *     - `pan_render`: §3.5.1 render posture for
-		 *       stored Primary Account Numbers. Carries a `PciPanRender`
-		 *       picking between the shipped render approaches.
-		 *     - `sav_erase`: §3.3.1 prohibition on
-		 *       storing Sensitive Authentication Data (CVV/CVC, track data,
-		 *       PIN blocks) after authorization. No options: SAV has one
-		 *       posture: erase.
+		 *     - `pan_render`: §3.5.1 render posture for stored Primary Account
+		 *       Numbers. Carries a `PciPanRender` picking between the shipped render
+		 *       approaches.
+		 *     - `sav_erase`: §3.3.1 prohibition on storing Sensitive Authentication
+		 *       Data (CVV/CVC, track data, PIN blocks) after authorization. No options:
+		 *       SAV has one posture: erase.
 		 */
 		PciDssPart:
 			| {
 					/** @constant */
 					kind: "pan_render";
-					/**
-					 * @description Which of the §3.5.1-permitted render approaches to
-					 *     apply.
-					 */
+					/** @description Which of the §3.5.1-permitted render approaches to apply. */
 					render: components["schemas"]["PciPanRender"];
 			  }
 			| {
@@ -16077,26 +16265,24 @@ export interface components {
 					kind: "sav_erase";
 			  };
 		/**
-		 * @description Which PCI DSS §3.5.1-permitted render approach to apply to
-		 *     stored PAN.
+		 * @description Which PCI DSS §3.5.1-permitted render approach to apply to stored PAN.
 		 *
-		 *     The truncation / hash split is a real operational decision,
-		 *     not a style knob:
+		 *     The truncation / hash split is a real operational decision, not a style
+		 *     knob:
 		 *
-		 *     - Truncation is irreversible with no key material to protect;
-		 *       destroys uniqueness (two PANs sharing the retained digits
-		 *       collapse to the same string), so unsuitable when downstream
-		 *       joins or dedup need per-row identity across a PAN column.
-		 *     - HMAC preserves 1:1 uniqueness (same PAN → same digest),
-		 *       enabling joins, dedup, and fraud-scoring on the digest. But
-		 *       the tenant owns a key, supplied with each anonymize call; a
-		 *       leaked key permits offline PAN enumeration against the
-		 *       shipped digests.
+		 *     - Truncation is irreversible with no key material to protect; destroys
+		 *       uniqueness (two PANs sharing the retained digits collapse to the same
+		 *       string), so unsuitable when downstream joins or dedup need per-row
+		 *       identity across a PAN column.
+		 *     - HMAC preserves 1:1 uniqueness (same PAN → same digest), enabling joins,
+		 *       dedup, and fraud-scoring on the digest. But the tenant owns a key,
+		 *       supplied with each anonymize call; a leaked key permits offline PAN
+		 *       enumeration against the shipped digests.
 		 *
 		 *     The two axes inside truncation and inside HMAC are narrower.
 		 *
-		 *     Callers wanting more than one dispatched from one policy
-		 *     compose multiple templates.
+		 *     Callers wanting more than one dispatched from one policy compose multiple
+		 *     templates.
 		 */
 		PciPanRender:
 			| "truncate"
@@ -16123,8 +16309,7 @@ export interface components {
 			y: number;
 		};
 		/**
-		 * @description A named governance policy: what it detects and how it redacts each
-		 *     entity.
+		 * @description A named governance policy: what it detects and how it redacts each entity.
 		 *
 		 *     Identity is the UUID; `name` is display-only.
 		 */
@@ -16135,8 +16320,8 @@ export interface components {
 			fallback?: components["schemas"]["ModalityRedactions"];
 			/**
 			 * Format: uuid
-			 * @description Stable identifier, customer-supplied so re-submissions carry the
-			 *     same id.
+			 * @description Stable identifier, customer-supplied so re-submissions carry the same
+			 *     id.
 			 *
 			 *     UUIDv7 (time-ordered) is recommended.
 			 */
@@ -16144,26 +16329,23 @@ export interface components {
 			/**
 			 * @description Human-readable name, for display only; it does not key anything.
 			 *
-			 *     Names the policy in a redaction event's `Attribution`
-			 *     when a rule that fired carried no `cited` attribution to
-			 *     render.
+			 *     Names the policy in a redaction event's `Attribution` when a rule that
+			 *     fired carried no `cited` attribution to render.
 			 */
 			name: string;
 			/** @description Ordered rules, where the first match wins within this policy. */
 			rules?: components["schemas"]["PolicyRule"][];
 			/**
-			 * @description What this policy detects: one or more named, attributed
-			 *     label sets.
+			 * @description What this policy detects: one or more named, attributed label sets.
 			 *
-			 *     The union of every scope is what this policy acts on. A
-			 *     label no scope names is never detected, so no rule can fire
-			 *     on it and the policy is inert with respect to it — whether
-			 *     the label is one elide ships or one the request introduced.
+			 *     The union of every scope is what this policy acts on. A label no scope
+			 *     names is never detected, so no rule can fire on it and the policy is
+			 *     inert with respect to it — whether the label is one elide ships or one
+			 *     the request introduced.
 			 *
-			 *     Detecting more than the rules act on is deliberate: scope a
-			 *     whole regulatory category, write rules for the labels
-			 *     needing special treatment, and let `fallback` sweep the
-			 *     rest.
+			 *     Detecting more than the rules act on is deliberate: scope a whole
+			 *     regulatory category, write rules for the labels needing special
+			 *     treatment, and let `fallback` sweep the rest.
 			 */
 			scopes?: components["schemas"]["LabelScope"][];
 			/** @description The shipped template this policy was built from, when it was. Provenance, not fidelity: callers are expected to change a template's policy before submitting, so this records where the policy came from and says nothing about whether it still matches. Absent or `null` means hand-authored. */
@@ -16214,16 +16396,15 @@ export interface components {
 		/**
 		 * @description One policy a certificate was issued under.
 		 *
-		 *     A policy's id is chosen by its author and kept across edits, so
-		 *     on its own it does not say which version ran. The
-		 *     digest does.
+		 *     A policy's id is chosen by its author and kept across edits, so on its own
+		 *     it does not say which version ran. The digest does.
 		 */
 		PolicyRecord: {
 			/**
 			 * @description The digest of the policy as it ran, which says which version ran.
 			 *
-			 *     It is SHA-256 over the policy's JSON form, with every object's
-			 *     keys sorted, so the same policy always digests the same.
+			 *     It is SHA-256 over the policy's JSON form, with every object's keys
+			 *     sorted, so the same policy always digests the same.
 			 */
 			digest: components["schemas"]["Sha256"];
 			/**
@@ -16237,11 +16418,11 @@ export interface components {
 			template?: components["schemas"]["TemplateOrigin"];
 		};
 		/**
-		 * @description One rule inside a `Policy`: which entities it claims and how it
-		 *     redacts them.
+		 * @description One rule inside a `Policy`: which entities it claims and how it redacts
+		 *     them.
 		 *
-		 *     Identity is the UUID; `name` / `description` are display-only.
-		 *     `dispatch` picks the selection strategy.
+		 *     Identity is the UUID; `name` / `description` are display-only. `dispatch`
+		 *     picks the selection strategy.
 		 */
 		PolicyRule: {
 			/** @description Why this rule exists: the authority it answers to. The engine renders it into the redaction event's attribution verbatim, so a reviewer sees the provision the rule answers to. Absent or `null`, the event falls back to a freeform attribution under the enclosing policy's name and description, and the rule itself is not named in the trail. The shipped templates set it on every rule. */
@@ -16256,17 +16437,14 @@ export interface components {
 			dispatch: components["schemas"]["RuleDispatch"];
 			/**
 			 * Format: uuid
-			 * @description Stable identifier, shared by every attachment this rule expands
-			 *     into.
+			 * @description Stable identifier, shared by every attachment this rule expands into.
 			 *
-			 *     UUIDv7 is recommended. A `table`
-			 *     dispatch expands into one attachment per entry, all under this
-			 *     UUID, so one authored rule stays one rule however many labels
-			 *     it dispatches over.
+			 *     UUIDv7 is recommended. A `table` dispatch expands into one attachment
+			 *     per entry, all under this UUID, so one authored rule stays one rule
+			 *     however many labels it dispatches over.
 			 *
-			 *     Not carried onto the audit trail: a redaction event names
-			 *     the `attribution` the rule declared, or
-			 *     its policy's, rather than the rule's own id.
+			 *     Not carried onto the trail: a redaction event names the `attribution`
+			 *     the rule declared, or its policy's, rather than the rule's own id.
 			 */
 			id: string;
 			/** @description Human-readable name, for display only. */
@@ -16275,12 +16453,12 @@ export interface components {
 		/**
 		 * @description A regulatory posture the runtime ships a `Template` for.
 		 *
-		 *     An object tagged by `kind`, like a `Predicate` or a
-		 *     `TextRedaction`: a posture's options sit beside its `kind`, and
-		 *     an option that is itself tagged nests.
+		 *     An object tagged by `kind`, like a `Predicate` or a `TextRedaction`: a
+		 *     posture's options sit beside its `kind`, and an option that is itself tagged
+		 *     nests.
 		 *
-		 *     `kind` names the posture, not a template's `id`: one posture
-		 *     yields different templates depending on its options.
+		 *     `kind` names the posture, not a template's `id`: one posture yields
+		 *     different templates depending on its options.
 		 * @example {
 		 *       "accounts": "standard",
 		 *       "kind": "hipaa_deidentification",
@@ -16297,20 +16475,20 @@ export interface components {
 		PolicyTemplate:
 			| {
 					/**
-					 * @description Which §(J) account-identifier labels to remove,
-					 *     `standard` by default.
+					 * @description Which §(J) account-identifier labels to remove, `standard` by
+					 *     default.
 					 *
-					 *     The default covers bank account, IBAN, and payment card.
-					 *     Pick `extended` to add crypto
-					 *     wallet addresses under the §(R) catch-all reading.
+					 *     The default covers bank account, IBAN, and payment card. Pick
+					 *     `extended` to add crypto wallet addresses under the §(R) catch-all
+					 *     reading.
 					 * @default standard
 					 */
 					accounts?: components["schemas"]["HipaaAccountNumbers"];
 					/** @constant */
 					kind: "hipaa_deidentification";
 					/**
-					 * @description Which §164.514 method to apply; `HipaaDeidMethod` sets
-					 *     out the tradeoff.
+					 * @description Which §164.514 method to apply; `HipaaDeidMethod` sets out the
+					 *     tradeoff.
 					 */
 					method: components["schemas"]["HipaaDeidMethod"];
 			  }
@@ -16318,19 +16496,17 @@ export interface components {
 					/** @constant */
 					kind: "gdpr_article9";
 					/**
-					 * @description Which sensitive-data labels to cover,
-					 *     `article9` by default.
+					 * @description Which sensitive-data labels to cover, `article9` by default.
 					 *
-					 *     The default covers the nine Article 9(1) categories only.
-					 *     Pick `article9_with_reid_hardening` to add the
-					 *     quasi-identifier set, or `article9_and10` to also cover
-					 *     Article 10 criminal-justice data.
+					 *     The default covers the nine Article 9(1) categories only. Pick
+					 *     `article9_with_reid_hardening` to add the quasi-identifier set, or
+					 *     `article9_and10` to also cover Article 10 criminal-justice data.
 					 * @default article9
 					 */
 					scope?: components["schemas"]["GdprSensitiveScope"];
 					/**
-					 * @description Which operator to apply to matches;
-					 *     `GdprArticle9Treatment` sets out the tradeoff.
+					 * @description Which operator to apply to matches; `GdprArticle9Treatment` sets
+					 *     out the tradeoff.
 					 */
 					treatment: components["schemas"]["GdprArticle9Treatment"];
 			  }
@@ -16338,8 +16514,8 @@ export interface components {
 					/** @constant */
 					kind: "pci_dss";
 					/**
-					 * @description Which DSS subsection this template addresses;
-					 *     `PciDssPart` lists the shipped ones.
+					 * @description Which DSS subsection this template addresses; `PciDssPart` lists
+					 *     the shipped ones.
 					 */
 					part: components["schemas"]["PciDssPart"];
 			  }
@@ -16349,11 +16525,10 @@ export interface components {
 			  };
 		PolygonF64: components["schemas"]["PointF64"][];
 		/**
-		 * @description A predicate over a recognized entity, which decides whether a rule
-		 *     fires.
+		 * @description A predicate over a recognized entity, which decides whether a rule fires.
 		 *
-		 *     Tagged by `kind`, so authors write
-		 *     `{ "kind": "confidence", "min": 0.7 }` and so on.
+		 *     Tagged by `kind`, so authors write `{ "kind": "confidence", "min": 0.7 }`
+		 *     and so on.
 		 */
 		Predicate:
 			| {
@@ -16474,26 +16649,6 @@ export interface components {
 			start: number;
 		};
 		/**
-		 * @description Whether to render a document's pages to images, by `kind`.
-		 *
-		 *     `auto`, the default, uses the text layer where it can be placed (redacting by deleting glyphs) and renders the other pages for OCR. `always` replaces every page by a redacted image of it, detected on what it shows, so nothing drawn on a page survives underneath. `never` renders no page: it deletes glyphs from the text layer, and leaves a page without one to the redaction of its embedded images.
-		 */
-		RasterMode:
-			| {
-					/** @constant */
-					kind: "auto";
-			  }
-			| {
-					/** @description Resolution to render pages at; 300 is typical for OCR. */
-					dpi: components["schemas"]["Dpi"];
-					/** @constant */
-					kind: "always";
-			  }
-			| {
-					/** @constant */
-					kind: "never";
-			  };
-		/**
 		 * @description How a workspace's document pages are rasterised to images for OCR during
 		 *     detection.
 		 *
@@ -16503,38 +16658,6 @@ export interface components {
 		 *     relies on the text layer only.
 		 */
 		RasterPolicy: "auto" | "always" | "never";
-		/**
-		 * @description Labels a request introduces, and how to detect them.
-		 *
-		 *     The two halves are independent, and only one pairing is an
-		 *     error.
-		 *
-		 *     A label with no matcher is legitimate: it joins the catalog, a
-		 *     policy may scope it, and a reviewer may add entities under it
-		 *     through an `add` edit. Nothing detects it automatically — there
-		 *     is no matcher to look for it — which is the point when the label
-		 *     marks something only a human can recognize.
-		 *
-		 *     A matcher with no label is refused, since it would detect into
-		 *     a vocabulary the catalog never held.
-		 */
-		Recognition: {
-			/**
-			 * @description Label schemas elide does not ship.
-			 *
-			 *     Only for labels outside the shipped set: one whose id
-			 *     collides with a built-in is refused, since it would shadow
-			 *     elide's own definition.
-			 */
-			custom?: components["schemas"]["Label"][];
-			/**
-			 * @description How to detect the labels `custom` introduces.
-			 *
-			 *     Each names a label this request declares. Compiled fresh
-			 *     per request, so a request introducing none costs nothing.
-			 */
-			matchers?: components["schemas"]["CustomMatcher"][];
-		};
 		/** @description The engine's registered recognizers, grouped by kind. */
 		RecognizerCatalog: {
 			/** @description LLM recognizers. */
@@ -16581,26 +16704,26 @@ export interface components {
 			/** @description The component's name: what a request's selection names it by. */
 			name: string;
 			/**
-			 * @description The kind of backend it runs, as the deployment names it:
-			 *     `bento`, `openai`, `deepgram`, and so on.
+			 * @description The kind of backend it runs, as the deployment names it: `bento`,
+			 *     `openai`, `deepgram`, and so on.
 			 */
 			provider: string;
 			/**
 			 * @description The groupings the deployment tagged it with, to select it by.
 			 *
-			 *     They are what a request's selection and the deployment's
-			 *     availability match on besides the name.
+			 *     They are what a request's selection and the deployment's availability
+			 *     match on besides the name.
 			 */
 			tags?: string[];
 		};
 		/** @description A reviewer's decision to remove every hidden-content item. */
 		RemoveAll: {
 			/**
-			 * @description Why the reviewer decided so, when they said, shown on the
-			 *     certificate as written.
+			 * @description Why the reviewer decided so, when they said, shown on the certificate as
+			 *     written.
 			 *
-			 *     The certificate goes to whoever the redacted document is
-			 *     handed, so this should say why, never quote what was withheld.
+			 *     The certificate goes to whoever the redacted document is handed, so this
+			 *     should say why, never quote what was withheld.
 			 */
 			reason?: string;
 		};
@@ -16612,35 +16735,20 @@ export interface components {
 			 */
 			displayName?: string;
 		};
-		/**
-		 * @description What analyze ran under that anonymize runs under again, unchanged.
-		 *
-		 *     The caller does not pass it twice, so it cannot pass it
-		 *     differently.
-		 *
-		 *     Each would otherwise leave a detection unredacted: entities sit at
-		 *     offsets into one decode, and a custom label anonymize does not
-		 *     know resolves to nothing. Which recognizers ran is not here:
-		 *     anonymize runs none.
-		 */
-		Replay: {
-			/** @description How the document was decoded. */
-			codec: components["schemas"]["CodecParams"];
-			/**
-			 * @description What the caller asserted about the document: languages,
-			 *     jurisdictions, tags.
-			 */
-			context: components["schemas"]["DocumentContext"];
-			/**
-			 * @description The vocabularies the request introduced: labels elide does
-			 *     not ship, and how they were found.
-			 */
-			recognition?: components["schemas"]["Recognition"][];
-		};
 		/** @description Request to respond to a workspace invitation. */
 		ReplyWorkspaceInvite: {
 			/** @description Whether to accept or decline the invitation. */
 			acceptInvite: boolean;
+		};
+		/** @description A report's entities without their trails: what each says, whether a reviewer suppressed it, and where it came from. Shaped like the report: its parts in path order, each with its entities. Entities detection dropped are left out. */
+		ReportSummary: {
+			/**
+			 * @description Every part of the report, in path order, each with its entities.
+			 *
+			 *     A part left with none is kept, so the document's own part is always
+			 *     there to find.
+			 */
+			parts: components["schemas"]["PartSummary"][];
 		};
 		/**
 		 * @description A competing detection of a *different* label lost to this entity.
@@ -16691,12 +16799,15 @@ export interface components {
 		 *     not produced, so they have no override and always follow the workspace baseline.
 		 */
 		RetentionOverride: {
-			/** @description Overrides audit-blob retention when set. */
-			auditLogs?: components["schemas"]["Retention"];
 			/** @description Overrides enrichment-intermediate retention when set. */
 			intermediates?: components["schemas"]["Retention"];
 			/** @description Overrides redacted-document retention when set. */
 			redactedDocuments?: components["schemas"]["Retention"];
+			/**
+			 * @description Overrides retention of detection reports, applied reports and
+			 *     certificates when set.
+			 */
+			reports?: components["schemas"]["Retention"];
 		};
 		/**
 		 * @description Retention for every scope. Missing fields default to `Retention::Ephemeral`,
@@ -16704,13 +16815,6 @@ export interface components {
 		 *     window has passed.
 		 */
 		RetentionSettings: {
-			/**
-			 * @description Retention for audit blobs.
-			 * @default {
-			 *       "mode": "ephemeral"
-			 *     }
-			 */
-			auditLogs?: components["schemas"]["Retention"];
 			/**
 			 * @description Retention for enrichment intermediates (OCR layout, transcript).
 			 * @default {
@@ -16732,6 +16836,13 @@ export interface components {
 			 *     }
 			 */
 			redactedDocuments?: components["schemas"]["Retention"];
+			/**
+			 * @description Retention for detection reports, applied reports and certificates.
+			 * @default {
+			 *       "mode": "ephemeral"
+			 *     }
+			 */
+			reports?: components["schemas"]["Retention"];
 		};
 		/**
 		 * @description Params of a review activity (`review.opened`, `review.reopened`,
@@ -16863,15 +16974,14 @@ export interface components {
 			| "partially_approved"
 			| "approved";
 		/**
-		 * @description How a `PolicyRule` selects candidate entities and pairs them
-		 *     with operators.
+		 * @description How a `PolicyRule` selects candidate entities and pairs them with
+		 *     operators.
 		 *
 		 *     A rule's `dispatch`, tagged by `kind`:
-		 *     `{ "kind": "predicated", "predicate": {...}, "action": {...} }`
-		 *     or `{ "kind": "table", "operators": [...] }`. Nested rather than
-		 *     flattened into the rule, so a rule rejects a field it does not
-		 *     know. Every attachment a `table` dispatch expands
-		 *     into shares the parent rule's identity.
+		 *     `{ "kind": "predicated", "predicate": {...}, "action": {...} }` or
+		 *     `{ "kind": "table", "operators": [...] }`. Nested rather than flattened into
+		 *     the rule, so a rule rejects a field it does not know. Every attachment a
+		 *     `table` dispatch expands into shares the parent rule's identity.
 		 */
 		RuleDispatch:
 			| {
@@ -16937,8 +17047,6 @@ export interface components {
 			/** @description Session token for temporary credentials. */
 			sessionToken?: string;
 		};
-		/** @description 32 random bytes sealing a certificate's source digest, as 64 lowercase hex digits. */
-		Salt: string;
 		/**
 		 * @description Free-form request context the caller asserts: the document and the request.
 		 *
@@ -17048,33 +17156,6 @@ export interface components {
 			rememberMe?: boolean;
 			/** @description Public account handle, unique across all accounts. */
 			username: components["schemas"]["Handle"];
-		};
-		/**
-		 * @description The file an audit's detections were read from.
-		 *
-		 *     Both fields let whoever holds the redacted file test a guess at a
-		 *     withheld value, which is why the certificate carries neither: keep
-		 *     them with the issuer.
-		 */
-		Source: {
-			/**
-			 * @description The salt the certificate seals the file's digest with, drawn
-			 *     fresh by each analyze.
-			 *
-			 *     The certificate's recipient could confirm a guessed withheld
-			 *     value against a plain digest of the original, so it carries
-			 *     the sealed one. Given this and the original,
-			 *     anyone can check it.
-			 */
-			salt: components["schemas"]["Salt"];
-			/**
-			 * @description The file's digest.
-			 *
-			 *     Anonymize refuses any
-			 *     other file: the report's entities sit at offsets into these
-			 *     bytes, and in others they would land on different content.
-			 */
-			sha256: components["schemas"]["Sha256"];
 		};
 		/**
 		 * @description The exact raw byte range a decoded span came from, and the container part it is in.
@@ -17365,10 +17446,9 @@ export interface components {
 		/**
 		 * @description One change to an analyzed document: an add, a retag, or a suppress.
 		 *
-		 *     An `add` carries no id because the entity does not
-		 *     exist yet; the engine mints one when the edit is applied, so a
-		 *     client cannot collide with a real detection or shadow an existing
-		 *     entity.
+		 *     An `add` carries no id because the entity does not exist yet; the engine
+		 *     mints one when the edit is applied, so a client cannot collide with a real
+		 *     detection or shadow an existing entity.
 		 */
 		TabularEdit:
 			| {
@@ -17383,25 +17463,24 @@ export interface components {
 					 */
 					location: components["schemas"]["TabularLocation"];
 					/**
-					 * @description The part this belongs to, as its path within the document;
-					 *     empty for its own content.
+					 * @description The part this belongs to, as its path within the document; empty for its
+					 *     own content.
 					 *
-					 *     `["word/media/image1.png"]` names media it embeds. Empty is the
-					 *     common case, and is left out of the wire form.
+					 *     `["word/media/image1.png"]` names media it embeds. Empty is the common
+					 *     case, and is left out of the wire form.
 					 *
-					 *     Nested media needs this: the report holds an embedded image
-					 *     as its own part, and an addition to one has nowhere to go
-					 *     without naming it. Text usually does not — a source
-					 *     reference already names the part it came from, alongside the
-					 *     raw range.
+					 *     Nested media needs this: the report holds an embedded image as its own
+					 *     part, and an addition to one has nowhere to go without naming it. Text
+					 *     usually does not — a source reference already names the part it came
+					 *     from, alongside the raw range.
 					 */
 					part?: string[];
 					/**
 					 * @description Why the reviewer made this edit, when they said, shown on the
 					 *     certificate as written.
 					 *
-					 *     The certificate goes to whoever the redacted document is
-					 *     handed, so this should say why, never quote what was withheld.
+					 *     The certificate goes to whoever the redacted document is handed, so this
+					 *     should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  }
@@ -17415,17 +17494,14 @@ export interface components {
 					kind: "retag";
 					/** @description The corrected label, when recognition got it wrong. */
 					label?: components["schemas"]["LabelRef"];
-					/**
-					 * @description The corrected location, when the span clipped the value or
-					 *     ran past it.
-					 */
+					/** @description The corrected location, when the span clipped the value or ran past it. */
 					location?: components["schemas"]["TabularLocation"];
 					/**
 					 * @description Why the reviewer made this edit, when they said, shown on the
 					 *     certificate as written.
 					 *
-					 *     The certificate goes to whoever the redacted document is
-					 *     handed, so this should say why, never quote what was withheld.
+					 *     The certificate goes to whoever the redacted document is handed, so this
+					 *     should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  }
@@ -17441,8 +17517,8 @@ export interface components {
 					 * @description Why the reviewer made this edit, when they said, shown on the
 					 *     certificate as written.
 					 *
-					 *     The certificate goes to whoever the redacted document is
-					 *     handed, so this should say why, never quote what was withheld.
+					 *     The certificate goes to whoever the redacted document is handed, so this
+					 *     should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  };
@@ -17479,6 +17555,52 @@ export interface components {
 			location: components["schemas"]["TabularLocation"];
 			/** @description Byte range of the match in the recognized text it was found in (the OCR layout text, the audio transcript, or the text itself): the key into that enrichment artifact, which holds context the location cannot (which OCR block, which speaker). Absent or `null` for an entity not found in text, such as a vision model's box. An audit key, not a coordinate: redaction uses the location. */
 			recognized_range?: components["schemas"]["Range_of_uint"];
+		};
+		TabularEntityPart: {
+			entity: components["schemas"]["TabularEntity"];
+			id: string[];
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			modality: "tabular";
+		};
+		/** @description One entity without its trail. */
+		TabularEntitySummary: {
+			/**
+			 * @description Effective confidence in `0.0..=1.0`, the confidence of the trail's
+			 *     latest event.
+			 */
+			confidence: components["schemas"]["Confidence"];
+			/**
+			 * @description Coreference identifier, if a recognizer resolved this entity as one
+			 *     mention of a cluster. Entities sharing an `EntityCoRef` denote the
+			 *     same real-world thing.
+			 */
+			coref?: components["schemas"]["EntityCoRef"];
+			/**
+			 * Format: uuid
+			 * @description The entity's id, which a reviewer's edits name it by.
+			 */
+			id: string;
+			/** @description What kind of sensitive information this is, by label id. */
+			label: components["schemas"]["LabelRef"];
+			/** @description The language of the entity's surrounding text, when a recognizer resolved one. Absent or `null` when unknown or language-agnostic. */
+			language?: string;
+			/**
+			 * @description Location of the entity within the medium (fused, if it came from more
+			 *     than one detection).
+			 */
+			location: components["schemas"]["TabularLocation"];
+			/**
+			 * @description Where it came from, in the order recorded: one for each origin fused
+			 *     into it.
+			 */
+			origins: components["schemas"]["EntityOrigin"][];
+			/** @description Byte range of the match in the recognized text it was found in (the OCR layout text, the audio transcript, or the text itself): the key into that enrichment artifact, which holds context the location cannot (which OCR block, which speaker). Absent or `null` for an entity not found in text, such as a vision model's box. An audit key, not a coordinate: redaction uses the location. */
+			recognized_range?: components["schemas"]["Range_of_uint"];
+			/** @description Whether a reviewer suppressed it, so redaction leaves it alone. */
+			suppressed: boolean;
 		};
 		/**
 		 * @description Detail of a flagged item: hidden content made a redaction subject.
@@ -17709,56 +17831,49 @@ export interface components {
 		/**
 		 * @description The shipped template a `Policy` was built from, by id and version.
 		 *
-		 *     Records **provenance, not fidelity**. Templates are plain data
-		 *     and callers are expected to mutate the returned policy before
-		 *     submitting it (swapping an operator, widening a scope), so this
-		 *     says "built from `hipaa_deid_safe_harbor` v1.0.0" and nothing
-		 *     about whether the policy still matches what that template
-		 *     ships. A reviewer who needs that rebuilds the template and
-		 *     diffs.
+		 *     Records **provenance, not fidelity**. Templates are plain data and callers
+		 *     are expected to mutate the returned policy before submitting it (swapping an
+		 *     operator, widening a scope), so this says "built from
+		 *     `hipaa_deid_safe_harbor` v1.0.0" and nothing about whether the policy still
+		 *     matches what that template ships. A reviewer who needs that rebuilds the
+		 *     template and diffs.
 		 *
-		 *     A policy without one is hand-authored, not built from an unknown
-		 *     template.
+		 *     A policy without one is hand-authored, not built from an unknown template.
 		 *
-		 *     Both fields are needed: a policy built from v1 of a template
-		 *     can differ materially from one built from v2 (a widened label
-		 *     set, a changed operator), and an audit that records only the id
-		 *     cannot tell the two apart.
+		 *     Both fields are needed: a policy built from v1 of a template can differ
+		 *     materially from one built from v2 (a widened label set, a changed operator),
+		 *     and an audit that records only the id cannot tell the two apart.
 		 */
 		TemplateOrigin: {
 			/**
-			 * @description The template's machine key, which stays stable across version
-			 *     bumps.
+			 * @description The template's machine key, which stays stable across version bumps.
 			 *
-			 *     For example `"hipaa_deid_safe_harbor"` or
-			 *     `"pci_dss_pan_hmac_sha256"`.
+			 *     For example `"hipaa_deid_safe_harbor"` or `"pci_dss_pan_hmac_sha256"`.
 			 */
 			id: string;
 			/**
-			 * @description The template's own semver version, distinct from the runtime's
-			 *     release version.
+			 * @description The template's own semver version, distinct from the runtime's release
+			 *     version.
 			 *
-			 *     A shipped template bumps this when its labelset or operator
-			 *     dispatch changes.
+			 *     A shipped template bumps this when its labelset or operator dispatch
+			 *     changes.
 			 */
 			version: string;
 		};
 		/**
-		 * @description Fallback operator for a value a declinable primary operator doesn't
-		 *     apply to.
+		 * @description Fallback operator for a value a declinable primary operator doesn't apply
+		 *     to.
 		 *
 		 *     The declinable primaries are `clamp` and `generalize_date`.
 		 *
-		 *     The four operators that always apply and produce a deterministic
-		 *     output without needing engine-side infrastructure (no key
-		 *     provider, no vault). Enough to satisfy every regulatory
-		 *     pattern the shipped templates need: `remove` (the safe
-		 *     default), `replace` with a template (an explicit placeholder),
-		 *     or `mask` / `keep` on the rare occasion those fit.
+		 *     The four operators that always apply and produce a deterministic output
+		 *     without needing engine-side infrastructure (no key provider, no vault).
+		 *     Enough to satisfy every regulatory pattern the shipped templates need:
+		 *     `remove` (the safe default), `replace` with a template (an explicit
+		 *     placeholder), or `mask` / `keep` on the rare occasion those fit.
 		 *
-		 *     Absent from the primary's spec, elide's baked-in default is
-		 *     `remove`: a bare `clamp` without a `fallback` removes values
-		 *     that aren't numeric.
+		 *     Absent from the primary's spec, elide's baked-in default is `remove`: a
+		 *     bare `clamp` without a `fallback` removes values that aren't numeric.
 		 */
 		TerminalFallback:
 			| {
@@ -17950,10 +18065,9 @@ export interface components {
 		/**
 		 * @description One change to an analyzed document: an add, a retag, or a suppress.
 		 *
-		 *     An `add` carries no id because the entity does not
-		 *     exist yet; the engine mints one when the edit is applied, so a
-		 *     client cannot collide with a real detection or shadow an existing
-		 *     entity.
+		 *     An `add` carries no id because the entity does not exist yet; the engine
+		 *     mints one when the edit is applied, so a client cannot collide with a real
+		 *     detection or shadow an existing entity.
 		 */
 		TextEdit:
 			| {
@@ -17968,25 +18082,24 @@ export interface components {
 					 */
 					location: components["schemas"]["TextLocation"];
 					/**
-					 * @description The part this belongs to, as its path within the document;
-					 *     empty for its own content.
+					 * @description The part this belongs to, as its path within the document; empty for its
+					 *     own content.
 					 *
-					 *     `["word/media/image1.png"]` names media it embeds. Empty is the
-					 *     common case, and is left out of the wire form.
+					 *     `["word/media/image1.png"]` names media it embeds. Empty is the common
+					 *     case, and is left out of the wire form.
 					 *
-					 *     Nested media needs this: the report holds an embedded image
-					 *     as its own part, and an addition to one has nowhere to go
-					 *     without naming it. Text usually does not — a source
-					 *     reference already names the part it came from, alongside the
-					 *     raw range.
+					 *     Nested media needs this: the report holds an embedded image as its own
+					 *     part, and an addition to one has nowhere to go without naming it. Text
+					 *     usually does not — a source reference already names the part it came
+					 *     from, alongside the raw range.
 					 */
 					part?: string[];
 					/**
 					 * @description Why the reviewer made this edit, when they said, shown on the
 					 *     certificate as written.
 					 *
-					 *     The certificate goes to whoever the redacted document is
-					 *     handed, so this should say why, never quote what was withheld.
+					 *     The certificate goes to whoever the redacted document is handed, so this
+					 *     should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  }
@@ -18000,17 +18113,14 @@ export interface components {
 					kind: "retag";
 					/** @description The corrected label, when recognition got it wrong. */
 					label?: components["schemas"]["LabelRef"];
-					/**
-					 * @description The corrected location, when the span clipped the value or
-					 *     ran past it.
-					 */
+					/** @description The corrected location, when the span clipped the value or ran past it. */
 					location?: components["schemas"]["TextLocation"];
 					/**
 					 * @description Why the reviewer made this edit, when they said, shown on the
 					 *     certificate as written.
 					 *
-					 *     The certificate goes to whoever the redacted document is
-					 *     handed, so this should say why, never quote what was withheld.
+					 *     The certificate goes to whoever the redacted document is handed, so this
+					 *     should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  }
@@ -18026,8 +18136,8 @@ export interface components {
 					 * @description Why the reviewer made this edit, when they said, shown on the
 					 *     certificate as written.
 					 *
-					 *     The certificate goes to whoever the redacted document is
-					 *     handed, so this should say why, never quote what was withheld.
+					 *     The certificate goes to whoever the redacted document is handed, so this
+					 *     should say why, never quote what was withheld.
 					 */
 					reason?: string;
 			  };
@@ -18064,6 +18174,52 @@ export interface components {
 			location: components["schemas"]["TextLocation"];
 			/** @description Byte range of the match in the recognized text it was found in (the OCR layout text, the audio transcript, or the text itself): the key into that enrichment artifact, which holds context the location cannot (which OCR block, which speaker). Absent or `null` for an entity not found in text, such as a vision model's box. An audit key, not a coordinate: redaction uses the location. */
 			recognized_range?: components["schemas"]["Range_of_uint"];
+		};
+		TextEntityPart: {
+			entity: components["schemas"]["TextEntity"];
+			id: string[];
+			/**
+			 * @description discriminator enum property added by openapi-typescript
+			 * @enum {string}
+			 */
+			modality: "text";
+		};
+		/** @description One entity without its trail. */
+		TextEntitySummary: {
+			/**
+			 * @description Effective confidence in `0.0..=1.0`, the confidence of the trail's
+			 *     latest event.
+			 */
+			confidence: components["schemas"]["Confidence"];
+			/**
+			 * @description Coreference identifier, if a recognizer resolved this entity as one
+			 *     mention of a cluster. Entities sharing an `EntityCoRef` denote the
+			 *     same real-world thing.
+			 */
+			coref?: components["schemas"]["EntityCoRef"];
+			/**
+			 * Format: uuid
+			 * @description The entity's id, which a reviewer's edits name it by.
+			 */
+			id: string;
+			/** @description What kind of sensitive information this is, by label id. */
+			label: components["schemas"]["LabelRef"];
+			/** @description The language of the entity's surrounding text, when a recognizer resolved one. Absent or `null` when unknown or language-agnostic. */
+			language?: string;
+			/**
+			 * @description Location of the entity within the medium (fused, if it came from more
+			 *     than one detection).
+			 */
+			location: components["schemas"]["TextLocation"];
+			/**
+			 * @description Where it came from, in the order recorded: one for each origin fused
+			 *     into it.
+			 */
+			origins: components["schemas"]["EntityOrigin"][];
+			/** @description Byte range of the match in the recognized text it was found in (the OCR layout text, the audio transcript, or the text itself): the key into that enrichment artifact, which holds context the location cannot (which OCR block, which speaker). Absent or `null` for an entity not found in text, such as a vision model's box. An audit key, not a coordinate: redaction uses the location. */
+			recognized_range?: components["schemas"]["Range_of_uint"];
+			/** @description Whether a reviewer suppressed it, so redaction leaves it alone. */
+			suppressed: boolean;
 		};
 		/**
 		 * @description Detail of a flagged item: hidden content made a redaction subject.
@@ -18136,7 +18292,7 @@ export interface components {
 		/**
 		 * @description Where an entity sits in text: a byte span, and how it maps to the source.
 		 *
-		 *     A location detected over the decoded text always carries a byte span; a marked location, a reviewer's selection on a medium with no decoded text (a PDF region, a container part), has none. Each says, by `kind`, where the text physically lives: the span itself (`inline`, plain text), raw bytes elsewhere (`source`, for OOXML or JSON escapes), or a region of a rendered page (`rendered`, for PDF).
+		 *     A location detected over the decoded text always carries a byte span; a marked location, a reviewer's selection on a medium with no decoded text (a PDF region, a container part), has none. Each says, by `kind`, where the text physically lives: the span itself (`inline`, plain text), raw bytes elsewhere (`source`, for OOXML or JSON escapes), or a rendered page (`rendered`, for PDF). A rendered detection lists where its page draws it, none when the page never shows it (hidden text); a rendered mark is a region.
 		 *
 		 *     Ordering, overlap, and union are defined on the decoded span, so a marked location never merges with another by range.
 		 */
@@ -18244,14 +18400,14 @@ export interface components {
 			| {
 					/**
 					 * Format: uint
-					 * @description Characters to leave unmasked at the start of the value.
-					 *     `0` (the default) masks from the start.
+					 * @description Characters to leave unmasked at the start of the value. `0` (the
+					 *     default) masks from the start.
 					 */
 					keep_prefix?: number;
 					/**
 					 * Format: uint
-					 * @description Characters to leave unmasked at the end of the value.
-					 *     `0` (the default) masks through to the end.
+					 * @description Characters to leave unmasked at the end of the value. `0` (the
+					 *     default) masks through to the end.
 					 */
 					keep_suffix?: number;
 					/** @constant */
@@ -18284,16 +18440,16 @@ export interface components {
 			  }
 			| {
 					/**
-					 * @description BCP-47 tag for an entity carrying no language of its own, by
-					 *     default English (`"en"`).
+					 * @description BCP-47 tag for an entity carrying no language of its own, by default
+					 *     English (`"en"`).
 					 */
 					default_language?: components["schemas"]["LanguageTag"];
 					/**
-					 * @description Template for entity labels outside the built-in PII
-					 *     catalog, which `fake` can't generate.
+					 * @description Template for entity labels outside the built-in PII catalog, which
+					 *     `fake` can't generate.
 					 *
-					 *     Supports the same `{label}` / `{value}` / `{coref}`
-					 *     placeholders as `replace`. Defaults to `[{label}]`.
+					 *     Supports the same `{label}` / `{value}` / `{coref}` placeholders as
+					 *     `replace`. Defaults to `[{label}]`.
 					 * @default [{label}]
 					 */
 					fallback_template?: string;
@@ -18304,8 +18460,8 @@ export interface components {
 					 * @description Seed mixed into per-entity RNG state, which makes surrogates
 					 *     reproducible.
 					 *
-					 *     Two runs with the same seed and the same input entities
-					 *     produce the same surrogates. Defaults to `0`.
+					 *     Two runs with the same seed and the same input entities produce the
+					 *     same surrogates. Defaults to `0`.
 					 */
 					seed?: number;
 			  }
@@ -18347,8 +18503,8 @@ export interface components {
 					 */
 					ceiling?: number;
 					/**
-					 * @description Bucket label for values at or above `ceiling`: required when
-					 *     it is set, else ignored.
+					 * @description Bucket label for values at or above `ceiling`: required when it is
+					 *     set, else ignored.
 					 */
 					ceiling_bucket?: components["schemas"]["ClampBucket"];
 					/** @description Operator for a value that isn't a finite number. Absent or `null` removes it, elide's default. */
@@ -18359,8 +18515,8 @@ export interface components {
 					 */
 					floor?: number;
 					/**
-					 * @description Bucket label for values at or below `floor`: required when
-					 *     it is set, else ignored.
+					 * @description Bucket label for values at or below `floor`: required when it is
+					 *     set, else ignored.
 					 */
 					floor_bucket?: components["schemas"]["ClampBucket"];
 					/** @constant */
@@ -19151,7 +19307,7 @@ export interface components {
 			 */
 			editSetRev: number;
 			/**
-			 * @description The reviewer decisions applied over the base analysis at redact time, one
+			 * @description The reviewer decisions applied over the report at redact time, one
 			 *     per entry, each with the reviewer who last set it, oldest first. Together
 			 *     they are the detection's edits: join every entry's `edit` into one set to
 			 *     revise and send them back. A retag setting both a label and a location is
@@ -19266,7 +19422,7 @@ export interface components {
 		};
 		/** @description One reviewer decision on a detection, with the reviewer who last set it. */
 		WorkspaceDetectionEdit: {
-			/** @description The reviewer who last set it; the redaction audit names them as its actor. */
+			/** @description The reviewer who last set it; the applied report names them as its actor. */
 			author: components["schemas"]["AccountRef"];
 			/** @description The decision, as an edit set holding exactly one edit. */
 			edit: components["schemas"]["EditSet"];
@@ -20169,12 +20325,28 @@ export interface components {
 			/** @description Opaque identifier of the redaction. */
 			redactionId: components["schemas"]["RedactionId"];
 		};
+		/** @description Response type for a redaction's applied report. */
+		WorkspaceRedactionReport: {
+			/**
+			 * @description The accounts the applied report's reviewer events name, resolved so a client can
+			 *     show who decided each one without a lookup. A reviewer who has since left
+			 *     the workspace still resolves.
+			 */
+			accounts: components["schemas"]["AccountRef"][];
+			/**
+			 * @description The applied report: every entity's trail, from detection through the
+			 *     reviewer decisions in force at redact time to the redaction that ran on
+			 *     it. Each reviewer event's `by` is the account id of the reviewer who made
+			 *     that decision.
+			 */
+			report: components["schemas"]["AppliedReport"];
+		};
 		/**
 		 * @description Response type for a redaction.
 		 *
 		 *     A redaction is one redact pass over a detection, produced with a specific set
 		 *     of reviewer edits. It owns the redacted output document (downloadable through
-		 *     the normal file endpoints) and a review audit recording what was redacted and
+		 *     the normal file endpoints) and an applied report recording what was redacted and
 		 *     why (fetched from the redaction's `review` endpoint).
 		 *
 		 *     Named `WorkspaceRedactionResult` rather than `Redaction` because the engine's audit
@@ -20224,22 +20396,6 @@ export interface components {
 			 * @description Total count of items matching the query (if requested).
 			 */
 			total?: number;
-		};
-		/** @description Response type for a redaction's review audit. */
-		WorkspaceRedactionReview: {
-			/**
-			 * @description The accounts the audit's reviewer events name, resolved so a client can
-			 *     show who decided each one without a lookup. A reviewer who has since left
-			 *     the workspace still resolves.
-			 */
-			accounts: components["schemas"]["AccountRef"][];
-			/**
-			 * @description The applied report: every entity's trail, from detection through the
-			 *     reviewer decisions in force at redact time to the redaction that ran on
-			 *     it. Each reviewer event's `by` is the account id of the reviewer who made
-			 *     that decision.
-			 */
-			report: components["schemas"]["AppliedReport"];
 		};
 		/**
 		 * @description Query parameters for listing a workspace's redactions.
@@ -20491,9 +20647,6 @@ export interface components {
 			/**
 			 * @description Data-retention rules for the workspace.
 			 * @default {
-			 *       "auditLogs": {
-			 *         "mode": "ephemeral"
-			 *       },
 			 *       "intermediates": {
 			 *         "mode": "ephemeral"
 			 *       },
@@ -20501,6 +20654,9 @@ export interface components {
 			 *         "mode": "ephemeral"
 			 *       },
 			 *       "redactedDocuments": {
+			 *         "mode": "ephemeral"
+			 *       },
+			 *       "reports": {
 			 *         "mode": "ephemeral"
 			 *       }
 			 *     }

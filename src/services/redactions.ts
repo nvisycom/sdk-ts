@@ -2,8 +2,8 @@ import type { ApiClient } from "@/client.js";
 import type {
 	CursorPagination,
 	WorkspaceRedactionCertificate,
+	WorkspaceRedactionReport,
 	WorkspaceRedactionResultPage,
-	WorkspaceRedactionReview,
 	WorkspaceRedactionsQuery,
 } from "@/datatypes/index.js";
 
@@ -40,23 +40,23 @@ export class Redactions {
 	}
 
 	/**
-	 * Get a redaction's review audit.
+	 * Get a redaction's applied report.
 	 *
-	 * Returns the applied report — every entity's trail, from detection through
-	 * the reviewer decisions in force at redaction — with the accounts those
+	 * Returns the report — every entity's trail, from detection through the
+	 * reviewer decisions in force at redaction — with the accounts those
 	 * decisions name resolved so a client can show who decided each one.
 	 *
 	 * @param workspaceId - Workspace id
 	 * @param redactionId - Redaction ID
-	 * @returns Promise that resolves with the review audit
+	 * @returns Promise that resolves with the applied report
 	 * @throws {ApiError} if the request fails
 	 */
-	async getReview(
+	async getReport(
 		workspaceId: string,
 		redactionId: string,
-	): Promise<WorkspaceRedactionReview> {
+	): Promise<WorkspaceRedactionReport> {
 		const { data } = await this.#api.GET(
-			"/workspaces/{workspaceId}/redactions/{redactionId}/review",
+			"/workspaces/{workspaceId}/redactions/{redactionId}/report",
 			{
 				params: { path: { workspaceId, redactionId } },
 			},

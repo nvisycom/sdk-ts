@@ -8,6 +8,33 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- `Detections.listEntities` (`GET .../detections/{id}/entities`), returning a
+  `ReportSummary` — the detection's entities without their trails
+- `Detections.getEntity` (`GET .../detections/{id}/entities/{entityId}`),
+  returning a `PartEntity` — one entity with its full audit trail
+- Report/entity datatypes: `ReportSummary`, `PartSummary`, `PartEntity`,
+  `EntityOrigin`, `AuditKindTag`, and the per-modality `{Text,Image,Audio,`
+  `Tabular,Metadata}EntitySummary` / `…EntityPart` families
+- `WorkspaceRedactionReport` (the new redaction applied-report response)
+
+### Changed
+
+- **Breaking:** the detection analysis/audit and redaction review endpoints
+  were replaced upstream:
+  - `Detections.getAnalysis` → `Detections.listEntities` (now returns
+    `ReportSummary`, not `Audit`)
+  - `Detections.downloadAudit` → `Detections.downloadReport`
+    (`GET .../detections/{id}/report`)
+  - `Redactions.getReview` → `Redactions.getReport` (now returns
+    `WorkspaceRedactionReport`, not `WorkspaceRedactionReview`)
+- **Breaking:** removed datatypes with no replacement upstream: `Audit`,
+  `Source`, `Salt`, `Recognition`, `CustomMatcher`, `MatchOn`, `RasterMode`,
+  `Dpi`, `Replay`, `CodecParams`, and `WorkspaceRedactionReview`
+- `RetentionSettings` and `RetentionOverride` replaced their `auditLogs` field
+  with `reports` (following the rename of audits to reports upstream)
+
 ## [0.69.0] - 2026-12-13
 
 ### Added

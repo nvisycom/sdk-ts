@@ -8,8 +8,6 @@ type Schemas = components["schemas"];
 
 /** A SHA-256 digest, as 64 lowercase hex digits. */
 export type Sha256 = Schemas["Sha256"];
-/** 32 random bytes sealing a certificate's source digest, as 64 hex digits. */
-export type Salt = Schemas["Salt"];
 
 /**
  * A certificate's public reference, the eight-digit number printed on it.
