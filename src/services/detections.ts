@@ -1,14 +1,15 @@
 import type { ApiClient } from "@/client.js";
 import type {
 	Artifacts,
-	Audit,
 	CreateWorkspaceDetection,
 	CursorPagination,
 	DetectionStatusEvent,
 	DetectionTreePage,
 	EditWorkspaceDetection,
 	ExportQuery,
+	PartEntity,
 	RedactWorkspaceDetection,
+	ReportSummary,
 	WorkspaceDetection,
 	WorkspaceDetectionPage,
 	WorkspaceDetectionsQuery,
@@ -58,7 +59,7 @@ export class Detections {
 	 * built-in `labels` as a derived policy. It returns the detection in the
 	 * `pending` state; the analysis runs in the background. Watch its progress
 	 * with {@link streamEvents} (or re-read it), then read the findings with
-	 * {@link getAnalysis} once it is `complete`.
+	 * {@link listEntities} once it is `complete`.
 	 *
 	 * @param workspaceId - Workspace id
 	 * @param detection - Detection creation request: `documentId`, a `source`
@@ -162,17 +163,54 @@ export class Detections {
 	}
 
 	/**
-	 * Get a detection's analysis (audit)
+	 * List a detection's entities, without their trails.
+	 *
+	 * Returns a {@link ReportSummary} — the report's entities shaped like the
+	 * report, each with what it says, whether a reviewer suppressed it, and
+	 * where it came from. For one entity's full trail, use {@link getEntity}.
+	 *
+	 * The endpoint supports conditional requests (`If-None-Match` / `ETag`); to
+	 * revalidate a cached copy, call it through {@link Nvisy.api} directly.
+	 *
 	 * @param workspaceId - Workspace id
 	 * @param detectionId - Detection ID
-	 * @returns Promise that resolves with the audit
+	 * @returns Promise that resolves with the report summary
 	 * @throws {ApiError} if the request fails
 	 */
-	async getAnalysis(workspaceId: string, detectionId: string): Promise<Audit> {
+	async listEntities(
+		workspaceId: string,
+		detectionId: string,
+	): Promise<ReportSummary> {
 		const { data } = await this.#api.GET(
-			"/workspaces/{workspaceId}/detections/{detectionId}/analysis",
+			"/workspaces/{workspaceId}/detections/{detectionId}/entities",
 			{
 				params: { path: { workspaceId, detectionId } },
+			},
+		);
+		return data!;
+	}
+
+	/**
+	 * Get one entity of a detection, with its full audit trail.
+	 *
+	 * The endpoint supports conditional requests (`If-None-Match` / `ETag`); to
+	 * revalidate a cached copy, call it through {@link Nvisy.api} directly.
+	 *
+	 * @param workspaceId - Workspace id
+	 * @param detectionId - Detection ID
+	 * @param entityId - Entity ID within the detection's report
+	 * @returns Promise that resolves with the entity and its trail
+	 * @throws {ApiError} if the request fails
+	 */
+	async getEntity(
+		workspaceId: string,
+		detectionId: string,
+		entityId: string,
+	): Promise<PartEntity> {
+		const { data } = await this.#api.GET(
+			"/workspaces/{workspaceId}/detections/{detectionId}/entities/{entityId}",
+			{
+				params: { path: { workspaceId, detectionId, entityId } },
 			},
 		);
 		return data!;
@@ -205,9 +243,9 @@ export class Detections {
 	}
 
 	/**
-	 * Download a detection's audit as a file.
+	 * Download a detection's report as a file.
 	 *
-	 * `format` is `csv` (default) — a zip of entities.csv, provenance.csv, and
+	 * `format` is `csv` (default) — a zip of entities.csv, trail.csv, and
 	 * reviews.csv — or `json`, a pretty-printed JSON file.
 	 *
 	 * @param workspaceId - Workspace id
@@ -216,13 +254,13 @@ export class Detections {
 	 * @returns Promise that resolves with the file response
 	 * @throws {ApiError} if the request fails
 	 */
-	async downloadAudit(
+	async downloadReport(
 		workspaceId: string,
 		detectionId: string,
 		query?: ExportQuery,
 	): Promise<Response> {
 		const { response } = await this.#api.GET(
-			"/workspaces/{workspaceId}/detections/{detectionId}/audit",
+			"/workspaces/{workspaceId}/detections/{detectionId}/report",
 			{
 				params: { path: { workspaceId, detectionId }, query },
 				parseAs: "stream",

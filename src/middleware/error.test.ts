@@ -14,6 +14,16 @@ describe("errorMiddleware.onResponse", () => {
 		await expect(call(ok)).resolves.toBe(ok);
 	});
 
+	it("passes a 304 Not Modified through untouched", async () => {
+		// 304 is not `ok`, but it is a successful conditional-request answer, not
+		// an API error; the service method reads it, so it must not throw.
+		const notModified = new Response(null, {
+			status: 304,
+			headers: { etag: '"abc123"' },
+		});
+		await expect(call(notModified)).resolves.toBe(notModified);
+	});
+
 	it("throws NvisyApiError from a JSON error body", async () => {
 		const res = new Response(
 			JSON.stringify({ name: "NotFoundError", message: "missing" }),

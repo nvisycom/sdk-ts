@@ -2,15 +2,10 @@ import type { components } from "@/schema/api.js";
 
 type Schemas = components["schemas"];
 
-// The detection result model: what `getAnalysis()` returns via `Audit`.
-// A modality-tagged tree of recognized entities, each with its full audit
-// trail (the events in its life) and location within the document.
+// The detection audit model: the entity trails a detection's report folds
+// together. A modality-tagged tree of recognized entities, each with its full
+// audit trail (the events in its life) and location within the document.
 
-// Audit container.
-/** What detection found in one document. */
-export type Audit = Schemas["Audit"];
-/** The file an audit's detections were read from: its SHA-256 and salt. */
-export type Source = Schemas["Source"];
 /**
  * The charset a text part was read in, when it was not UTF-8: where it applied,
  * which charset, and how it was found.
@@ -21,11 +16,6 @@ export type CharsetItem = Schemas["CharsetItem"];
  * own declaration, assumed UTF-8, or guessed from the bytes.
  */
 export type CharsetSource = Schemas["CharsetSource"];
-/**
- * What analyze ran under that anonymize runs under again, so the caller does
- * not pass it twice and cannot pass it differently.
- */
-export type Replay = Schemas["Replay"];
 /** The applied report every entity's trail folds into at redaction time. */
 export type AppliedReport = Schemas["AppliedReport"];
 /** A modality analyzed, with the recognizers and enrichers that ran over it. */
@@ -36,8 +26,6 @@ export type HiddenContentPolicy = Schemas["HiddenContentPolicy"];
 export type StrippedItem = Schemas["StrippedItem"];
 /** What a caller asserts about the document being processed. */
 export type DocumentContext = Schemas["DocumentContext"];
-/** How the codec decodes this document. */
-export type CodecParams = Schemas["CodecParams"];
 /**
  * Coreference identifier shared by entities that denote the same real-world
  * thing.
@@ -53,17 +41,51 @@ export type AudioReportPart = Schemas["AudioReportPart"];
 export type TabularReportPart = Schemas["TabularReportPart"];
 /** One metadata part of a detection report: its entities, tagged `metadata`. */
 export type MetadataReportPart = Schemas["MetadataReportPart"];
-/** Labels a request introduces, and how to detect them. */
-export type Recognition = Schemas["Recognition"];
+
+// Report summary: a report's entities without their trails — what each says,
+// whether a reviewer suppressed it, and where it came from.
+/** A report's entities without their trails, shaped like the report itself. */
+export type ReportSummary = Schemas["ReportSummary"];
+/**
+ * One part of a report summary and its entities (each without its trail),
+ * tagged by the modality they were decoded as.
+ */
+export type PartSummary = Schemas["PartSummary"];
+/**
+ * One entity of a report with its full trail, tagged by modality — what a
+ * single-entity read returns.
+ */
+export type PartEntity = Schemas["PartEntity"];
+/**
+ * One origin of an entity: a pattern or model recognition, a flagged item, or
+ * a reviewer's addition.
+ */
+export type EntityOrigin = Schemas["EntityOrigin"];
+/** The kind of an audit event, by the tag it is written under. */
+export type AuditKindTag = Schemas["AuditKindTag"];
+/** One text entity of a report summary, without its trail. */
+export type TextEntitySummary = Schemas["TextEntitySummary"];
+/** One text entity with its full trail, tagged `text`. */
+export type TextEntityPart = Schemas["TextEntityPart"];
+/** One image entity of a report summary, without its trail. */
+export type ImageEntitySummary = Schemas["ImageEntitySummary"];
+/** One image entity with its full trail, tagged `image`. */
+export type ImageEntityPart = Schemas["ImageEntityPart"];
+/** One audio entity of a report summary, without its trail. */
+export type AudioEntitySummary = Schemas["AudioEntitySummary"];
+/** One audio entity with its full trail, tagged `audio`. */
+export type AudioEntityPart = Schemas["AudioEntityPart"];
+/** One tabular entity of a report summary, without its trail. */
+export type TabularEntitySummary = Schemas["TabularEntitySummary"];
+/** One tabular entity with its full trail, tagged `tabular`. */
+export type TabularEntityPart = Schemas["TabularEntityPart"];
+/** One metadata entity of a report summary, without its trail. */
+export type MetadataEntitySummary = Schemas["MetadataEntitySummary"];
+/** One metadata entity with its full trail, tagged `metadata`. */
+export type MetadataEntityPart = Schemas["MetadataEntityPart"];
 
 /** Reviewer edits for one document, one list per modality. */
 export type EditSet = Schemas["EditSet"];
-
-// Raster mode a run resolved to, with its render resolution.
-/** Whether to render a document's pages to images: never, auto, or always. */
-export type RasterMode = Schemas["RasterMode"];
-/** Dots-per-inch resolution for rasterizing vector content. */
-export type Dpi = Schemas["Dpi"];
 
 // Hidden content a codec strips (metadata, comments, authorship) and the
 // reviewer decisions over it.

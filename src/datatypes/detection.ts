@@ -75,8 +75,8 @@ export type WorkspaceRedactionResultPage =
 /** Query parameters for listing a workspace's redactions. */
 export type WorkspaceRedactionsQuery = Schemas["WorkspaceRedactionsQuery"];
 /**
- * Response type for a redaction's review audit: the applied report (every
- * entity's trail, from detection through the reviewer decisions in force at
- * redaction) and the accounts those decisions name, resolved.
+ * Response type for a redaction's applied report: the report (every entity's
+ * trail, from detection through the reviewer decisions in force at redaction)
+ * and the accounts those decisions name, resolved.
  */
-export type WorkspaceRedactionReview = Schemas["WorkspaceRedactionReview"];
+export type WorkspaceRedactionReport = Schemas["WorkspaceRedactionReport"];
