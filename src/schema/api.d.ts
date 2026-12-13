@@ -2084,15 +2084,7 @@ export interface paths {
 			};
 			requestBody?: never;
 			responses: {
-				/**
-				 * @description A registry of `Label`s keyed by id: the entity types a call detects.
-				 *
-				 *     Holds the authoritative definitions (localized names + descriptions)
-				 *     for a run, and iterates them in id order, so a prompt or request built
-				 *     from it is the same on every run.
-				 *     A `LabelRef` carried on a detection or entity is resolved back to
-				 *     its full `Label` with `get`.
-				 */
+				/** @description A set of labels, keyed by id. */
 				200: {
 					headers: {
 						[name: string]: unknown;
@@ -12418,22 +12410,17 @@ export interface components {
 		/**
 		 * @description A modality analyzed, with the recognizers and enrichers that ran over it.
 		 *
-		 *     A modality with no recognizer had nothing search its parts for the labels
-		 *     in scope; what its format labels as hidden content (a metadata field, a
-		 *     comment under `FlagEverything`) is still found, as the policy says.
+		 *     A modality with no recognizer had nothing search its parts for the labels in scope; what its format labels as hidden content (a metadata field, a comment under `flag_everything`) is still found, as the policy says.
 		 */
 		Analyzed: {
 			/**
 			 * @description Each enricher whose output its recognizers searched (an OCR or
-			 *     speech-to-text model), in the order run. A
-			 *     re-analysis restores an earlier
-			 *     output rather than running the enricher again, and still lists it.
+			 *     speech-to-text model), in the order run. A re-analysis restores an
+			 *     earlier output rather than running the enricher again, and still lists
+			 *     it.
 			 */
 			enrichers: components["schemas"]["ComponentId"][];
-			/**
-			 * @description The modality's name (`text`,
-			 *     `image`).
-			 */
+			/** @description The modality's name (`text`, `image`). */
 			modality: string;
 			/** @description Each recognizer that searched its parts, in the order added. */
 			recognizers: components["schemas"]["ComponentId"][];
@@ -12496,28 +12483,9 @@ export interface components {
 		 */
 		AssistantConfig: components["schemas"]["LlmConfig"];
 		/**
-		 * @description Author-supplied rationale for a redaction: *under what authority* it was made.
+		 * @description The rationale for a redaction: under what authority it was made, tagged by `kind`.
 		 *
-		 *     Where the matched selection rule answers *which rule fired*, an
-		 *     `Attribution` answers *why the policy demanded it*, a compliance clause, an
-		 *     internal policy, a data-handling rule. A policy author attaches it to a
-		 *     selection rule (`Rule::because` in `elide-redaction`); the anonymizer records
-		 *     it on the entity's `Selected` event so an audit can trace a change back to
-		 *     the policy that demanded it.
-		 *
-		 *     The rationale takes one of two shapes, by how much structure the author has:
-		 *     a `Freeform` label or a formal
-		 *     `Cited` authority. Start one with
-		 *     `Attribution::freeform` / `Attribution::cited`, refine it with the
-		 *     shape's `with_*` builder, and let it convert into an `Attribution`:
-		 *
-		 *     ```
-		 *     # use elide_core::redaction::Attribution;
-		 *     let attribution: Attribution =
-		 *         Attribution::freeform("gdpr-art-17")
-		 *             .with_description("right to erasure")
-		 *             .into();
-		 *     ```
+		 *     Where the matched selection rule says which rule fired, an attribution says why the policy demanded it: a compliance clause, an internal policy, a data-handling rule. It is recorded on the entity's `selected` event, so an audit can trace a change back to the policy behind it. It is either a `freeform` label or a `cited` authority.
 		 */
 		Attribution:
 			| ({
@@ -12543,15 +12511,12 @@ export interface components {
 			coref?: components["schemas"]["EntityCoRef"];
 			/** @description The language of the entity's surrounding text. */
 			language?: string;
-			/**
-			 * @description The entity's location in another coordinate space for the same
-			 *     content.
-			 */
+			/** @description The entity's location in another coordinate space for the same content. */
 			location?: components["schemas"]["AudioLocation"];
 			/**
 			 * @description The byte range of the match in the text it was recognized in, shifted
-			 *     into another coordinate space for that text: a window's finding
-			 *     placed in the full text.
+			 *     into another coordinate space for that text: a window's finding placed
+			 *     in the full text.
 			 */
 			recognized_range?: components["schemas"]["Range_of_uint"];
 		};
@@ -12565,27 +12530,11 @@ export interface components {
 			modality: "audio";
 		};
 		/**
-		 * @description One node of an entity's audit DAG: something that happened to the entity.
+		 * @description One event in an entity's audit trail: something that happened to it.
 		 *
-		 *     It records the effect on confidence and its tamper-evident links.
+		 *     The trail records each recognizer that found the entity, the fusion that joined them, any score calibration, and the redaction that hid it. `kind` carries the event's own detail and why it happened.
 		 *
-		 *     Events are recorded on an entity's `AuditLog`, forming the full audit
-		 *     trail of its life: each recognizer that found it, the fusion that
-		 *     joined them, any score calibration, and the redaction that hid it. The
-		 *     uniform spine (resulting score, when) is the same for every event; the
-		 *     `kind` carries the event-specific detail, who acted (read whatever the
-		 *     kind with `actor`), *and* the explanation of why the event happened.
-		 *
-		 *     Each event links to its `parents` by their `hash`: an origin event (a
-		 *     recognition or a reviewer's inclusion) has no parents, a normal step has
-		 *     one, and a fusion has several. Its own
-		 *     `hash` folds the payload together with the parents' hashes, so altering
-		 *     any event breaks every event downstream of it: `AuditLog::verify` walks
-		 *     the DAG and reports the first break.
-		 *
-		 *     `entity.confidence` always equals the `confidence` of the most recent
-		 *     event. The confidence *flowing in* is not stored: it is the parents'
-		 *     `confidence`, recovered from the DAG.
+		 *     Events form a directed acyclic graph. Each event names the events it follows in `parents` (none for an origin event, several for a fusion), and its `hash` covers its payload and its parents' hashes, so altering an event breaks the hash of every event descended from it. `confidence` is the entity's score after this event; the entity's own confidence is that of its latest event.
 		 */
 		AudioAuditEvent: {
 			/**
@@ -12593,55 +12542,22 @@ export interface components {
 			 *     has happened.
 			 */
 			confidence: components["schemas"]["Confidence"];
-			/**
-			 * @description This event's hash, over its payload and its parents' hashes. Assigned by
-			 *     `AuditLog` when the event is recorded; read it through
-			 *     `hash`. Recomputing it is how the DAG is verified.
-			 *
-			 *     Not publicly settable: only `AuditLog` assigns it, so a caller cannot
-			 *     forge a self-consistent event outside the recording path.
-			 */
+			/** @description This event's hash, over its payload and its parents' hashes, in lowercase hex. Set when the event is recorded; recomputing it verifies the trail. */
 			hash: components["schemas"]["AuditHash"];
 			/**
 			 * @description Kind of event, with its event-specific detail, who acted, and its
 			 *     rationale.
 			 */
 			kind: components["schemas"]["AudioAuditKind"];
-			/**
-			 * @description The events this one follows, by their hash. Empty for an origin event, one
-			 *     entry for a normal step, several for a fusion. Assigned by `AuditLog`
-			 *     when the event is recorded; read it through `parents`.
-			 *
-			 *     Not publicly settable: the links are the tamper-evident structure, so
-			 *     only `AuditLog::record` / `AuditLog::record_fusion` assign them.
-			 */
+			/** @description The hashes of the events this one follows: none for an origin event, one for a normal step, several for a fusion. Set when the event is recorded. */
 			parents: components["schemas"]["AuditHash"][];
 			/** @description When the event happened (UTC). */
 			timestamp: string;
 		};
 		/**
-		 * @description What kind of `AuditEvent` happened, with its event-specific detail.
+		 * @description What kind of event happened, tagged by `kind`, with its own detail.
 		 *
-		 *     It also carries the rationale for why it happened.
-		 *
-		 *     A thin tagged union: each variant wraps one payload struct (e.g.
-		 *     `Redacted`, `Selected`, `Manual`) that owns that kind's fields, its
-		 *     docs, and how it folds into the audit hash. Match on a variant to reach its
-		 *     payload:
-		 *
-		 *     ```
-		 *     # use elide_core::audit::AuditKind;
-		 *     # use elide_core::modality::text::Text;
-		 *     # fn show(kind: &AuditKind<Text>) {
-		 *     if let AuditKind::Redacted(redaction) = kind {
-		 *         let _ = &redaction.selection;
-		 *     }
-		 *     # }
-		 *     ```
-		 *
-		 *     `#[non_exhaustive]`: new event kinds can be added compatibly. The
-		 *     recognition kinds (`Pattern`, `Model`) carry the matched `Location`;
-		 *     the rest carry their own data.
+		 *     The recognition kinds, `pattern` and `model`, carry the matched location; the others carry their own data. New kinds may be added.
 		 */
 		AudioAuditKind:
 			| {
@@ -12715,43 +12631,20 @@ export interface components {
 					kind: "annotated";
 			  };
 		/**
-		 * @description An `Entity`'s full audit trail, as a tamper-evident DAG of events.
+		 * @description An entity's full audit trail: every event in its life, as a tamper-evident graph.
 		 *
-		 *     It holds every `AuditEvent` in the entity's life.
+		 *     It records each recognizer that found the entity, the fusion that joined them, any confidence calibration, and the redaction that hid it. Nothing is collapsed: every recognizer keeps its own event with its location and score.
 		 *
-		 *     Where Presidio keeps a shallow, optional, per-stage explanation that is
-		 *     stripped by default, an `AuditLog` is always present and records the
-		 *     entity's *entire* life: each recognizer that found it, the fusion
-		 *     that joined them, any confidence calibration, and the redaction that hid it.
-		 *     Nothing is collapsed: every recognizer keeps its own recognition event with
-		 *     its location and score.
-		 *
-		 *     The events form a **directed acyclic graph**, not a flat list. A recognizer
-		 *     records an origin event (no parents); each later step links to the event it
-		 *     follows; and a fusion links to *several* parents at
-		 *     once: the heads of the trails it combines. This is the true shape of a
-		 *     deduplicated entity: two recognizers are siblings, then a fusion joins them.
-		 *     The events are stored in the order they were recorded, which is a
-		 *     topological order of the DAG (a parent is always recorded before its
-		 *     children).
-		 *
-		 *     Two chains ride the DAG's edges:
-		 *
-		 *     - a **confidence chain**, where each event's `confidence` is the entity's
-		 *       effective score after it; the score flowing *in* is its parents'
-		 *       confidence, so `final_confidence` and the full history are recoverable;
-		 *     - a **hash chain**, where each event's `hash` folds its payload together
-		 *       with its parents' hashes, so any edit, reorder, insertion, or deletion of
-		 *       an earlier event breaks every event downstream. `verify` walks the DAG
-		 *       and reports the first break.
+		 *     The events form a directed acyclic graph, stored in the order they were recorded (a parent always before its children). Each event's `confidence` is the entity's score after it, and each event's `hash` covers its payload and its parents' hashes, so altering an event breaks the hash of every event descended from it, and an event whose parents are missing or out of order fails verification.
 		 */
 		AudioAuditLog: components["schemas"]["AudioAuditEvent"][];
 		/**
 		 * @description One change to an analyzed document: an add, a retag, or a suppress.
 		 *
-		 *     `Add` carries no id because the entity does not exist yet; the
-		 *     engine mints one when the edit is applied, so a client cannot
-		 *     collide with a real detection or shadow an existing entity.
+		 *     An `add` carries no id because the entity does not
+		 *     exist yet; the engine mints one when the edit is applied, so a
+		 *     client cannot collide with a real detection or shadow an existing
+		 *     entity.
 		 */
 		AudioEdit:
 			| {
@@ -12760,26 +12653,9 @@ export interface components {
 					/** @description What the reviewer says this is. */
 					label: components["schemas"]["LabelRef"];
 					/**
-					 * @description Where it sits, in the coordinates of the part it joins.
+					 * @description Where it sits, in the coordinates of the part it joins: a span of UTF-8 byte offsets into the decoded text, a bounding box in an image, a time span in audio, a row and column in a table. A DOCX's `word/document.xml` text belongs to the document part itself, not to a nested one.
 					 *
-					 *     Each medium addresses its own way: text a span of UTF-8 byte
-					 *     offsets into the decoded stream, images a bounding box, audio a time
-					 *     span, tabular a row and column. A DOCX's
-					 *     `word/document.xml` text belongs to the document part
-					 *     itself, not to a nested one.
-					 *
-					 *     Text makes that a choice between two shapes. A caller with a
-					 *     decoded offset sends a `Detected` location, which always
-					 *     carries a span; one holding only raw file bytes or a
-					 *     rendered region — a reviewer selecting text in a PDF, say —
-					 *     sends a `Marked` one, which carries no span and is
-					 *     reverse-resolved by the engine. A location carrying neither a
-					 *     span nor an anchor is unrepresentable, so there is no
-					 *     names-nothing case to handle — a zero-length span is still a
-					 *     span, and still reports `is_empty`.
-					 *
-					 *     The other three media have no such choice: their
-					 *     coordinates are the only way in.
+					 *     Text takes one of two shapes, told apart by whether it carries a `span`. A caller with a decoded offset sends a `Detected` location (`kind` `inline`, `source` or `rendered`), which always carries a span. One holding only raw file bytes or a rendered region, such as a reviewer selecting text in a PDF, sends a `Marked` one (`kind` `source` with `refs`, or `rendered` with `page` and `rects`), which carries no span and is resolved by the engine. A zero-length span is still a span.
 					 */
 					location: components["schemas"]["AudioLocation"];
 					/**
@@ -12849,27 +12725,9 @@ export interface components {
 		/**
 		 * @description A detected piece of sensitive information, located in its modality.
 		 *
-		 *     Generic over the `Modality` `M`, which is what makes the model
-		 *     multimodal: a text pipeline yields `Entity<Text>`, an audio pipeline
-		 *     `Entity<Audio>`, and so on. The entity's location is the modality's
-		 *     `Location` type, `M::Location`.
+		 *     Everything an entity says is what its `audit` trail records: its label, location, and confidence, where it matched in the recognized text, its language and coreference cluster, whether detection dropped it or a reviewer suppressed it, and the operator picked and applied. An entity whose fields disagree with its trail is refused when read back.
 		 *
-		 *     # The entity is its trail
-		 *
-		 *     Everything an entity says is what its `audit` trail records, read along
-		 *     the trail's line from its origin to its tip: its label,
-		 *     location, and confidence, where it matched in the recognized text, its
-		 *     language and coreference cluster, whether detection dropped it or a
-		 *     reviewer suppressed it, and the operator picked and applied. The fields are that reading, kept as it
-		 *     changes: an entity changes only by recording an event, and an entity read
-		 *     back whose fields disagree with its trail is refused.
-		 *
-		 *     A recognizer emits an entity started by a single recognition
-		 *     `AuditEvent` (its own finding). When several recognizers find the same
-		 *     thing, a fusion step (in `elide-detection`) combines their entities into
-		 *     one: the survivor's `location` and `confidence` are the *fused*
-		 *     values, and every contributing recognition event, plus a fusion event, is
-		 *     retained in its audit trail.
+		 *     When several recognizers find the same thing, their findings are fused into one entity: its `location` and `confidence` are the fused values, and every contributing recognition event, plus a fusion event, stays in its trail.
 		 */
 		AudioEntity: {
 			audit: components["schemas"]["AudioAuditLog"];
@@ -12886,30 +12744,16 @@ export interface components {
 			coref?: components["schemas"]["EntityCoRef"];
 			/** Format: uuid */
 			id: string;
-			/**
-			 * @description What kind of sensitive information this is (resolved via a
-			 *     `LabelCatalog`).
-			 */
+			/** @description What kind of sensitive information this is, by label id. */
 			label: components["schemas"]["LabelRef"];
-			/**
-			 * @description The language of this entity's surrounding text, when a recognizer
-			 *     resolved one. `None` when unknown or language-agnostic.
-			 */
+			/** @description The language of the entity's surrounding text, when a recognizer resolved one. Absent or `null` when unknown or language-agnostic. */
 			language?: string;
 			/**
 			 * @description Location of the entity within the medium (fused, if it came from more
 			 *     than one detection).
 			 */
 			location: components["schemas"]["AudioLocation"];
-			/**
-			 * @description Byte range of the match in the *recognized text* it was found in (the
-			 *     OCR layout text, the audio transcript, or the text payload itself),
-			 *     the stable key back into that enrichment artifact, where the rich
-			 *     context lives (which OCR block, which speaker) that the geometric
-			 *     location cannot hold. `None` for entities not found via text
-			 *     recognition (e.g. a VLM box). An audit key, not a coordinate:
-			 *     redaction uses the location; an audit uses this with the artifact.
-			 */
+			/** @description Byte range of the match in the recognized text it was found in (the OCR layout text, the audio transcript, or the text itself): the key into that enrichment artifact, which holds context the location cannot (which OCR block, which speaker). Absent or `null` for an entity not found in text, such as a vision model's box. An audit key, not a coordinate: redaction uses the location. */
 			recognized_range?: components["schemas"]["Range_of_uint"];
 		};
 		/**
@@ -12920,14 +12764,14 @@ export interface components {
 		 *     `location`, with its kind in `content`, by the stream that decoded it.
 		 *
 		 *     Distinct from `Pattern`/`Model` because a flagged item is not *matched*
-		 *     out of free content: the format names it, and it is simply present. There
-		 *     is nothing probabilistic to weigh, so the entity carries it as its own event
+		 *     out of free content: the format names it, and it is simply present. There is
+		 *     nothing probabilistic to weigh, so the entity carries it as its own event
 		 *     kind rather than pretending a pattern fired.
 		 */
 		AudioFlagged: {
 			/**
-			 * @description The kind of hidden content the item is, whose
-			 *     `Disposition` flagged it.
+			 * @description The kind of hidden content the item is, whose `Disposition` flagged
+			 *     it.
 			 */
 			content: components["schemas"]["HiddenContentKind"];
 			/** @description The stream that flagged the item, named after its format. */
@@ -12983,11 +12827,10 @@ export interface components {
 		/**
 		 * @description A `TimeSpan` within audio content, with an optional speaker label.
 		 *
-		 *     The time span is the coordinate; ordering and overlap consider only it.
-		 *     The optional `speaker_id` is a diarization label,
-		 *     not a coordinate: two utterances from different speakers at the same
-		 *     instant still overlap in time, so the speaker is carried for provenance
-		 *     but excluded from comparison.
+		 *     The time span is the coordinate; ordering and overlap consider only it. The
+		 *     optional `speaker_id` is a diarization label, not a coordinate: two
+		 *     utterances from different speakers at the same instant still overlap in
+		 *     time, so the speaker is carried for provenance but excluded from comparison.
 		 */
 		AudioLocation: {
 			/** @description Time span the location covers, in the stream's timeline. */
@@ -13003,17 +12846,13 @@ export interface components {
 		 *     supplied).
 		 */
 		AudioManual: {
-			/**
-			 * @description The reviewer's rationale, when supplied (e.g. a freeform
-			 *     `"false positive"`, or a cited authority). `None` for an unexplained
-			 *     override.
-			 */
+			/** @description The reviewer's rationale, when supplied (a freeform `"false positive"`, or a cited authority). Absent or `null` for an unexplained decision. */
 			attribution?: components["schemas"]["Attribution"];
 			/** @description The reviewer who made the decision. */
 			by: string;
 			/**
-			 * @description Where the decision applies, in modality-native coordinates: the
-			 *     entity's location after a relocation, or the region a verdict covered.
+			 * @description Where the decision applies, in modality-native coordinates: the entity's
+			 *     location after a relocation, or the region a verdict covered.
 			 */
 			location: components["schemas"]["AudioLocation"];
 		} & (
@@ -13050,12 +12889,7 @@ export interface components {
 			location: components["schemas"]["AudioLocation"];
 			/** @description Model metadata (name, version). */
 			model: components["schemas"]["ModelId"];
-			/**
-			 * @description Where the recognizer matched in the text it read (the OCR layout
-			 *     text, the audio transcript, or the text payload itself): the key back
-			 *     into that enrichment artifact. `None` when it did not match text, as a
-			 *     vision model drawing a box does not.
-			 */
+			/** @description Where the recognizer matched in the text it read (the OCR layout text, the audio transcript, or the text itself), the key into that enrichment artifact. Absent or `null` when it did not match text, as a vision model drawing a box does not. */
 			recognized_range?: components["schemas"]["Range_of_uint"];
 			/** @description The recognizer that asked the model. */
 			recognizer: components["schemas"]["ComponentId"];
@@ -13072,12 +12906,7 @@ export interface components {
 			label: components["schemas"]["LabelRef"];
 			/** @description Where the recognizer matched. */
 			location: components["schemas"]["AudioLocation"];
-			/**
-			 * @description Where the recognizer matched in the text it read (the OCR layout
-			 *     text, the audio transcript, or the text payload itself): the key back
-			 *     into that enrichment artifact. `None` when it did not match text, as a
-			 *     vision model drawing a box does not.
-			 */
+			/** @description Where the recognizer matched in the text it read (the OCR layout text, the audio transcript, or the text itself), the key into that enrichment artifact. Absent or `null` when it did not match text, as a vision model drawing a box does not. */
 			recognized_range?: components["schemas"]["Range_of_uint"];
 			/** @description The recognizer that matched. */
 			recognizer: components["schemas"]["ComponentId"];
@@ -13085,18 +12914,9 @@ export interface components {
 			rule: components["schemas"]["PatternRule"];
 		};
 		/**
-		 * @description The redaction *execution*: the entity was hidden as a `Selected` event
-		 *     decided.
+		 * @description The redaction as executed: how much what the operator wrote leaks, and where it wrote.
 		 *
-		 *     It records how much what the operator wrote leaks, and where it wrote.
-		 *
-		 *     It names that selection event by its hash, so which operator ran and why
-		 *     are read from the decision itself, see `AuditLog::applied_selection`. Its
-		 *     own leak profile is the treatment that ran, which can leak less than the
-		 *     decision's when the operator has a fallback. `AuditLog::verify` checks the link names
-		 *     an earlier selection event on the same trail. `location` is where the
-		 *     operator wrote: the entity's location, with a mark resolved to the span it
-		 *     covers.
+		 *     It names the selection event it carried out by that event's hash, so which operator ran and why are read from the selection. Its leak profile is the treatment that ran, which can leak less than the selection's when the operator fell back. `location` is where the operator wrote: the entity's location, with a mark resolved to the span it covers.
 		 */
 		AudioRedacted: {
 			/** @description How much what the operator wrote leaks about the original. */
@@ -13106,7 +12926,7 @@ export interface components {
 			/** @description The hash of the `Selected` event this redaction applied. */
 			selection: components["schemas"]["AuditHash"];
 		};
-		/** @description Operator spec a `redact` audio rule carries. */
+		/** @description Operator spec a rule's `action` carries for an audio entity. */
 		AudioRedaction:
 			| {
 					/** @constant */
@@ -13146,20 +12966,11 @@ export interface components {
 			  };
 		/** @description A context keyword near the entity lifted its confidence. */
 		AudioRefined: {
-			/**
-			 * @description The located `Hint` the keyword fired from, when the match came from an
-			 *     out-of-band hint (a column header, a key) rather than the in-text word
-			 *     window. `None` for an in-text-window match.
-			 */
+			/** @description The located hint the keyword fired from, when the match came from an out-of-band hint (a column header, a key) rather than the words around the entity. Absent or `null` for an in-text match. */
 			hint?: components["schemas"]["AudioHint"];
 			/** @description Keyword that fired the boost. */
 			keyword: string;
-			/**
-			 * @description Where the boosting keyword sits in the medium. For a hint match this
-			 *     mirrors the hint's own location; for an in-text-window match it is the
-			 *     keyword resolved through the modality's `locate`. `None` when the
-			 *     keyword's stream range could not be placed.
-			 */
+			/** @description Where the boosting keyword sits in the medium. For a hint match this is the hint's own location. Absent or `null` when the keyword could not be placed. */
 			location?: components["schemas"]["AudioLocation"];
 			/** @description The recognizer whose context keyword fired. */
 			recognizer: components["schemas"]["ComponentId"];
@@ -13181,13 +12992,7 @@ export interface components {
 		Audit: {
 			/** @description What anonymize runs under again. */
 			replay: components["schemas"]["Replay"];
-			/**
-			 * @description The detections, each with its provenance.
-			 *
-			 *     Read it through `Report::parts`, and change it only through
-			 *     a review: `EditSet::apply` records each decision on the
-			 *     entities it touches.
-			 */
+			/** @description The detections, each with its provenance. Change it only through a review, which records each decision on the entities it touches. */
 			report: {
 				analyzed?: components["schemas"]["Analyzed"][];
 				charsets?: components["schemas"]["CharsetItem"][];
@@ -13215,15 +13020,9 @@ export interface components {
 			source: components["schemas"]["Source"];
 		};
 		/**
-		 * @description A 32-byte BLAKE3 digest that links and verifies an audit trail's events.
+		 * @description A 32-byte BLAKE3 digest, in lowercase hex, that links and verifies an audit trail's events.
 		 *
-		 *     The tamper-evident link in an `AuditLog` DAG: each `AuditEvent` hashes
-		 *     its payload together with its parents' hashes, so altering any event breaks
-		 *     every event downstream of it. Displays and (with the `serde` feature)
-		 *     (de)serializes as lowercase hex, and parses back from it.
-		 *
-		 *     The all-zero hash is `GENESIS`, the link an origin event
-		 *     (one with no parents) chains from.
+		 *     Each event hashes its payload together with its parents' hashes, so altering an event breaks the hash of every event descended from it. The all-zero hash is the link an origin event (one with no parents) chains from.
 		 */
 		AuditHash: string;
 		/**
@@ -13348,17 +13147,9 @@ export interface components {
 		/**
 		 * @description What an applied report withheld, what it left visible, and why.
 		 *
-		 *     The review behind both is in its decisions.
+		 *     The review behind both is in its `decisions`. It holds none of the values withheld, and no digest of the original they could be confirmed against. It names the report it was read from by `report` id and `digest`, so it can be checked against that report. Its `withheld` and `disclosed` findings are ordered by part, then by where they sit in the part, and its `decisions` by when they were made.
 		 *
-		 *     It holds none of the values withheld, and no digest of the original they
-		 *     could be confirmed against. Built by `AppliedReport::certificate`, it
-		 *     names the report it was read from by id and
-		 *     digest, so it can be checked against that report. Its
-		 *     entries are ordered by part, then by where they sit in the part.
-		 *
-		 *     It does not say how far the redaction reached (the labels in scope, what
-		 *     analyzed each modality, the parts nothing analyzed): that stays on the
-		 *     applied report it names, for the issuer to attest to if it chooses.
+		 *     It does not say how far the redaction reached (the labels in scope, what analyzed each modality, the parts nothing analyzed): that stays on the applied report it names.
 		 */
 		Certificate: {
 			/** @description Each decision a reviewer made about a finding, in the order made. */
@@ -13367,7 +13158,7 @@ export interface components {
 			digest: components["schemas"]["AuditHash"];
 			/** @description Each finding the output leaves visible, with why. */
 			disclosed: components["schemas"]["Disclosed"][];
-			/** @description When its last finding was redacted, or `None` when none was. */
+			/** @description When its last finding was redacted. Absent or `null` when none was. */
 			redacted_at?: string;
 			/**
 			 * Format: uuid
@@ -13388,13 +13179,7 @@ export interface components {
 		 *     not record.
 		 */
 		CertificateAction: "uploaded" | "detected" | "approved";
-		/**
-		 * @description One entry in a document's activity: who did what, and when.
-		 *
-		 *     `A` is the host's action type, as its `HistoryEvent`s give it.
-		 *     It reads flat, its kind beside who and when:
-		 *     `{ "at", "by", "kind": "reviewed", "findings": 2 }`.
-		 */
+		/** @description One entry in a document's activity: who did what, and when. It reads flat, its kind beside who and when: `{ "at", "by", "kind": "reviewed", "findings": 2 }`. */
 		CertificateActivity: {
 			/** @description When it happened. */
 			at: string;
@@ -13491,34 +13276,23 @@ export interface components {
 				[key: string]: number;
 			};
 		};
-		/**
-		 * @description The charset a text part was read in, when it was not UTF-8: where, which,
-		 *     and how it was found.
-		 *
-		 *     As a `Report` records it. It serializes as
-		 *     `{ id, charset, source }`, its part's path as `id`.
-		 */
+		/** @description The charset a text part was read in, when it was not UTF-8: the part's path as `id`, the `charset`, and how it was found, as `source`. */
 		CharsetItem: {
-			/** @description The charset's name (`windows-1252`, `Shift_JIS`). */
+			/** @description The charset's name, such as `windows-1252` or `Shift_JIS`. */
 			charset: string;
 			/** @description The part read in it. */
 			id: string[];
 			/** @description How it was found: declared, or guessed from the bytes. */
 			source: components["schemas"]["CharsetSource"];
 		};
-		/** @description How a `Charset` was found. */
+		/** @description How a text part's charset was found. */
 		CharsetSource:
 			| "byte_order_mark"
 			| "content_type"
 			| "document"
 			| "utf8"
 			| "guessed";
-		/**
-		 * @description A `Cited` rationale: an authority and a citation in
-		 *     it.
-		 *
-		 *     It may also carry a rationale for why the citation applies.
-		 */
+		/** @description A cited rationale: an authority and a citation in it, with an optional reason why the citation applies. */
 		CitedAttribution: {
 			/** @description The authority cited (e.g. `"GDPR"`, `"HIPAA"`, `"internal-policy"`). */
 			authority: string;
@@ -13531,26 +13305,13 @@ export interface components {
 			rationale?: string;
 		};
 		/**
-		 * @description Text a `TextRedaction::Clamp` emits for out-of-range values.
+		 * @description Text a `clamp` redaction emits for out-of-range values, in one of three forms:
 		 *
-		 *     Three forms, deserialized untagged so callers can pick the
-		 *     terser one for the case at hand:
+		 *     - A plain string (`"90 or older"`): English only.
+		 *     - A localized map (`{"en": "90 or older", "fr": "90 ou plus"}`): one entry per language the deployment ships; a missing language falls back to English, or to another entry when there is no English one.
+		 *     - A format template (`{"format": "{n} or older"}`): the engine substitutes `{n}` for the threshold, the same in every language.
 		 *
-		 *     - **Plain string** (`"90 or older"`): English-only shorthand.
-		 *     - **Localized map** (`{"en": "90 or older", "fr": "90 ou plus"}`):
-		 *       one entry per language the deployment ships; missing locales
-		 *       fall back to English at render time.
-		 *     - **Format template** (`{"format": "{n} or older"}`): the
-		 *       engine substitutes `{n}` for the threshold, so a ceiling of
-		 *       `90` renders `"90 or older"` without the caller repeating the
-		 *       number. Same rendering in every language.
-		 *
-		 *     Round-trips through serde as whichever form the caller wrote.
-		 *
-		 *     Read strictly: an object holding `format` is a format template
-		 *     and holds nothing else, so `{"format": "{n}+", "french": "…"}` is
-		 *     refused rather than read as a template that drops `french`, or as
-		 *     a two-language map keyed `format` and `french`.
+		 *     An object holding `format` is a template and holds nothing else, so `{"format": "{n}+", "french": "…"}` is refused.
 		 */
 		ClampBucket:
 			| string
@@ -13564,27 +13325,17 @@ export interface components {
 			| {
 					[key: string]: string;
 			  };
-		/**
-		 * @description How the codec decodes this document: raster mode, CSV header and delimiter.
-		 *
-		 *     Defaults to the codec's own behaviour, so a caller with no
-		 *     opinion passes `CodecParams::default`.
-		 */
+		/** @description How the codec decodes this document: raster mode, CSV header and delimiter. Every field defaults to the codec's own behavior, so a caller with no opinion leaves it out. */
 		CodecParams: {
 			/**
 			 * Format: uint8
-			 * @description The CSV field separator, or `None` to auto-detect it.
-			 *
-			 *     Defaults to `None`, the codec's own behaviour. Detection
-			 *     falls back to a comma when nothing stands out, which can
-			 *     misread a TSV or semicolon-delimited file, so pass the byte
-			 *     when the format is known.
+			 * @description The CSV field separator, as a byte. Absent or `null` by default, and the codec detects it, falling back to a comma when nothing stands out. That can misread a TSV or semicolon-delimited file, so pass the byte when the format is known.
 			 */
 			csv_delimiter?: number;
 			/**
 			 * @description Whether a CSV's first row is its header.
 			 *
-			 *     Defaults to `true`, the codec's own behaviour. A header row
+			 *     Defaults to `true`, the codec's own behavior. A header row
 			 *     gains column-name context hints for the data below it, but
 			 *     is protected from a row-drop redaction — so a *headerless*
 			 *     file needs `false`, or its first row of real data cannot be
@@ -13596,7 +13347,7 @@ export interface components {
 			 * @description How container formats carrying both a text layer and page
 			 *     images treat OCR.
 			 *
-			 *     Defaults to `RasterMode::Auto`, the codec's own behaviour.
+			 *     Defaults to `auto`, the codec's own behavior.
 			 * @default {
 			 *       "kind": "auto"
 			 *     }
@@ -13656,8 +13407,8 @@ export interface components {
 		 *     operator.
 		 *
 		 *     Pairs a stable name with a free-form version string so the audit trail
-		 *     records not just *which* component ran but *which build* of it:
-		 *     a rerun against an updated ruleset or model is then distinguishable from the
+		 *     records not just *which* component ran but *which build* of it: a rerun
+		 *     against an updated ruleset or model is then distinguishable from the
 		 *     original. The version is opaque text (a semver, a checkpoint hash, a ruleset
 		 *     date); the core attaches no ordering or comparison semantics to it.
 		 */
@@ -13669,26 +13420,18 @@ export interface components {
 		};
 		/**
 		 * Format: float
-		 * @description How sure a detection is: a score in the closed range `0.0..=1.0`.
+		 * @description How sure a detection is: a score from 0 to 1.
 		 *
-		 *     Carried by every provenance `AuditEvent` (the `before`/`after` of a
-		 *     recognition, fusion, or calibration) and by the effective confidence
-		 *     of an `Entity`. The newtype enforces the range at construction so
-		 *     no downstream code has to defend against values outside `[0, 1]`.
-		 *
-		 *     Distinct from `ConfidenceThreshold` so the two cannot be confused
-		 *     at a call site: a score is *produced* by detection, a threshold is a
-		 *     *cutoff* configured to filter scores. Compare the two with
-		 *     `ConfidenceThreshold::passes`.
+		 *     Every audit event carries the entity's score after it, and an entity carries its effective score. A score is produced by detection, unlike a threshold, which is a configured cutoff that scores are compared to.
 		 */
 		Confidence: number;
 		/**
 		 * Format: float
 		 * @description A minimum-confidence cutoff in the closed range `0.0..=1.0`.
 		 *
-		 *     A `Confidence` at or above the threshold *passes*; below it is
-		 *     filtered out. Kept a separate type from `Confidence` so a cutoff
-		 *     can never be passed where a score is expected, or vice versa.
+		 *     A `Confidence` at or above the threshold *passes*; below it is filtered
+		 *     out. Kept a separate type from `Confidence` so a cutoff can never be
+		 *     passed where a score is expected, or vice versa.
 		 */
 		ConfidenceThreshold: number;
 		/** @description Params of a connection activity (`connection.*`). */
@@ -13801,17 +13544,9 @@ export interface components {
 			search?: string;
 		};
 		/**
-		 * @description An ISO 3166-1 country, identified by its alpha-2 code, like `DE`.
+		 * @description An ISO 3166-1 country, written as its alpha-2 code (`"US"`, `"DE"`). Only real countries are accepted.
 		 *
-		 *     Wraps `celes::Country`, a static table entry carrying the numeric,
-		 *     alpha-2, and alpha-3 codes together with the country's name. Because
-		 *     every value comes from that fixed table, a `CountryCode` is always a
-		 *     real, recognised country; there is no way to hold an invalid one.
-		 *
-		 *     Used to scope region-sensitive recognizers (a phone-number or
-		 *     national-id pattern, say) to the country whose format they target.
-		 *
-		 *     Serializes as its alpha-2 code (e.g. `"US"`).
+		 *     Scopes region-sensitive recognizers (a phone-number or national-id pattern) to the countries whose formats they target.
 		 */
 		CountryCode: string;
 		/** @description Request to create a new API token. */
@@ -14058,24 +13793,9 @@ export interface components {
 			 */
 			name: string;
 		};
-		/**
-		 * @description The coarseness a `GeneralizeDate` reduces a date/timestamp to.
-		 *
-		 *     Every rendering is numeric and keeps the input value's own layout (ISO
-		 *     dashes or US slashes), so there are no localized month names or week
-		 *     markers to configure.
-		 */
+		/** @description How coarse a generalized date becomes. Every rendering is numeric and keeps the input's own layout (ISO dashes or US slashes). */
 		DateGranularity: "year" | "year_month" | "hour";
-		/**
-		 * @description Which written date convention a `GeneralizeDate` accepts on *input*.
-		 *
-		 *     This governs only how the entity value is *parsed*; the output mirrors
-		 *     each value's own convention (see `GeneralizeDate::render`). The choice
-		 *     is explicit, never inferred from the entity's language: `03/04/1987` is
-		 *     a real date under both conventions (March 4 vs. April 3), so a wrong
-		 *     guess would silently emit a plausible-but-wrong month. The policy
-		 *     author, who knows the corpus's convention, sets it.
-		 */
+		/** @description Which written date convention the input is read in. It only governs reading; the output keeps each value's own convention. It is never inferred from the language: `03/04/1987` is a real date either way (March 4 or April 3), so the policy states it. */
 		DateStyle: "iso" | "us";
 		/**
 		 * @description A `from`/`to` day range (inclusive), both optional. Flatten it into an
@@ -14110,8 +13830,7 @@ export interface components {
 			by: string;
 			/**
 			 * Format: uuid
-			 * @description The id of the finding, withheld or disclosed in the same
-			 *     certificate.
+			 * @description The id of the finding, withheld or disclosed in the same certificate.
 			 */
 			id: string;
 			/** @description Their reason, when they gave one. */
@@ -14146,11 +13865,7 @@ export interface components {
 			 */
 			redirectUri: string;
 		};
-		/**
-		 * @description A location detected over decoded text: a byte span and where it lives.
-		 *
-		 *     The span is always set; the variant says where that text physically lives.
-		 */
+		/** @description A location detected over decoded text: a byte span, and where that text physically lives, by `kind`. */
 		Detected:
 			| {
 					/** @constant */
@@ -14161,7 +13876,10 @@ export interface components {
 			| {
 					/** @constant */
 					kind: "source";
-					/** @description The raw-byte references, normalized (sorted, deduplicated). Non-empty. */
+					/**
+					 * @description The raw-byte references, normalized (sorted, deduplicated).
+					 *     Non-empty.
+					 */
 					refs: components["schemas"]["SourceRef"][];
 					/** @description The match's byte range in the decoded text. */
 					span: components["schemas"]["Range_of_uint"];
@@ -14175,8 +13893,8 @@ export interface components {
 					 */
 					page: number;
 					/**
-					 * @description The regions in page-normalized `0.0..=1.0` coordinates (top-left), one
-					 *     per line the span wraps across. Non-empty.
+					 * @description The regions in page-normalized `0.0..=1.0` coordinates (top-left),
+					 *     one per line the span wraps across. Non-empty.
 					 */
 					rects: components["schemas"]["UnitBoundingBox"][];
 					/** @description The match's byte range in the decoded (page-local) text. */
@@ -14369,7 +14087,7 @@ export interface components {
 		 *     document's digests against the files, each
 		 *     policy's digest against the policy, and the
 		 *     redaction's report digest against the stored
-		 *     `AppliedReport`.
+		 *     applied report.
 		 */
 		DocumentCertificate: {
 			/**
@@ -14402,13 +14120,7 @@ export interface components {
 			 */
 			redaction: components["schemas"]["Certificate"];
 		};
-		/**
-		 * @description What a caller asserts about the document being processed.
-		 *
-		 *     Everything defaults to empty, so a caller asserting nothing
-		 *     passes `DocumentContext::default` and lets the recognizers use
-		 *     their own defaults.
-		 */
+		/** @description What a caller asserts about the document being processed. Every field defaults to empty, so a caller asserting nothing leaves it out and lets the recognizers use their own defaults. */
 		DocumentContext: {
 			/**
 			 * @description Jurisdictions the caller asserts apply.
@@ -14434,7 +14146,7 @@ export interface components {
 			 * @description Free-form request context: document tags, request purpose, and
 			 *     output audience.
 			 *
-			 *     See elide's `ScopeMetadata`.
+			 *     Its shape is elide's `ScopeMetadata`.
 			 */
 			metadata?: components["schemas"]["ScopeMetadata"];
 		};
@@ -14493,22 +14205,13 @@ export interface components {
 			| "approved";
 		/**
 		 * Format: uint16
-		 * @description Dots-per-inch resolution for rasterizing vector content.
-		 *
-		 *     The resolution PDF pages are rendered at, for OCR and for flattening.
-		 *
-		 *     PDF coordinates are in points (1 pt = 1/72 in), so
-		 *     `scale_factor` gives the multiplier from points to
-		 *     pixels at this resolution.
+		 * @description A rendering resolution in dots per inch; 300 is the usual resolution for OCR.
 		 */
 		Dpi: number;
 		/**
-		 * @description Detection left this entity out: a layer rejected it, or another superseded
-		 *     it.
+		 * @description Detection left this entity out: a layer rejected it, or another superseded it.
 		 *
-		 *     The entity is kept, so the trail says why it is missing, but redaction
-		 *     leaves it alone unless a reviewer confirms it, see
-		 *     `AuditLog::is_suppressed`.
+		 *     The entity is kept, so the trail says why it is missing, but redaction leaves it alone unless a reviewer confirms it.
 		 */
 		Dropped: {
 			/** @description The layer that dropped it. */
@@ -14567,20 +14270,20 @@ export interface components {
 			edits?: components["schemas"]["EditSet"];
 		};
 		/**
-		 * @description Coreference identifier shared by entities that denote the same
-		 *     real-world thing.
+		 * @description Coreference identifier shared by entities that denote the same real-world
+		 *     thing.
 		 *
-		 *     Assigned by a recognizer that performs coreference resolution: an
-		 *     NER model or LLM that recognises "Alice", "she", and "Ms. Smith" as
-		 *     the same person within one detection call. Two entities carrying the
-		 *     same `EntityCoRef` are coreferent: they refer to the same underlying
-		 *     entity even though each is a distinct mention with its own span.
+		 *     Assigned by a recognizer that performs coreference resolution: an NER model
+		 *     or LLM that recognises "Alice", "she", and "Ms. Smith" as the same person
+		 *     within one detection call. Two entities carrying the same `EntityCoRef` are
+		 *     coreferent: they refer to the same underlying entity even though each is a
+		 *     distinct mention with its own span.
 		 *
-		 *     The identifier is opaque and names one cluster only: a recognizer must
-		 *     keep two calls' clusters apart (scoping a model's own handles, which
-		 *     repeat across calls, to the call), because operators key a consistent
-		 *     surrogate on it. It may still embed the model's handle, which can echo a
-		 *     mention, so it is not safe to write into a redacted document as is.
+		 *     The identifier is opaque and names one cluster only: a recognizer must keep
+		 *     two calls' clusters apart (scoping a model's own handles, which repeat
+		 *     across calls, to the call), because operators key a consistent surrogate on
+		 *     it. It may still embed the model's handle, which can echo a mention, so it
+		 *     is not safe to write into a redacted document as is.
 		 */
 		EntityCoRef: string;
 		/**
@@ -14676,12 +14379,7 @@ export interface components {
 			| "wav"
 			| "xlsx"
 			| "xml";
-		/**
-		 * @description A `Freeform` rationale: a policy label, no
-		 *     citation.
-		 *
-		 *     It may carry a human description too.
-		 */
+		/** @description A freeform rationale: a policy label, with an optional description, and no citation. */
 		FreeformAttribution: {
 			/** @description Human-readable description (e.g. `"right to erasure"`), when given. */
 			description?: string;
@@ -14710,9 +14408,9 @@ export interface components {
 		/**
 		 * @description Which operator to apply to Article 9 special-category entities.
 		 *
-		 *     - `Erase`: the default no-lawful-basis posture.
+		 *     - `erase`: the default no-lawful-basis posture.
 		 *       Every match is removed.
-		 *     - `Pseudonymize`: identity-preserving
+		 *     - `pseudonymize`: identity-preserving
 		 *       surrogate. Suitable when an Article 9(2) carve-out
 		 *       (explicit consent, employment law, public-health public
 		 *       interest, ...) authorizes retention and downstream
@@ -14727,9 +14425,9 @@ export interface components {
 		 *     Three tiers, each strictly widening the previous one so a
 		 *     caller upgrading through the tiers never loses coverage:
 		 *
-		 *     - `Article9`: the nine Article 9(1)
+		 *     - `article9`: the nine Article 9(1)
 		 *       special categories only. The default.
-		 *     - `Article9WithReidHardening` -
+		 *     - `article9_with_reid_hardening` -
 		 *       Article 9 plus the quasi-identifiers that carry the most join
 		 *       risk against public datasets: `date_of_birth`, `postal_code`,
 		 *       and `gender` (the combination that re-identifies most of a
@@ -14742,7 +14440,7 @@ export interface components {
 		 *       the caller's own data and adversary, so no fixed label list
 		 *       can satisfy it. Callers whose threat model reaches wider
 		 *       extend the policy after building it.
-		 *     - `Article9And10`: Article 9 + Recital
+		 *     - `article9_and10`: Article 9 + Recital
 		 *       26 hardening + Article 10's criminal-justice labels
 		 *       (`criminal_record`, `criminal_charge`, `judicial_narrative`).
 		 *       Article 10 governs "personal data relating to criminal
@@ -14802,14 +14500,7 @@ export interface components {
 			/** @description Items to remove that would otherwise be kept. */
 			remove?: components["schemas"]["HiddenChoice"][];
 		};
-		/**
-		 * @description One item of hidden content a codec strips, like a comment or EXIF tag.
-		 *
-		 *     An item is named by what it is, never by the format that carries it: EXIF,
-		 *     a PDF's `/Info`, an ID3 tag, and an HTML `<meta>` field are all
-		 *     `Properties`. Every item belongs to exactly one
-		 *     `HiddenContentKind`, its `kind`.
-		 */
+		/** @description One item of hidden content, like a comment or an EXIF tag, named by what it is rather than the format that carries it: EXIF, a PDF's document info, an ID3 tag, and an HTML `<meta>` field are all `properties`. Every item belongs to one hidden-content kind. */
 		HiddenContent:
 			| "properties"
 			| "custom_data"
@@ -14855,13 +14546,7 @@ export interface components {
 			| {
 					remove_all: components["schemas"]["RemoveAll"];
 			  };
-		/**
-		 * @description The kind of a `HiddenContent` item, for choosing what to do with it.
-		 *
-		 *     `Metadata` and `Collaboration` are
-		 *     what a `HiddenContentPolicy` chooses for; every other kind is always
-		 *     stripped.
-		 */
+		/** @description The kind of a hidden-content item. `metadata` and `collaboration` are what a hidden-content policy chooses for; every other kind is always stripped. */
 		HiddenContentKind:
 			| "metadata"
 			| "collaboration"
@@ -14875,54 +14560,39 @@ export interface components {
 		/**
 		 * @description What a codec does with the content a reader of the document never sees.
 		 *
-		 *     A document carries two kinds of content. Visible content (body text,
-		 *     pixels, cells, speech) is always kept and redacted through detection.
-		 *     Hidden content is handled at decode, before detection runs, so detection
-		 *     sees exactly what will ship. Only two kinds of hidden content are a choice,
-		 *     because only for these do reasonable callers want different outcomes:
+		 *     A document carries two kinds of content. Visible content (body text, pixels,
+		 *     cells, speech) is always kept and redacted through detection. Hidden content
+		 *     is handled at decode, before detection runs, so detection sees exactly what
+		 *     will ship. Only two kinds of hidden content are a choice, because only for
+		 *     these do reasonable callers want different outcomes:
 		 *
-		 *     - `metadata`: document properties, EXIF and XMP, audio
-		 *       tags, HTML `<meta>` fields;
-		 *     - `collaboration`: comments, tracked revisions,
-		 *       annotations.
+		 *     - `metadata`: document properties, EXIF and XMP, audio tags, HTML `<meta>`
+		 *       fields;
+		 *     - `collaboration`: comments, tracked revisions, annotations.
 		 *
-		 *     Everything else hidden is handled the same way whatever the policy:
-		 *     previews and thumbnails, external references, active content (scripts,
-		 *     macros, add-ins), and editor fingerprints are always stripped; an embedded
-		 *     object is decoded and redacted as content when a codec can read it and
-		 *     stripped when none can; and structure a codec does not recognize rejects
-		 *     the document.
+		 *     Everything else hidden is handled the same way whatever the policy: previews
+		 *     and thumbnails, external references, active content (scripts, macros,
+		 *     add-ins), and editor fingerprints are always stripped; an embedded object is
+		 *     decoded and redacted as content when a codec can read it and stripped when
+		 *     none can; and structure a codec does not recognize rejects the document.
 		 *
-		 *     A format may honour only the stripping choice for a kind it does not
-		 *     model as content: it then strips that kind whatever the policy, and
-		 *     records what it stripped, so asking to scan or flag it is not a guarantee
-		 *     that it is kept. Each such format's documentation says so.
+		 *     A format may honour only the stripping choice for a kind it does not model
+		 *     as content: it then strips that kind whatever the policy, and records what
+		 *     it stripped, so asking to scan or flag it is not a guarantee that it is
+		 *     kept. Each such format's documentation says so.
 		 */
 		HiddenContentPolicy: {
 			/**
 			 * @description What to do with collaboration content.
 			 *
-			 *     `KeepOnlyEssential` produces the final
-			 *     visible document: tracked insertions are accepted (their text kept),
-			 *     tracked deletions applied, and comments and annotations dropped with
-			 *     their authors. `ScanAsContent` keeps them
-			 *     and detects in their text like body text.
-			 *     `FlagEverything` also makes each
-			 *     comment, author, and tracked deletion an entity of its own.
+			 *     `keep_only_essential` produces the final visible document: tracked insertions are accepted, tracked deletions applied, and comments and annotations dropped with their authors. `scan_as_content` keeps them and detects in their text like body text. `flag_everything` also makes each comment, author, and tracked deletion an entity of its own.
 			 * @default keep_only_essential
 			 */
 			collaboration?: components["schemas"]["Disposition"];
 			/**
 			 * @description What to do with document metadata.
 			 *
-			 *     `KeepOnlyEssential` keeps only the
-			 *     fields the format needs to render correctly (an image's orientation and
-			 *     colour profile, an HTML page's character set).
-			 *     `ScanAsContent` keeps the fields the
-			 *     format labels (a location, an author, a device) and strips the rest;
-			 *     each labelled field is an entity when the request's catalog declares its
-			 *     label. `FlagEverything` makes every
-			 *     labelled field an entity.
+			 *     `keep_only_essential` keeps only the fields the format needs to render correctly (an image's orientation and colour profile, an HTML page's character set). `scan_as_content` keeps the fields the format labels (a location, an author, a device) and strips the rest; each labelled field is an entity when the request's catalog declares its label. `flag_everything` makes every labelled field an entity.
 			 * @default keep_only_essential
 			 */
 			metadata?: components["schemas"]["Disposition"];
@@ -14934,14 +14604,14 @@ export interface components {
 		 *     them; HHS OCR's 2012 guidance doesn't narrow it either. In
 		 *     practice, covered entities and de-ID vendors treat bank
 		 *     accounts, IBANs, and payment cards as the core §(J) set -
-		 *     `Standard`. Cryptocurrency wallet addresses
+		 *     `standard`. Cryptocurrency wallet addresses
 		 *     are the newer case: they identify a specific holder's account
 		 *     by function, and the §(R) catch-all pulls in "any other unique
 		 *     identifying number, characteristic, or code" tied to an
 		 *     individual, which arguably captures them. Deployments where
 		 *     crypto addresses can appear in patient-facing artifacts pick
-		 *     `Extended`; deployments where they can't
-		 *     stay on `Standard`.
+		 *     `extended`; deployments where they can't
+		 *     stay on `standard`.
 		 *
 		 *     The compliant posture for anything account-shaped is
 		 *     "remove"; the split is only about how broadly this template
@@ -14955,16 +14625,16 @@ export interface components {
 		 *
 		 *     The tradeoff is analytic yield vs. downstream constraint:
 		 *
-		 *     - `SafeHarbor`: strips all eighteen
+		 *     - `safe_harbor`: strips all eighteen
 		 *       identifier categories. No Data Use Agreement or statistician
 		 *       required, but dates, coarse geography, and ages ≥ 90 all
 		 *       disappear or collapse.
-		 *     - `LimitedDataSet`: narrower
+		 *     - `limited_data_set`: narrower
 		 *       subtraction (§164.514(e)(2)) that keeps dates, town/city,
 		 *       state, ZIP, and ages verbatim. Suitable for research and
 		 *       public-health handoffs *only when* a Data Use Agreement
 		 *       governs the recipient's use.
-		 *     - `ExpertDetermination` -
+		 *     - `expert_determination` -
 		 *       starting scaffold for §164.514(b)(1). Same label set as
 		 *       Safe Harbor with pseudonymization as the default terminal
 		 *       (identity-preserving across mentions). **Does not certify
@@ -15021,15 +14691,12 @@ export interface components {
 			coref?: components["schemas"]["EntityCoRef"];
 			/** @description The language of the entity's surrounding text. */
 			language?: string;
-			/**
-			 * @description The entity's location in another coordinate space for the same
-			 *     content.
-			 */
+			/** @description The entity's location in another coordinate space for the same content. */
 			location?: components["schemas"]["ImageLocation"];
 			/**
 			 * @description The byte range of the match in the text it was recognized in, shifted
-			 *     into another coordinate space for that text: a window's finding
-			 *     placed in the full text.
+			 *     into another coordinate space for that text: a window's finding placed
+			 *     in the full text.
 			 */
 			recognized_range?: components["schemas"]["Range_of_uint"];
 		};
@@ -15043,27 +14710,11 @@ export interface components {
 			modality: "image";
 		};
 		/**
-		 * @description One node of an entity's audit DAG: something that happened to the entity.
+		 * @description One event in an entity's audit trail: something that happened to it.
 		 *
-		 *     It records the effect on confidence and its tamper-evident links.
+		 *     The trail records each recognizer that found the entity, the fusion that joined them, any score calibration, and the redaction that hid it. `kind` carries the event's own detail and why it happened.
 		 *
-		 *     Events are recorded on an entity's `AuditLog`, forming the full audit
-		 *     trail of its life: each recognizer that found it, the fusion that
-		 *     joined them, any score calibration, and the redaction that hid it. The
-		 *     uniform spine (resulting score, when) is the same for every event; the
-		 *     `kind` carries the event-specific detail, who acted (read whatever the
-		 *     kind with `actor`), *and* the explanation of why the event happened.
-		 *
-		 *     Each event links to its `parents` by their `hash`: an origin event (a
-		 *     recognition or a reviewer's inclusion) has no parents, a normal step has
-		 *     one, and a fusion has several. Its own
-		 *     `hash` folds the payload together with the parents' hashes, so altering
-		 *     any event breaks every event downstream of it: `AuditLog::verify` walks
-		 *     the DAG and reports the first break.
-		 *
-		 *     `entity.confidence` always equals the `confidence` of the most recent
-		 *     event. The confidence *flowing in* is not stored: it is the parents'
-		 *     `confidence`, recovered from the DAG.
+		 *     Events form a directed acyclic graph. Each event names the events it follows in `parents` (none for an origin event, several for a fusion), and its `hash` covers its payload and its parents' hashes, so altering an event breaks the hash of every event descended from it. `confidence` is the entity's score after this event; the entity's own confidence is that of its latest event.
 		 */
 		ImageAuditEvent: {
 			/**
@@ -15071,55 +14722,22 @@ export interface components {
 			 *     has happened.
 			 */
 			confidence: components["schemas"]["Confidence"];
-			/**
-			 * @description This event's hash, over its payload and its parents' hashes. Assigned by
-			 *     `AuditLog` when the event is recorded; read it through
-			 *     `hash`. Recomputing it is how the DAG is verified.
-			 *
-			 *     Not publicly settable: only `AuditLog` assigns it, so a caller cannot
-			 *     forge a self-consistent event outside the recording path.
-			 */
+			/** @description This event's hash, over its payload and its parents' hashes, in lowercase hex. Set when the event is recorded; recomputing it verifies the trail. */
 			hash: components["schemas"]["AuditHash"];
 			/**
 			 * @description Kind of event, with its event-specific detail, who acted, and its
 			 *     rationale.
 			 */
 			kind: components["schemas"]["ImageAuditKind"];
-			/**
-			 * @description The events this one follows, by their hash. Empty for an origin event, one
-			 *     entry for a normal step, several for a fusion. Assigned by `AuditLog`
-			 *     when the event is recorded; read it through `parents`.
-			 *
-			 *     Not publicly settable: the links are the tamper-evident structure, so
-			 *     only `AuditLog::record` / `AuditLog::record_fusion` assign them.
-			 */
+			/** @description The hashes of the events this one follows: none for an origin event, one for a normal step, several for a fusion. Set when the event is recorded. */
 			parents: components["schemas"]["AuditHash"][];
 			/** @description When the event happened (UTC). */
 			timestamp: string;
 		};
 		/**
-		 * @description What kind of `AuditEvent` happened, with its event-specific detail.
+		 * @description What kind of event happened, tagged by `kind`, with its own detail.
 		 *
-		 *     It also carries the rationale for why it happened.
-		 *
-		 *     A thin tagged union: each variant wraps one payload struct (e.g.
-		 *     `Redacted`, `Selected`, `Manual`) that owns that kind's fields, its
-		 *     docs, and how it folds into the audit hash. Match on a variant to reach its
-		 *     payload:
-		 *
-		 *     ```
-		 *     # use elide_core::audit::AuditKind;
-		 *     # use elide_core::modality::text::Text;
-		 *     # fn show(kind: &AuditKind<Text>) {
-		 *     if let AuditKind::Redacted(redaction) = kind {
-		 *         let _ = &redaction.selection;
-		 *     }
-		 *     # }
-		 *     ```
-		 *
-		 *     `#[non_exhaustive]`: new event kinds can be added compatibly. The
-		 *     recognition kinds (`Pattern`, `Model`) carry the matched `Location`;
-		 *     the rest carry their own data.
+		 *     The recognition kinds, `pattern` and `model`, carry the matched location; the others carry their own data. New kinds may be added.
 		 */
 		ImageAuditKind:
 			| {
@@ -15193,43 +14811,20 @@ export interface components {
 					kind: "annotated";
 			  };
 		/**
-		 * @description An `Entity`'s full audit trail, as a tamper-evident DAG of events.
+		 * @description An entity's full audit trail: every event in its life, as a tamper-evident graph.
 		 *
-		 *     It holds every `AuditEvent` in the entity's life.
+		 *     It records each recognizer that found the entity, the fusion that joined them, any confidence calibration, and the redaction that hid it. Nothing is collapsed: every recognizer keeps its own event with its location and score.
 		 *
-		 *     Where Presidio keeps a shallow, optional, per-stage explanation that is
-		 *     stripped by default, an `AuditLog` is always present and records the
-		 *     entity's *entire* life: each recognizer that found it, the fusion
-		 *     that joined them, any confidence calibration, and the redaction that hid it.
-		 *     Nothing is collapsed: every recognizer keeps its own recognition event with
-		 *     its location and score.
-		 *
-		 *     The events form a **directed acyclic graph**, not a flat list. A recognizer
-		 *     records an origin event (no parents); each later step links to the event it
-		 *     follows; and a fusion links to *several* parents at
-		 *     once: the heads of the trails it combines. This is the true shape of a
-		 *     deduplicated entity: two recognizers are siblings, then a fusion joins them.
-		 *     The events are stored in the order they were recorded, which is a
-		 *     topological order of the DAG (a parent is always recorded before its
-		 *     children).
-		 *
-		 *     Two chains ride the DAG's edges:
-		 *
-		 *     - a **confidence chain**, where each event's `confidence` is the entity's
-		 *       effective score after it; the score flowing *in* is its parents'
-		 *       confidence, so `final_confidence` and the full history are recoverable;
-		 *     - a **hash chain**, where each event's `hash` folds its payload together
-		 *       with its parents' hashes, so any edit, reorder, insertion, or deletion of
-		 *       an earlier event breaks every event downstream. `verify` walks the DAG
-		 *       and reports the first break.
+		 *     The events form a directed acyclic graph, stored in the order they were recorded (a parent always before its children). Each event's `confidence` is the entity's score after it, and each event's `hash` covers its payload and its parents' hashes, so altering an event breaks the hash of every event descended from it, and an event whose parents are missing or out of order fails verification.
 		 */
 		ImageAuditLog: components["schemas"]["ImageAuditEvent"][];
 		/**
 		 * @description One change to an analyzed document: an add, a retag, or a suppress.
 		 *
-		 *     `Add` carries no id because the entity does not exist yet; the
-		 *     engine mints one when the edit is applied, so a client cannot
-		 *     collide with a real detection or shadow an existing entity.
+		 *     An `add` carries no id because the entity does not
+		 *     exist yet; the engine mints one when the edit is applied, so a
+		 *     client cannot collide with a real detection or shadow an existing
+		 *     entity.
 		 */
 		ImageEdit:
 			| {
@@ -15238,26 +14833,9 @@ export interface components {
 					/** @description What the reviewer says this is. */
 					label: components["schemas"]["LabelRef"];
 					/**
-					 * @description Where it sits, in the coordinates of the part it joins.
+					 * @description Where it sits, in the coordinates of the part it joins: a span of UTF-8 byte offsets into the decoded text, a bounding box in an image, a time span in audio, a row and column in a table. A DOCX's `word/document.xml` text belongs to the document part itself, not to a nested one.
 					 *
-					 *     Each medium addresses its own way: text a span of UTF-8 byte
-					 *     offsets into the decoded stream, images a bounding box, audio a time
-					 *     span, tabular a row and column. A DOCX's
-					 *     `word/document.xml` text belongs to the document part
-					 *     itself, not to a nested one.
-					 *
-					 *     Text makes that a choice between two shapes. A caller with a
-					 *     decoded offset sends a `Detected` location, which always
-					 *     carries a span; one holding only raw file bytes or a
-					 *     rendered region — a reviewer selecting text in a PDF, say —
-					 *     sends a `Marked` one, which carries no span and is
-					 *     reverse-resolved by the engine. A location carrying neither a
-					 *     span nor an anchor is unrepresentable, so there is no
-					 *     names-nothing case to handle — a zero-length span is still a
-					 *     span, and still reports `is_empty`.
-					 *
-					 *     The other three media have no such choice: their
-					 *     coordinates are the only way in.
+					 *     Text takes one of two shapes, told apart by whether it carries a `span`. A caller with a decoded offset sends a `Detected` location (`kind` `inline`, `source` or `rendered`), which always carries a span. One holding only raw file bytes or a rendered region, such as a reviewer selecting text in a PDF, sends a `Marked` one (`kind` `source` with `refs`, or `rendered` with `page` and `rects`), which carries no span and is resolved by the engine. A zero-length span is still a span.
 					 */
 					location: components["schemas"]["ImageLocation"];
 					/**
@@ -15327,27 +14905,9 @@ export interface components {
 		/**
 		 * @description A detected piece of sensitive information, located in its modality.
 		 *
-		 *     Generic over the `Modality` `M`, which is what makes the model
-		 *     multimodal: a text pipeline yields `Entity<Text>`, an audio pipeline
-		 *     `Entity<Audio>`, and so on. The entity's location is the modality's
-		 *     `Location` type, `M::Location`.
+		 *     Everything an entity says is what its `audit` trail records: its label, location, and confidence, where it matched in the recognized text, its language and coreference cluster, whether detection dropped it or a reviewer suppressed it, and the operator picked and applied. An entity whose fields disagree with its trail is refused when read back.
 		 *
-		 *     # The entity is its trail
-		 *
-		 *     Everything an entity says is what its `audit` trail records, read along
-		 *     the trail's line from its origin to its tip: its label,
-		 *     location, and confidence, where it matched in the recognized text, its
-		 *     language and coreference cluster, whether detection dropped it or a
-		 *     reviewer suppressed it, and the operator picked and applied. The fields are that reading, kept as it
-		 *     changes: an entity changes only by recording an event, and an entity read
-		 *     back whose fields disagree with its trail is refused.
-		 *
-		 *     A recognizer emits an entity started by a single recognition
-		 *     `AuditEvent` (its own finding). When several recognizers find the same
-		 *     thing, a fusion step (in `elide-detection`) combines their entities into
-		 *     one: the survivor's `location` and `confidence` are the *fused*
-		 *     values, and every contributing recognition event, plus a fusion event, is
-		 *     retained in its audit trail.
+		 *     When several recognizers find the same thing, their findings are fused into one entity: its `location` and `confidence` are the fused values, and every contributing recognition event, plus a fusion event, stays in its trail.
 		 */
 		ImageEntity: {
 			audit: components["schemas"]["ImageAuditLog"];
@@ -15364,30 +14924,16 @@ export interface components {
 			coref?: components["schemas"]["EntityCoRef"];
 			/** Format: uuid */
 			id: string;
-			/**
-			 * @description What kind of sensitive information this is (resolved via a
-			 *     `LabelCatalog`).
-			 */
+			/** @description What kind of sensitive information this is, by label id. */
 			label: components["schemas"]["LabelRef"];
-			/**
-			 * @description The language of this entity's surrounding text, when a recognizer
-			 *     resolved one. `None` when unknown or language-agnostic.
-			 */
+			/** @description The language of the entity's surrounding text, when a recognizer resolved one. Absent or `null` when unknown or language-agnostic. */
 			language?: string;
 			/**
 			 * @description Location of the entity within the medium (fused, if it came from more
 			 *     than one detection).
 			 */
 			location: components["schemas"]["ImageLocation"];
-			/**
-			 * @description Byte range of the match in the *recognized text* it was found in (the
-			 *     OCR layout text, the audio transcript, or the text payload itself),
-			 *     the stable key back into that enrichment artifact, where the rich
-			 *     context lives (which OCR block, which speaker) that the geometric
-			 *     location cannot hold. `None` for entities not found via text
-			 *     recognition (e.g. a VLM box). An audit key, not a coordinate:
-			 *     redaction uses the location; an audit uses this with the artifact.
-			 */
+			/** @description Byte range of the match in the recognized text it was found in (the OCR layout text, the audio transcript, or the text itself): the key into that enrichment artifact, which holds context the location cannot (which OCR block, which speaker). Absent or `null` for an entity not found in text, such as a vision model's box. An audit key, not a coordinate: redaction uses the location. */
 			recognized_range?: components["schemas"]["Range_of_uint"];
 		};
 		/**
@@ -15398,14 +14944,14 @@ export interface components {
 		 *     `location`, with its kind in `content`, by the stream that decoded it.
 		 *
 		 *     Distinct from `Pattern`/`Model` because a flagged item is not *matched*
-		 *     out of free content: the format names it, and it is simply present. There
-		 *     is nothing probabilistic to weigh, so the entity carries it as its own event
+		 *     out of free content: the format names it, and it is simply present. There is
+		 *     nothing probabilistic to weigh, so the entity carries it as its own event
 		 *     kind rather than pretending a pattern fired.
 		 */
 		ImageFlagged: {
 			/**
-			 * @description The kind of hidden content the item is, whose
-			 *     `Disposition` flagged it.
+			 * @description The kind of hidden content the item is, whose `Disposition` flagged
+			 *     it.
 			 */
 			content: components["schemas"]["HiddenContentKind"];
 			/** @description The stream that flagged the item, named after its format. */
@@ -15458,14 +15004,7 @@ export interface components {
 			/** @description Where it sits. */
 			location: components["schemas"]["ImageLocation"];
 		};
-		/**
-		 * @description A region of an image: a bounding box, optionally a tighter polygon.
-		 *
-		 *     An axis-aligned `BoundingBox` in pixel coordinates locates the
-		 *     region; an optional `Polygon` captures a rotated or quadrilateral
-		 *     shape when the source produced one (OCR engines that emit 4-point
-		 *     polygons), and an optional page number addresses multi-page documents.
-		 */
+		/** @description A region of an image: a bounding box in pixel coordinates, optionally a tighter polygon for a rotated or quadrilateral shape (as OCR engines emit), and optionally a page number for multi-page documents. */
 		ImageLocation: {
 			/** @description Axis-aligned bounding box of the region, in pixel coordinates. */
 			bounding_box: components["schemas"]["BoundingBoxF64"];
@@ -15488,17 +15027,13 @@ export interface components {
 		 *     supplied).
 		 */
 		ImageManual: {
-			/**
-			 * @description The reviewer's rationale, when supplied (e.g. a freeform
-			 *     `"false positive"`, or a cited authority). `None` for an unexplained
-			 *     override.
-			 */
+			/** @description The reviewer's rationale, when supplied (a freeform `"false positive"`, or a cited authority). Absent or `null` for an unexplained decision. */
 			attribution?: components["schemas"]["Attribution"];
 			/** @description The reviewer who made the decision. */
 			by: string;
 			/**
-			 * @description Where the decision applies, in modality-native coordinates: the
-			 *     entity's location after a relocation, or the region a verdict covered.
+			 * @description Where the decision applies, in modality-native coordinates: the entity's
+			 *     location after a relocation, or the region a verdict covered.
 			 */
 			location: components["schemas"]["ImageLocation"];
 		} & (
@@ -15535,12 +15070,7 @@ export interface components {
 			location: components["schemas"]["ImageLocation"];
 			/** @description Model metadata (name, version). */
 			model: components["schemas"]["ModelId"];
-			/**
-			 * @description Where the recognizer matched in the text it read (the OCR layout
-			 *     text, the audio transcript, or the text payload itself): the key back
-			 *     into that enrichment artifact. `None` when it did not match text, as a
-			 *     vision model drawing a box does not.
-			 */
+			/** @description Where the recognizer matched in the text it read (the OCR layout text, the audio transcript, or the text itself), the key into that enrichment artifact. Absent or `null` when it did not match text, as a vision model drawing a box does not. */
 			recognized_range?: components["schemas"]["Range_of_uint"];
 			/** @description The recognizer that asked the model. */
 			recognizer: components["schemas"]["ComponentId"];
@@ -15557,12 +15087,7 @@ export interface components {
 			label: components["schemas"]["LabelRef"];
 			/** @description Where the recognizer matched. */
 			location: components["schemas"]["ImageLocation"];
-			/**
-			 * @description Where the recognizer matched in the text it read (the OCR layout
-			 *     text, the audio transcript, or the text payload itself): the key back
-			 *     into that enrichment artifact. `None` when it did not match text, as a
-			 *     vision model drawing a box does not.
-			 */
+			/** @description Where the recognizer matched in the text it read (the OCR layout text, the audio transcript, or the text itself), the key into that enrichment artifact. Absent or `null` when it did not match text, as a vision model drawing a box does not. */
 			recognized_range?: components["schemas"]["Range_of_uint"];
 			/** @description The recognizer that matched. */
 			recognizer: components["schemas"]["ComponentId"];
@@ -15570,18 +15095,9 @@ export interface components {
 			rule: components["schemas"]["PatternRule"];
 		};
 		/**
-		 * @description The redaction *execution*: the entity was hidden as a `Selected` event
-		 *     decided.
+		 * @description The redaction as executed: how much what the operator wrote leaks, and where it wrote.
 		 *
-		 *     It records how much what the operator wrote leaks, and where it wrote.
-		 *
-		 *     It names that selection event by its hash, so which operator ran and why
-		 *     are read from the decision itself, see `AuditLog::applied_selection`. Its
-		 *     own leak profile is the treatment that ran, which can leak less than the
-		 *     decision's when the operator has a fallback. `AuditLog::verify` checks the link names
-		 *     an earlier selection event on the same trail. `location` is where the
-		 *     operator wrote: the entity's location, with a mark resolved to the span it
-		 *     covers.
+		 *     It names the selection event it carried out by that event's hash, so which operator ran and why are read from the selection. Its leak profile is the treatment that ran, which can leak less than the selection's when the operator fell back. `location` is where the operator wrote: the entity's location, with a mark resolved to the span it covers.
 		 */
 		ImageRedacted: {
 			/** @description How much what the operator wrote leaks about the original. */
@@ -15591,7 +15107,7 @@ export interface components {
 			/** @description The hash of the `Selected` event this redaction applied. */
 			selection: components["schemas"]["AuditHash"];
 		};
-		/** @description Operator spec a `redact` image rule carries. */
+		/** @description Operator spec a rule's `action` carries for an image entity. */
 		ImageRedaction:
 			| {
 					/**
@@ -15636,20 +15152,11 @@ export interface components {
 			  };
 		/** @description A context keyword near the entity lifted its confidence. */
 		ImageRefined: {
-			/**
-			 * @description The located `Hint` the keyword fired from, when the match came from an
-			 *     out-of-band hint (a column header, a key) rather than the in-text word
-			 *     window. `None` for an in-text-window match.
-			 */
+			/** @description The located hint the keyword fired from, when the match came from an out-of-band hint (a column header, a key) rather than the words around the entity. Absent or `null` for an in-text match. */
 			hint?: components["schemas"]["ImageHint"];
 			/** @description Keyword that fired the boost. */
 			keyword: string;
-			/**
-			 * @description Where the boosting keyword sits in the medium. For a hint match this
-			 *     mirrors the hint's own location; for an in-text-window match it is the
-			 *     keyword resolved through the modality's `locate`. `None` when the
-			 *     keyword's stream range could not be placed.
-			 */
+			/** @description Where the boosting keyword sits in the medium. For a hint match this is the hint's own location. Absent or `null` when the keyword could not be placed. */
 			location?: components["schemas"]["ImageLocation"];
 			/** @description The recognizer whose context keyword fired. */
 			recognizer: components["schemas"]["ComponentId"];
@@ -15763,38 +15270,7 @@ export interface components {
 		/**
 		 * @description A kind of sensitive information: its id, names, category, and tags.
 		 *
-		 *     A stable `id`, per-language `LabelLocale`s, an optional `category`,
-		 *     and zero or more tags.
-		 *
-		 *     # Identity
-		 *
-		 *     Labels are identified by `id`, a stable lowercase `snake_case`
-		 *     string (`"phone_number"`), never localized, and the catalog key that a
-		 *     `LabelRef` resolves through. Selectors match by id. Derived equality
-		 *     is *structural*: two labels with the same id but different
-		 *     localizations or tags are not `==`; compare `id` for identity.
-		 *
-		 *     # Localization
-		 *
-		 *     The display name and description are localized per `LanguageTag`.
-		 *     English (`"en"`) is required at construction and is the fallback when a
-		 *     requested locale is absent, so `localization` always returns some
-		 *     text, NER and LLM read the analysis language's name and description to
-		 *     prompt the model, keyed by the stable id.
-		 *
-		 *     # Category and tags
-		 *
-		 *     `category` is the single coarse group a label belongs to (`financial`,
-		 *     `health`, `identity`, …), for organizing detected entities by kind: a
-		 *     consumer groups a redaction audit into sections by it. It is an open,
-		 *     lowercase `snake_case` id, so a custom label can define its own. Built-in
-		 *     labels ship with one; a custom label has none unless set.
-		 *
-		 *     `tags` is a free-form list of *cross-cutting* markers a policy selector
-		 *     matches against, sensitivity flags a label may carry several of (`pii`,
-		 *     `phi`, `pci`, `sad`, `secret`). Distinct from the category: a label has at
-		 *     most one category but any number of tags. Custom labels can ship with zero
-		 *     of either.
+		 *     A label is identified by its `id`, a stable lowercase string (`"phone_number"`), never localized; selectors match by id. Its display name and description are given per language tag, and English (`"en"`) is the fallback when a requested language is absent. `category` is the one coarse group a label belongs to (`"financial"`, `"health"`, `"identity"`), and `tags` are free-form cross-cutting markers a policy can select on (`"pii"`, `"phi"`, `"pci"`).
 		 */
 		Label: {
 			category?: string;
@@ -15802,26 +15278,11 @@ export interface components {
 			localizations: components["schemas"]["LocalizedText"];
 			tags: string[];
 		};
-		/**
-		 * @description A registry of `Label`s keyed by id: the entity types a call detects.
-		 *
-		 *     Holds the authoritative definitions (localized names + descriptions)
-		 *     for a run, and iterates them in id order, so a prompt or request built
-		 *     from it is the same on every run.
-		 *     A `LabelRef` carried on a detection or entity is resolved back to
-		 *     its full `Label` with `get`.
-		 */
+		/** @description A set of labels, keyed by id. */
 		LabelCatalog: {
 			[key: string]: components["schemas"]["Label"];
 		};
-		/**
-		 * @description One entry inside a `RuleDispatch::Table`: a label and its
-		 *     per-modality operators.
-		 *
-		 *     Kept as a named struct rather than a `(LabelRef, ModalityRedactions)`
-		 *     tuple so the wire JSON reads `{"label": "email", "action": {…}}`
-		 *     instead of a positional pair.
-		 */
+		/** @description One entry of a `table` dispatch: a label and its per-modality operators. */
 		LabelEntry: {
 			/** @description Per-modality operators to run for matching entities. */
 			action: components["schemas"]["ModalityRedactions"];
@@ -15829,21 +15290,12 @@ export interface components {
 			label: components["schemas"]["LabelRef"];
 		};
 		/**
-		 * @description A label's human-facing text in one language: a display name and description.
+		 * @description A label's text in one language: a display name, and optionally a fuller description.
 		 *
-		 *     The description is optional and fuller than the name.
-		 *
-		 *     The `name` is a short, natural-language phrase (`"phone number"`), the
-		 *     label a zero-shot NER model like GLiNER matches on, and the primary
-		 *     text an LLM prompt shows. The `description` is optional extra guidance
-		 *     for backends that consume it (GLiNER-2.0's bi-encoder, an LLM); leave
-		 *     it `None` when the name alone is clear.
+		 *     The `name` is a short phrase (`"phone number"`), what a zero-shot NER model matches on and an LLM prompt shows. The `description` is extra guidance for backends that use it; leave it out when the name is clear.
 		 */
 		LabelLocale: {
-			/**
-			 * @description Optional fuller description, for description-capable backends
-			 *     (GLiNER-2.0, LLM). `None` when the name suffices.
-			 */
+			/** @description Optional fuller description, for backends that use one (GLiNER-2.0, an LLM). Absent or `null` when the name suffices. */
 			description?: string;
 			/**
 			 * @description Short natural-language display name (e.g. `"phone number"`). What a
@@ -15851,16 +15303,7 @@ export interface components {
 			 */
 			name: string;
 		};
-		/**
-		 * @description A lightweight reference to a `Label` by id, resolved through a catalog.
-		 *
-		 *     This is what detections and entities hold: cloning is cheap (short
-		 *     ids inline into the `HipStr`), and the full `Label`, with its
-		 *     localized names and descriptions, is resolved on demand from a
-		 *     `LabelCatalog`.
-		 *
-		 *     Ordered by id, and displayed as its id.
-		 */
+		/** @description A reference to a label by its id. */
 		LabelRef: string;
 		/**
 		 * @description A named set of labels a `Policy` detects and its rules can target
@@ -15901,7 +15344,7 @@ export interface components {
 			 */
 			labels: components["schemas"]["LabelRef"][];
 			/**
-			 * @description Stable name a `Predicate::LabelInScope` references.
+			 * @description Stable name a `label_in_scope` predicate references.
 			 *
 			 *     Free-form; a policy layer picks the vocabulary. Recommend
 			 *     snake_case identifiers (`hipaa_safe_harbor`,
@@ -15910,28 +15353,12 @@ export interface components {
 			name: string;
 		};
 		/**
-		 * @description A well-formed BCP 47 language tag, such as `en`, `en-US`, or
-		 *     `zh-Hant-HK`.
+		 * @description A well-formed BCP 47 language tag, such as `en`, `en-US`, or `zh-Hant-HK`. A malformed tag is refused.
 		 *
-		 *     Wraps `oxilangtag::LanguageTag` over a `HipStr` backing store, so
-		 *     short tags (the overwhelming common case) stay inline without a heap
-		 *     allocation. Parsing validates the tag's structure up front, and
-		 *     deserializing parses the same way; the newtype therefore guarantees that
-		 *     any `LanguageTag` value in the model is syntactically valid.
-		 *
-		 *     Used to record the language a recognizer is scoped to, or the
-		 *     detected language of a span of content.
+		 *     Records the language a recognizer is scoped to, or the detected language of a span of content.
 		 */
 		LanguageTag: string;
-		/**
-		 * @description An image's recognized text, laid out in space as located regions.
-		 *
-		 *     A flat, ordered list of `LayoutRegion`s (the recognized text runs in
-		 *     reading order). The flat `text`, the regions joined by a space, is what a
-		 *     recognizer inspects; `resolve` maps a byte range of that text back to the
-		 *     `ImageLocation` it occupies, using the regions' boxes. Empty when the
-		 *     backend recognized nothing.
-		 */
+		/** @description The text an OCR engine read from an image: its regions in reading order, and their text joined by a space, which is what recognizers read. */
 		Layout: {
 			/** @description Regions in reading order. */
 			regions: components["schemas"]["LayoutRegion"][];
@@ -15957,15 +15384,9 @@ export interface components {
 			text: string;
 		};
 		/**
-		 * @description What a redacted output leaks about the original it replaced.
+		 * @description What a redacted output leaks about the value it replaced: its content, or its extent. Where the value sat is not counted, since every treatment keeps its surroundings.
 		 *
-		 *     It measures what survives of the value itself: its content, or its
-		 *     extent. Where the value sat (which sentence, cell, or second of audio) is
-		 *     not counted, since every treatment keeps its surroundings.
-		 *
-		 *     Variants are ordered from most-leaky to least-leaky, so `Exposed <
-		 *     Recoverable < Partial < Irrecoverable`. Surfaced through
-		 *     `Operator::leak_profile` for policy authoring and audit reporting.
+		 *     From most to least leaky: `exposed`, `recoverable`, `partial`, `irrecoverable`.
 		 */
 		LeakProfile: "exposed" | "recoverable" | "partial" | "irrecoverable";
 		/** @description Query parameters for listing documents. */
@@ -16037,23 +15458,9 @@ export interface components {
 					provider: "anthropic";
 			  } & components["schemas"]["AuthenticatedProvider"]);
 		/**
-		 * @description A value localized per `LanguageTag`, with an English-first fallback.
+		 * @description Text given per language: a map from language tag to its text, sorted by tag.
 		 *
-		 *     The reusable mechanism behind any text that varies by language: a
-		 *     `Label`'s display name and description, a redaction operator's bucket
-		 *     label, and so on. English (`"en"`) is the conventional anchor,
-		 *     constructors seed it, and `resolve` falls back to it (then to any
-		 *     entry) when a requested locale is absent, so a caller that supplied
-		 *     English always gets *some* value.
-		 *
-		 *     Generic over the stored value `T`, so it carries a bare `HipStr`
-		 *     (a bucket label) or a richer struct (a label's name-plus-description)
-		 *     equally. It is a thin wrapper over a `HashMap<LanguageTag, T>`; the
-		 *     added value is the fallback policy in `resolve`, kept in one place
-		 *     rather than reimplemented at each use site.
-		 *
-		 *     Serialized as a map from tag to text, sorted by tag, so the same value
-		 *     always writes the same bytes and a digest over it holds.
+		 *     Used for any text that varies by language, such as a label's display name or an operator's bucket label. English (`"en"`) is the fallback: when a requested language is absent, English is used, then any entry.
 		 */
 		LocalizedText: {
 			[key: string]: components["schemas"]["LabelLocale"];
@@ -16070,12 +15477,7 @@ export interface components {
 			 */
 			rememberMe?: boolean;
 		};
-		/**
-		 * @description A reviewer's mark with no decoded span, anchored to the whole location.
-		 *
-		 *     A mark on plain text gives a byte range, so it is a `Detected::Inline`,
-		 *     not a `Marked`; hence no inline variant here.
-		 */
+		/** @description A reviewer's mark with no decoded span, anchored to the whole location. A mark on plain text gives a byte range, so it is a detected `inline` location instead. */
 		Marked:
 			| {
 					/** @constant */
@@ -16094,19 +15496,12 @@ export interface components {
 					/** @description The regions in page-normalized coordinates. Non-empty. */
 					rects: components["schemas"]["UnitBoundingBox"][];
 			  };
-		/**
-		 * @description What a `CustomMatcher` scans for: a regular expression or a list
-		 *     of terms.
-		 *
-		 *     An enum rather than two optional fields, so "neither supplied"
-		 *     cannot be expressed: a matcher that matches nothing would be
-		 *     accepted, scoped, and silently never fire.
-		 */
+		/** @description What a custom matcher scans for: a regular expression or a list of terms. Exactly one of the two. */
 		MatchOn:
 			| {
 					/** @constant */
 					kind: "pattern";
-					/** @description The expression, in `regex` crate syntax. */
+					/** @description The expression, in RE2-style syntax: no lookaround and no backreferences. */
 					pattern: string;
 			  }
 			| {
@@ -16148,40 +15543,21 @@ export interface components {
 			coref?: components["schemas"]["EntityCoRef"];
 			/** @description The language of the entity's surrounding text. */
 			language?: string;
-			/**
-			 * @description The entity's location in another coordinate space for the same
-			 *     content.
-			 */
+			/** @description The entity's location in another coordinate space for the same content. */
 			location?: components["schemas"]["MetadataLocation"];
 			/**
 			 * @description The byte range of the match in the text it was recognized in, shifted
-			 *     into another coordinate space for that text: a window's finding
-			 *     placed in the full text.
+			 *     into another coordinate space for that text: a window's finding placed
+			 *     in the full text.
 			 */
 			recognized_range?: components["schemas"]["Range_of_uint"];
 		};
 		/**
-		 * @description One node of an entity's audit DAG: something that happened to the entity.
+		 * @description One event in an entity's audit trail: something that happened to it.
 		 *
-		 *     It records the effect on confidence and its tamper-evident links.
+		 *     The trail records each recognizer that found the entity, the fusion that joined them, any score calibration, and the redaction that hid it. `kind` carries the event's own detail and why it happened.
 		 *
-		 *     Events are recorded on an entity's `AuditLog`, forming the full audit
-		 *     trail of its life: each recognizer that found it, the fusion that
-		 *     joined them, any score calibration, and the redaction that hid it. The
-		 *     uniform spine (resulting score, when) is the same for every event; the
-		 *     `kind` carries the event-specific detail, who acted (read whatever the
-		 *     kind with `actor`), *and* the explanation of why the event happened.
-		 *
-		 *     Each event links to its `parents` by their `hash`: an origin event (a
-		 *     recognition or a reviewer's inclusion) has no parents, a normal step has
-		 *     one, and a fusion has several. Its own
-		 *     `hash` folds the payload together with the parents' hashes, so altering
-		 *     any event breaks every event downstream of it: `AuditLog::verify` walks
-		 *     the DAG and reports the first break.
-		 *
-		 *     `entity.confidence` always equals the `confidence` of the most recent
-		 *     event. The confidence *flowing in* is not stored: it is the parents'
-		 *     `confidence`, recovered from the DAG.
+		 *     Events form a directed acyclic graph. Each event names the events it follows in `parents` (none for an origin event, several for a fusion), and its `hash` covers its payload and its parents' hashes, so altering an event breaks the hash of every event descended from it. `confidence` is the entity's score after this event; the entity's own confidence is that of its latest event.
 		 */
 		MetadataAuditEvent: {
 			/**
@@ -16189,55 +15565,22 @@ export interface components {
 			 *     has happened.
 			 */
 			confidence: components["schemas"]["Confidence"];
-			/**
-			 * @description This event's hash, over its payload and its parents' hashes. Assigned by
-			 *     `AuditLog` when the event is recorded; read it through
-			 *     `hash`. Recomputing it is how the DAG is verified.
-			 *
-			 *     Not publicly settable: only `AuditLog` assigns it, so a caller cannot
-			 *     forge a self-consistent event outside the recording path.
-			 */
+			/** @description This event's hash, over its payload and its parents' hashes, in lowercase hex. Set when the event is recorded; recomputing it verifies the trail. */
 			hash: components["schemas"]["AuditHash"];
 			/**
 			 * @description Kind of event, with its event-specific detail, who acted, and its
 			 *     rationale.
 			 */
 			kind: components["schemas"]["MetadataAuditKind"];
-			/**
-			 * @description The events this one follows, by their hash. Empty for an origin event, one
-			 *     entry for a normal step, several for a fusion. Assigned by `AuditLog`
-			 *     when the event is recorded; read it through `parents`.
-			 *
-			 *     Not publicly settable: the links are the tamper-evident structure, so
-			 *     only `AuditLog::record` / `AuditLog::record_fusion` assign them.
-			 */
+			/** @description The hashes of the events this one follows: none for an origin event, one for a normal step, several for a fusion. Set when the event is recorded. */
 			parents: components["schemas"]["AuditHash"][];
 			/** @description When the event happened (UTC). */
 			timestamp: string;
 		};
 		/**
-		 * @description What kind of `AuditEvent` happened, with its event-specific detail.
+		 * @description What kind of event happened, tagged by `kind`, with its own detail.
 		 *
-		 *     It also carries the rationale for why it happened.
-		 *
-		 *     A thin tagged union: each variant wraps one payload struct (e.g.
-		 *     `Redacted`, `Selected`, `Manual`) that owns that kind's fields, its
-		 *     docs, and how it folds into the audit hash. Match on a variant to reach its
-		 *     payload:
-		 *
-		 *     ```
-		 *     # use elide_core::audit::AuditKind;
-		 *     # use elide_core::modality::text::Text;
-		 *     # fn show(kind: &AuditKind<Text>) {
-		 *     if let AuditKind::Redacted(redaction) = kind {
-		 *         let _ = &redaction.selection;
-		 *     }
-		 *     # }
-		 *     ```
-		 *
-		 *     `#[non_exhaustive]`: new event kinds can be added compatibly. The
-		 *     recognition kinds (`Pattern`, `Model`) carry the matched `Location`;
-		 *     the rest carry their own data.
+		 *     The recognition kinds, `pattern` and `model`, carry the matched location; the others carry their own data. New kinds may be added.
 		 */
 		MetadataAuditKind:
 			| {
@@ -16311,61 +15654,19 @@ export interface components {
 					kind: "annotated";
 			  };
 		/**
-		 * @description An `Entity`'s full audit trail, as a tamper-evident DAG of events.
+		 * @description An entity's full audit trail: every event in its life, as a tamper-evident graph.
 		 *
-		 *     It holds every `AuditEvent` in the entity's life.
+		 *     It records each recognizer that found the entity, the fusion that joined them, any confidence calibration, and the redaction that hid it. Nothing is collapsed: every recognizer keeps its own event with its location and score.
 		 *
-		 *     Where Presidio keeps a shallow, optional, per-stage explanation that is
-		 *     stripped by default, an `AuditLog` is always present and records the
-		 *     entity's *entire* life: each recognizer that found it, the fusion
-		 *     that joined them, any confidence calibration, and the redaction that hid it.
-		 *     Nothing is collapsed: every recognizer keeps its own recognition event with
-		 *     its location and score.
-		 *
-		 *     The events form a **directed acyclic graph**, not a flat list. A recognizer
-		 *     records an origin event (no parents); each later step links to the event it
-		 *     follows; and a fusion links to *several* parents at
-		 *     once: the heads of the trails it combines. This is the true shape of a
-		 *     deduplicated entity: two recognizers are siblings, then a fusion joins them.
-		 *     The events are stored in the order they were recorded, which is a
-		 *     topological order of the DAG (a parent is always recorded before its
-		 *     children).
-		 *
-		 *     Two chains ride the DAG's edges:
-		 *
-		 *     - a **confidence chain**, where each event's `confidence` is the entity's
-		 *       effective score after it; the score flowing *in* is its parents'
-		 *       confidence, so `final_confidence` and the full history are recoverable;
-		 *     - a **hash chain**, where each event's `hash` folds its payload together
-		 *       with its parents' hashes, so any edit, reorder, insertion, or deletion of
-		 *       an earlier event breaks every event downstream. `verify` walks the DAG
-		 *       and reports the first break.
+		 *     The events form a directed acyclic graph, stored in the order they were recorded (a parent always before its children). Each event's `confidence` is the entity's score after it, and each event's `hash` covers its payload and its parents' hashes, so altering an event breaks the hash of every event descended from it, and an event whose parents are missing or out of order fails verification.
 		 */
 		MetadataAuditLog: components["schemas"]["MetadataAuditEvent"][];
 		/**
 		 * @description A detected piece of sensitive information, located in its modality.
 		 *
-		 *     Generic over the `Modality` `M`, which is what makes the model
-		 *     multimodal: a text pipeline yields `Entity<Text>`, an audio pipeline
-		 *     `Entity<Audio>`, and so on. The entity's location is the modality's
-		 *     `Location` type, `M::Location`.
+		 *     Everything an entity says is what its `audit` trail records: its label, location, and confidence, where it matched in the recognized text, its language and coreference cluster, whether detection dropped it or a reviewer suppressed it, and the operator picked and applied. An entity whose fields disagree with its trail is refused when read back.
 		 *
-		 *     # The entity is its trail
-		 *
-		 *     Everything an entity says is what its `audit` trail records, read along
-		 *     the trail's line from its origin to its tip: its label,
-		 *     location, and confidence, where it matched in the recognized text, its
-		 *     language and coreference cluster, whether detection dropped it or a
-		 *     reviewer suppressed it, and the operator picked and applied. The fields are that reading, kept as it
-		 *     changes: an entity changes only by recording an event, and an entity read
-		 *     back whose fields disagree with its trail is refused.
-		 *
-		 *     A recognizer emits an entity started by a single recognition
-		 *     `AuditEvent` (its own finding). When several recognizers find the same
-		 *     thing, a fusion step (in `elide-detection`) combines their entities into
-		 *     one: the survivor's `location` and `confidence` are the *fused*
-		 *     values, and every contributing recognition event, plus a fusion event, is
-		 *     retained in its audit trail.
+		 *     When several recognizers find the same thing, their findings are fused into one entity: its `location` and `confidence` are the fused values, and every contributing recognition event, plus a fusion event, stays in its trail.
 		 */
 		MetadataEntity: {
 			audit: components["schemas"]["MetadataAuditLog"];
@@ -16382,30 +15683,16 @@ export interface components {
 			coref?: components["schemas"]["EntityCoRef"];
 			/** Format: uuid */
 			id: string;
-			/**
-			 * @description What kind of sensitive information this is (resolved via a
-			 *     `LabelCatalog`).
-			 */
+			/** @description What kind of sensitive information this is, by label id. */
 			label: components["schemas"]["LabelRef"];
-			/**
-			 * @description The language of this entity's surrounding text, when a recognizer
-			 *     resolved one. `None` when unknown or language-agnostic.
-			 */
+			/** @description The language of the entity's surrounding text, when a recognizer resolved one. Absent or `null` when unknown or language-agnostic. */
 			language?: string;
 			/**
 			 * @description Location of the entity within the medium (fused, if it came from more
 			 *     than one detection).
 			 */
 			location: components["schemas"]["MetadataLocation"];
-			/**
-			 * @description Byte range of the match in the *recognized text* it was found in (the
-			 *     OCR layout text, the audio transcript, or the text payload itself),
-			 *     the stable key back into that enrichment artifact, where the rich
-			 *     context lives (which OCR block, which speaker) that the geometric
-			 *     location cannot hold. `None` for entities not found via text
-			 *     recognition (e.g. a VLM box). An audit key, not a coordinate:
-			 *     redaction uses the location; an audit uses this with the artifact.
-			 */
+			/** @description Byte range of the match in the recognized text it was found in (the OCR layout text, the audio transcript, or the text itself): the key into that enrichment artifact, which holds context the location cannot (which OCR block, which speaker). Absent or `null` for an entity not found in text, such as a vision model's box. An audit key, not a coordinate: redaction uses the location. */
 			recognized_range?: components["schemas"]["Range_of_uint"];
 		};
 		/**
@@ -16416,14 +15703,14 @@ export interface components {
 		 *     `location`, with its kind in `content`, by the stream that decoded it.
 		 *
 		 *     Distinct from `Pattern`/`Model` because a flagged item is not *matched*
-		 *     out of free content: the format names it, and it is simply present. There
-		 *     is nothing probabilistic to weigh, so the entity carries it as its own event
+		 *     out of free content: the format names it, and it is simply present. There is
+		 *     nothing probabilistic to weigh, so the entity carries it as its own event
 		 *     kind rather than pretending a pattern fired.
 		 */
 		MetadataFlagged: {
 			/**
-			 * @description The kind of hidden content the item is, whose
-			 *     `Disposition` flagged it.
+			 * @description The kind of hidden content the item is, whose `Disposition` flagged
+			 *     it.
 			 */
 			content: components["schemas"]["HiddenContentKind"];
 			/** @description The stream that flagged the item, named after its format. */
@@ -16482,10 +15769,10 @@ export interface components {
 		 *     The byte range narrows to part of the field's value.
 		 *
 		 *     The owning stream already says *which* scheme the field belongs to, so the
-		 *     location only needs the field's `key` within it
-		 *     (`"GPSLatitude"`, `"modified"`). Without a `span` it is the
-		 *     whole field, what a format's label flags; with one it is that part of the
-		 *     value, what a recognizer found inside a free-text field.
+		 *     location only needs the field's `key` within it (`"GPSLatitude"`,
+		 *     `"modified"`). Without a `span` it is the whole field, what a format's
+		 *     label flags; with one it is that part of the value, what a recognizer found
+		 *     inside a free-text field.
 		 *
 		 *     Overlap and ordering treat the key and the span as coordinates, the way a
 		 *     tabular location treats its cell and span.
@@ -16507,17 +15794,13 @@ export interface components {
 		 *     supplied).
 		 */
 		MetadataManual: {
-			/**
-			 * @description The reviewer's rationale, when supplied (e.g. a freeform
-			 *     `"false positive"`, or a cited authority). `None` for an unexplained
-			 *     override.
-			 */
+			/** @description The reviewer's rationale, when supplied (a freeform `"false positive"`, or a cited authority). Absent or `null` for an unexplained decision. */
 			attribution?: components["schemas"]["Attribution"];
 			/** @description The reviewer who made the decision. */
 			by: string;
 			/**
-			 * @description Where the decision applies, in modality-native coordinates: the
-			 *     entity's location after a relocation, or the region a verdict covered.
+			 * @description Where the decision applies, in modality-native coordinates: the entity's
+			 *     location after a relocation, or the region a verdict covered.
 			 */
 			location: components["schemas"]["MetadataLocation"];
 		} & (
@@ -16554,12 +15837,7 @@ export interface components {
 			location: components["schemas"]["MetadataLocation"];
 			/** @description Model metadata (name, version). */
 			model: components["schemas"]["ModelId"];
-			/**
-			 * @description Where the recognizer matched in the text it read (the OCR layout
-			 *     text, the audio transcript, or the text payload itself): the key back
-			 *     into that enrichment artifact. `None` when it did not match text, as a
-			 *     vision model drawing a box does not.
-			 */
+			/** @description Where the recognizer matched in the text it read (the OCR layout text, the audio transcript, or the text itself), the key into that enrichment artifact. Absent or `null` when it did not match text, as a vision model drawing a box does not. */
 			recognized_range?: components["schemas"]["Range_of_uint"];
 			/** @description The recognizer that asked the model. */
 			recognizer: components["schemas"]["ComponentId"];
@@ -16576,12 +15854,7 @@ export interface components {
 			label: components["schemas"]["LabelRef"];
 			/** @description Where the recognizer matched. */
 			location: components["schemas"]["MetadataLocation"];
-			/**
-			 * @description Where the recognizer matched in the text it read (the OCR layout
-			 *     text, the audio transcript, or the text payload itself): the key back
-			 *     into that enrichment artifact. `None` when it did not match text, as a
-			 *     vision model drawing a box does not.
-			 */
+			/** @description Where the recognizer matched in the text it read (the OCR layout text, the audio transcript, or the text itself), the key into that enrichment artifact. Absent or `null` when it did not match text, as a vision model drawing a box does not. */
 			recognized_range?: components["schemas"]["Range_of_uint"];
 			/** @description The recognizer that matched. */
 			recognizer: components["schemas"]["ComponentId"];
@@ -16589,18 +15862,9 @@ export interface components {
 			rule: components["schemas"]["PatternRule"];
 		};
 		/**
-		 * @description The redaction *execution*: the entity was hidden as a `Selected` event
-		 *     decided.
+		 * @description The redaction as executed: how much what the operator wrote leaks, and where it wrote.
 		 *
-		 *     It records how much what the operator wrote leaks, and where it wrote.
-		 *
-		 *     It names that selection event by its hash, so which operator ran and why
-		 *     are read from the decision itself, see `AuditLog::applied_selection`. Its
-		 *     own leak profile is the treatment that ran, which can leak less than the
-		 *     decision's when the operator has a fallback. `AuditLog::verify` checks the link names
-		 *     an earlier selection event on the same trail. `location` is where the
-		 *     operator wrote: the entity's location, with a mark resolved to the span it
-		 *     covers.
+		 *     It names the selection event it carried out by that event's hash, so which operator ran and why are read from the selection. Its leak profile is the treatment that ran, which can leak less than the selection's when the operator fell back. `location` is where the operator wrote: the entity's location, with a mark resolved to the span it covers.
 		 */
 		MetadataRedacted: {
 			/** @description How much what the operator wrote leaks about the original. */
@@ -16612,20 +15876,11 @@ export interface components {
 		};
 		/** @description A context keyword near the entity lifted its confidence. */
 		MetadataRefined: {
-			/**
-			 * @description The located `Hint` the keyword fired from, when the match came from an
-			 *     out-of-band hint (a column header, a key) rather than the in-text word
-			 *     window. `None` for an in-text-window match.
-			 */
+			/** @description The located hint the keyword fired from, when the match came from an out-of-band hint (a column header, a key) rather than the words around the entity. Absent or `null` for an in-text match. */
 			hint?: components["schemas"]["MetadataHint"];
 			/** @description Keyword that fired the boost. */
 			keyword: string;
-			/**
-			 * @description Where the boosting keyword sits in the medium. For a hint match this
-			 *     mirrors the hint's own location; for an in-text-window match it is the
-			 *     keyword resolved through the modality's `locate`. `None` when the
-			 *     keyword's stream range could not be placed.
-			 */
+			/** @description Where the boosting keyword sits in the medium. For a hint match this is the hint's own location. Absent or `null` when the keyword could not be placed. */
 			location?: components["schemas"]["MetadataLocation"];
 			/** @description The recognizer whose context keyword fired. */
 			recognizer: components["schemas"]["ComponentId"];
@@ -16639,17 +15894,7 @@ export interface components {
 			 */
 			modality: "metadata";
 		};
-		/**
-		 * @description Per-modality operator specs carried by a `redact` rule.
-		 *
-		 *     A single rule can name an operator for every modality the
-		 *     workspace supports. At apply time the redaction phase picks the
-		 *     operator matching the entity's modality (engine reads the right
-		 *     field directly via `redactions.text.as_ref()` etc.); modalities
-		 *     the rule didn't cover fall through to the deployment-wide
-		 *     default, and entities with no operator from either source are
-		 *     skipped.
-		 */
+		/** @description One operator per modality, as a rule's `action` or a policy's `fallback` carries them. At apply time the operator matching the entity's modality runs. A modality a rule leaves out falls to the remaining rules, this policy's and the later policies', then to each policy's fallback in policy order; an entity nothing covers is left visible. */
 		ModalityRedactions: {
 			/** @description Operator for audio-modality entities. */
 			audio?: components["schemas"]["AudioRedaction"];
@@ -16665,15 +15910,7 @@ export interface components {
 		 * @enum {string}
 		 */
 		ModalityToken: "audio" | "image" | "tabular" | "text";
-		/**
-		 * @description Identifies the model behind a `Model` match, by name and, when known,
-		 *     version.
-		 *
-		 *     What a backend's response names as its `model`.
-		 *     Distinct from a `ComponentId`: it names the model, not the recognizer
-		 *     that asked it (`Model::recognizer`), and a model's version is often
-		 *     unknown.
-		 */
+		/** @description The model behind a model match: its name and, when known, its version, as the backend's response names it. It names the model, not the recognizer that asked it. */
 		ModelId: {
 			/** @description Model name (e.g. `"spacy-en-core-web-lg"`, `"gpt-4"`). */
 			name: string;
@@ -16804,10 +16041,10 @@ export interface components {
 		/**
 		 * @description Which PCI DSS subsection this template addresses.
 		 *
-		 *     - `PanRender`: §3.5.1 render posture for
+		 *     - `pan_render`: §3.5.1 render posture for
 		 *       stored Primary Account Numbers. Carries a `PciPanRender`
 		 *       picking between the shipped render approaches.
-		 *     - `SavErase`: §3.3.1 prohibition on
+		 *     - `sav_erase`: §3.3.1 prohibition on
 		 *       storing Sensitive Authentication Data (CVV/CVC, track data,
 		 *       PIN blocks) after authorization. No options: SAV has one
 		 *       posture: erase.
@@ -16881,15 +16118,7 @@ export interface components {
 		Policy: {
 			/** @description Optional description for reviewers. */
 			description?: string;
-			/**
-			 * @description Per-policy catch-all, applied to any detected entity no rule
-			 *     claimed.
-			 *
-			 *     It covers the policy's vocabulary and fires when no rule in this
-			 *     policy matched. Presence halts the chain; absence falls through
-			 *     to the next policy. `Option` enforces "at most one fallback
-			 *     per policy" at the type level.
-			 */
+			/** @description Per-policy catch-all, applied to an entity this policy's scopes detect that no rule claimed. Every policy's rules run before any fallback, so it fires only when no rule in any policy matched. A fallback with an operator for the entity's modality halts the chain; one without, or one absent or `null`, lets the entity fall through to the next policy's fallback. */
 			fallback?: components["schemas"]["ModalityRedactions"];
 			/**
 			 * Format: uuid
@@ -16903,8 +16132,8 @@ export interface components {
 			 * @description Human-readable name, for display only; it does not key anything.
 			 *
 			 *     Names the policy in a redaction event's `Attribution`
-			 *     when a rule that fired carried no `Attribution::Cited`
-			 *     attribution to render.
+			 *     when a rule that fired carried no `cited` attribution to
+			 *     render.
 			 */
 			name: string;
 			/** @description Ordered rules, where the first match wins within this policy. */
@@ -16924,15 +16153,7 @@ export interface components {
 			 *     rest.
 			 */
 			scopes?: components["schemas"]["LabelScope"][];
-			/**
-			 * @description The shipped template this policy was built from, when it
-			 *     was.
-			 *
-			 *     Provenance, not fidelity: callers are expected to mutate a
-			 *     template's policy before submitting, so this records where
-			 *     the policy came from and says nothing about whether it
-			 *     still matches. `None` means hand-authored.
-			 */
+			/** @description The shipped template this policy was built from, when it was. Provenance, not fidelity: callers are expected to change a template's policy before submitting, so this records where the policy came from and says nothing about whether it still matches. Absent or `null` means hand-authored. */
 			template?: components["schemas"]["TemplateOrigin"];
 		};
 		/** @description Params of a policy activity (`policy.*`). */
@@ -17010,18 +16231,7 @@ export interface components {
 		 *     `dispatch` picks the selection strategy.
 		 */
 		PolicyRule: {
-			/**
-			 * @description Why this rule exists: the authority it answers to.
-			 *
-			 *     The engine renders it into the redaction event's
-			 *     `Attribution` verbatim, so a reviewer sees the provision
-			 *     the rule answers to. `None` falls back to a freeform
-			 *     attribution under the enclosing policy's name and
-			 *     description — the rule itself is not named in the trail.
-			 *
-			 *     Optional so ad-hoc and hand-authored rules stay cheap to
-			 *     write; the shipped templates set it on every rule.
-			 */
+			/** @description Why this rule exists: the authority it answers to. The engine renders it into the redaction event's attribution verbatim, so a reviewer sees the provision the rule answers to. Absent or `null`, the event falls back to a freeform attribution under the enclosing policy's name and description, and the rule itself is not named in the trail. The shipped templates set it on every rule. */
 			attribution?: components["schemas"]["Attribution"];
 			/** @description Optional description for reviewers. */
 			description?: string;
@@ -17036,9 +16246,10 @@ export interface components {
 			 * @description Stable identifier, shared by every attachment this rule expands
 			 *     into.
 			 *
-			 *     UUIDv7 is recommended. A `RuleDispatch::Table` expands into
-			 *     one attachment per entry, all under this UUID, so one authored
-			 *     rule stays one rule however many labels it dispatches over.
+			 *     UUIDv7 is recommended. A `table`
+			 *     dispatch expands into one attachment per entry, all under this
+			 *     UUID, so one authored rule stays one rule however many labels
+			 *     it dispatches over.
 			 *
 			 *     Not carried onto the audit trail: a redaction event names
 			 *     the `attribution` the rule declared, or
@@ -17049,15 +16260,13 @@ export interface components {
 			name: string;
 		};
 		/**
-		 * @description A regulatory posture this crate ships a `Template` for.
+		 * @description A regulatory posture the runtime ships a `Template` for.
 		 *
-		 *     Serialises as an internally-tagged object under `kind`,
-		 *     matching the house pattern for option-bearing enums
-		 *     (`Predicate`, `TextRedaction`); a variant's options sit beside
-		 *     it, and an option that is itself tagged nests. The schema
-		 *     carries typed examples, so they track the variants.
+		 *     An object tagged by `kind`, like a `Predicate` or a
+		 *     `TextRedaction`: a posture's options sit beside its `kind`, and
+		 *     an option that is itself tagged nests.
 		 *
-		 *     `kind` names the posture, not a `Template::id`: one posture
+		 *     `kind` names the posture, not a template's `id`: one posture
 		 *     yields different templates depending on its options.
 		 * @example {
 		 *       "accounts": "standard",
@@ -17076,10 +16285,10 @@ export interface components {
 			| {
 					/**
 					 * @description Which §(J) account-identifier labels to remove,
-					 *     `HipaaAccountNumbers::Standard` by default.
+					 *     `standard` by default.
 					 *
 					 *     The default covers bank account, IBAN, and payment card.
-					 *     Pick `HipaaAccountNumbers::Extended` to add crypto
+					 *     Pick `extended` to add crypto
 					 *     wallet addresses under the §(R) catch-all reading.
 					 * @default standard
 					 */
@@ -17097,12 +16306,11 @@ export interface components {
 					kind: "gdpr_article9";
 					/**
 					 * @description Which sensitive-data labels to cover,
-					 *     `GdprSensitiveScope::Article9` by default.
+					 *     `article9` by default.
 					 *
 					 *     The default covers the nine Article 9(1) categories only.
-					 *     Pick `GdprSensitiveScope::Article9WithReidHardening` to
-					 *     add the quasi-identifier set, or
-					 *     `GdprSensitiveScope::Article9And10` to also cover
+					 *     Pick `article9_with_reid_hardening` to add the
+					 *     quasi-identifier set, or `article9_and10` to also cover
 					 *     Article 10 criminal-justice data.
 					 * @default article9
 					 */
@@ -17128,11 +16336,11 @@ export interface components {
 			  };
 		PolygonF64: components["schemas"]["PointF64"][];
 		/**
-		 * @description A predicate over a recognised entity, which decides whether a rule
+		 * @description A predicate over a recognized entity, which decides whether a rule
 		 *     fires.
 		 *
-		 *     The wire format uses an internally tagged enum so authors write
-		 *     `{ "kind": "confidence", "min": 0.7 }` etc.
+		 *     Tagged by `kind`, so authors write
+		 *     `{ "kind": "confidence", "min": 0.7 }` and so on.
 		 */
 		Predicate:
 			| {
@@ -17253,16 +16461,9 @@ export interface components {
 			start: number;
 		};
 		/**
-		 * @description Whether to render a document's pages to images: never, auto, or always.
+		 * @description Whether to render a document's pages to images, by `kind`.
 		 *
-		 *     `Auto` is the default: use the text layer where it can be placed (redact
-		 *     by deleting glyphs) and render the other pages, for OCR. `Always`
-		 *     replaces every page by a redacted image of it, detected on what it shows,
-		 *     whatever its text layer holds, so nothing drawn on a page survives
-		 *     underneath. `Never` relies on the text layer only.
-		 *
-		 *     Serializes with an internal `kind` tag (`{"kind": "auto"}`,
-		 *     `{"kind": "always", "dpi": 300}`, `{"kind": "never"}`).
+		 *     `auto`, the default, uses the text layer where it can be placed (redacting by deleting glyphs) and renders the other pages for OCR. `always` replaces every page by a redacted image of it, detected on what it shows, so nothing drawn on a page survives underneath. `never` renders no page: it deletes glyphs from the text layer, and leaves a page without one to the redaction of its embedded images.
 		 */
 		RasterMode:
 			| {
@@ -17270,7 +16471,7 @@ export interface components {
 					kind: "auto";
 			  }
 			| {
-					/** @description Resolution to render pages at; `Dpi::OCR` (300) is typical. */
+					/** @description Resolution to render pages at; 300 is typical for OCR. */
 					dpi: components["schemas"]["Dpi"];
 					/** @constant */
 					kind: "always";
@@ -17297,9 +16498,9 @@ export interface components {
 		 *
 		 *     A label with no matcher is legitimate: it joins the catalog, a
 		 *     policy may scope it, and a reviewer may add entities under it
-		 *     through `Edit::Add`. Nothing detects it automatically — there
-		 *     is no matcher to look for it — which is the point when the
-		 *     label marks something only a human can recognise.
+		 *     through an `add` edit. Nothing detects it automatically — there
+		 *     is no matcher to look for it — which is the point when the label
+		 *     marks something only a human can recognize.
 		 *
 		 *     A matcher with no label is refused, since it would detect into
 		 *     a vocabulary the catalog never held.
@@ -17309,7 +16510,7 @@ export interface components {
 			 * @description Label schemas elide does not ship.
 			 *
 			 *     Only for labels outside the shipped set: one whose id
-			 *     collides with a builtin is refused, since it would shadow
+			 *     collides with a built-in is refused, since it would shadow
 			 *     elide's own definition.
 			 */
 			custom?: components["schemas"]["Label"][];
@@ -17362,17 +16563,7 @@ export interface components {
 		 * @description A 32-byte key, base64-encoded with padding.
 		 */
 		RedactionKey: string;
-		/**
-		 * @description One registered recognizer or enricher, as a caller may see it.
-		 *
-		 *     Carries what a request's selection matches on, the name and the
-		 *     tags, and which kind of backend it runs. The backend's endpoint
-		 *     and credentials stay in the deployment.
-		 *
-		 *     Owned rather than borrowing from the engine, so a caller can keep
-		 *     it past the borrow that produced it; `HipStr` makes the clone
-		 *     cheap.
-		 */
+		/** @description One registered recognizer or enricher, as a caller may see it: the name and tags a request's selection matches on, and which kind of backend it runs. The backend's endpoint and credentials stay in the deployment. */
 		RegisteredComponent: {
 			/** @description The component's name: what a request's selection names it by. */
 			name: string;
@@ -17441,8 +16632,8 @@ export interface components {
 		/**
 		 * @description A competing detection of a *different* label lost to this entity.
 		 *
-		 *     It covered the same span and was resolved against this (winning) entity.
-		 *     The loser is kept beside it, its own trail holding a `Dropped` event
+		 *     It covered the same span and was resolved against this (winning) entity. The
+		 *     loser is kept beside it, its own trail holding a `Dropped` event
 		 *     superseded by this entity, unless the analyzer discards what it drops.
 		 */
 		Resolved: {
@@ -17666,31 +16857,18 @@ export interface components {
 		 *     `{ "kind": "predicated", "predicate": {...}, "action": {...} }`
 		 *     or `{ "kind": "table", "operators": [...] }`. Nested rather than
 		 *     flattened into the rule, so a rule rejects a field it does not
-		 *     know. Every attachment a `Table` expands into shares the parent
-		 *     rule's identity.
+		 *     know. Every attachment a `table` dispatch expands
+		 *     into shares the parent rule's identity.
 		 */
 		RuleDispatch:
 			| {
-					/**
-					 * @description Per-modality redaction operators applied when the predicate
-					 *     matches.
-					 *
-					 *     Modalities the rule doesn't cover fall through to the policy
-					 *     fallback (or the next policy in the chain).
-					 *
-					 *     Boxed to keep `RuleDispatch`'s stack footprint
-					 *     small: `ModalityRedactions` carries four optional
-					 *     per-modality operator enums and dominates the variant
-					 *     size. `Table`'s `Vec<LabelEntry>` already heap-allocates
-					 *     its entries, so boxing here keeps the two variants
-					 *     balanced without changing the wire form.
-					 */
+					/** @description Per-modality redaction operators applied when the predicate matches. A modality the rule doesn't cover falls to the remaining rules, then to the policies' fallbacks in order. */
 					action: components["schemas"]["ModalityRedactions"];
 					/** @constant */
 					kind: "predicated";
 					/**
 					 * @description Entity-level predicate deciding whether the rule fires on a
-					 *     recognised entity.
+					 *     recognized entity.
 					 *
 					 *     Predicates compose; see `Predicate` for the full grammar.
 					 */
@@ -17705,16 +16883,7 @@ export interface components {
 		/**
 		 * @description Which selection rule bound an operator to an entity: why it was redacted.
 		 *
-		 *     A serializable summary, the automatic "why" behind a redaction.
-		 *
-		 *     The anonymizer selects an operator by walking an ordered rule list and
-		 *     taking the first match. That decision is recorded on the `Selected`
-		 *     event as a `RuleMatch` so an audit can see *why* this operator ran
-		 *     ("matched label EMAIL_ADDRESS", "carried tag financial", "the fallback").
-		 *
-		 *     This is a summary, not the live rule: a predicate rule can't carry its
-		 *     closure into provenance, so `Predicate` records only that a predicate
-		 *     matched, not which one.
+		 *     Operators are selected by walking an ordered rule list and taking the first match; the match is recorded on the `selected` event, so an audit can see why this operator ran (a label, a tag, or the fallback). A rule that matched by a custom predicate is recorded only as `predicate`, not which one.
 		 */
 		RuleMatch:
 			| {
@@ -17783,22 +16952,10 @@ export interface components {
 			 * @default []
 			 */
 			audience?: string[];
-			/**
-			 * @description The caller-asserted business purpose driving this request (e.g.
-			 *     `"fraud_detection"`, `"gdpr_erasure_request"`). A scope-aware operator
-			 *     predicate may skip or swap a rule based on it; a recognizer may bias
-			 *     detection on it. `None` when the caller asserts no purpose.
-			 */
+			/** @description The business purpose driving the request (`"fraud_detection"`, `"gdpr_erasure_request"`). A scope-aware rule may skip or swap a treatment on it, and a recognizer may bias detection on it. Absent or `null` when none is asserted. */
 			purpose?: string;
 			/**
-			 * @description Document-level classification tags (e.g. `"medical"`,
-			 *     `"gdpr-request"`). Recognizers may use these to bias their behavior
-			 *     for domain-specific terms; those that don't ignore the field.
-			 *
-			 *     Named `tags`, not `labels`, to keep "label" reserved for the entity
-			 *     taxonomy (`LabelRef`/`LabelCatalog`): these classify the
-			 *     *document*, whereas the scope's catalog names the entity *types* to
-			 *     emit.
+			 * @description Classifications of the document (`"medical"`, `"gdpr-request"`). Named tags rather than labels, which name the kinds of entity to detect.
 			 * @default []
 			 */
 			tags?: string[];
@@ -17814,10 +16971,7 @@ export interface components {
 		 *     applies it names this event by its hash.
 		 */
 		Selected: {
-			/**
-			 * @description The author-supplied policy rationale, when the matched rule carried an
-			 *     `Attribution`; `None` otherwise.
-			 */
+			/** @description The policy's rationale, when the matched rule carried one. Absent or `null` otherwise. */
 			attribution?: components["schemas"]["Attribution"];
 			/** @description How much the operator's output leaks about the original. */
 			leak_profile: components["schemas"]["LeakProfile"];
@@ -17861,13 +17015,7 @@ export interface components {
 		};
 		/** @description A SHA-256 digest, as 64 lowercase hex digits. */
 		Sha256: string;
-		/**
-		 * @description Which SHA-2 variant a hashing operator uses: SHA-256 or SHA-512.
-		 *
-		 *     Shared by `Sha2Hash` (unkeyed digest) and `HmacHash` (keyed HMAC):
-		 *     both pick the same underlying width, so the choice lives in one enum
-		 *     rather than one per operator.
-		 */
+		/** @description Which SHA-2 width a hashing operator uses: SHA-256 or SHA-512, for the plain SHA-2 hash and the HMAC hash alike. */
 		Sha2Algorithm: "sha256" | "sha512";
 		/** @description Request payload for signup. */
 		Signup: {
@@ -17909,31 +17057,19 @@ export interface components {
 			/**
 			 * @description The file's digest.
 			 *
-			 *     `Engine::anonymize` refuses any
+			 *     Anonymize refuses any
 			 *     other file: the report's entities sit at offsets into these
 			 *     bytes, and in others they would land on different content.
 			 */
 			sha256: components["schemas"]["Sha256"];
 		};
 		/**
-		 * @description A reference back to the original source: a byte range, and which part.
+		 * @description The exact raw byte range a decoded span came from, and the container part it is in.
 		 *
-		 *     The part is named for a container whose body spans several files, saying
-		 *     which one that range indexes.
-		 *
-		 *     `TextLocation`'s `span` indexes the *decoded* text stream a codec hands
-		 *     the pipeline (entities resolved, container parts concatenated). A `SourceRef`
-		 *     is the *exact raw* byte range the decoded span came from, accounting for XML
-		 *     escapes where `&amp;` (5 raw bytes) decodes to `&` (1). `part` names the
-		 *     container file the range is in (`word/header1.xml`) for a multi-file body
-		 *     like DOCX, and is `None` for a single-file source (XML, HTML). It lets a
-		 *     consumer point back at the untouched source bytes.
+		 *     A text location's `span` indexes the decoded text (entities resolved, container parts joined); this range indexes the untouched source bytes, accounting for escapes where `&amp;` (5 bytes) decodes to `&` (1). `part` names the container file the range is in (`word/header1.xml`) for a multi-file body like DOCX.
 		 */
 		SourceRef: {
-			/**
-			 * @description The container part the range indexes, for a multi-file body; `None` for a
-			 *     single-file source.
-			 */
+			/** @description The container part the range indexes, for a multi-file body. Absent or `null` for a single-file source. */
 			part?: string;
 			/** @description The raw source byte range. */
 			range: components["schemas"]["Range_of_uint"];
@@ -18086,15 +17222,12 @@ export interface components {
 			coref?: components["schemas"]["EntityCoRef"];
 			/** @description The language of the entity's surrounding text. */
 			language?: string;
-			/**
-			 * @description The entity's location in another coordinate space for the same
-			 *     content.
-			 */
+			/** @description The entity's location in another coordinate space for the same content. */
 			location?: components["schemas"]["TabularLocation"];
 			/**
 			 * @description The byte range of the match in the text it was recognized in, shifted
-			 *     into another coordinate space for that text: a window's finding
-			 *     placed in the full text.
+			 *     into another coordinate space for that text: a window's finding placed
+			 *     in the full text.
 			 */
 			recognized_range?: components["schemas"]["Range_of_uint"];
 		};
@@ -18108,27 +17241,11 @@ export interface components {
 			modality: "tabular";
 		};
 		/**
-		 * @description One node of an entity's audit DAG: something that happened to the entity.
+		 * @description One event in an entity's audit trail: something that happened to it.
 		 *
-		 *     It records the effect on confidence and its tamper-evident links.
+		 *     The trail records each recognizer that found the entity, the fusion that joined them, any score calibration, and the redaction that hid it. `kind` carries the event's own detail and why it happened.
 		 *
-		 *     Events are recorded on an entity's `AuditLog`, forming the full audit
-		 *     trail of its life: each recognizer that found it, the fusion that
-		 *     joined them, any score calibration, and the redaction that hid it. The
-		 *     uniform spine (resulting score, when) is the same for every event; the
-		 *     `kind` carries the event-specific detail, who acted (read whatever the
-		 *     kind with `actor`), *and* the explanation of why the event happened.
-		 *
-		 *     Each event links to its `parents` by their `hash`: an origin event (a
-		 *     recognition or a reviewer's inclusion) has no parents, a normal step has
-		 *     one, and a fusion has several. Its own
-		 *     `hash` folds the payload together with the parents' hashes, so altering
-		 *     any event breaks every event downstream of it: `AuditLog::verify` walks
-		 *     the DAG and reports the first break.
-		 *
-		 *     `entity.confidence` always equals the `confidence` of the most recent
-		 *     event. The confidence *flowing in* is not stored: it is the parents'
-		 *     `confidence`, recovered from the DAG.
+		 *     Events form a directed acyclic graph. Each event names the events it follows in `parents` (none for an origin event, several for a fusion), and its `hash` covers its payload and its parents' hashes, so altering an event breaks the hash of every event descended from it. `confidence` is the entity's score after this event; the entity's own confidence is that of its latest event.
 		 */
 		TabularAuditEvent: {
 			/**
@@ -18136,55 +17253,22 @@ export interface components {
 			 *     has happened.
 			 */
 			confidence: components["schemas"]["Confidence"];
-			/**
-			 * @description This event's hash, over its payload and its parents' hashes. Assigned by
-			 *     `AuditLog` when the event is recorded; read it through
-			 *     `hash`. Recomputing it is how the DAG is verified.
-			 *
-			 *     Not publicly settable: only `AuditLog` assigns it, so a caller cannot
-			 *     forge a self-consistent event outside the recording path.
-			 */
+			/** @description This event's hash, over its payload and its parents' hashes, in lowercase hex. Set when the event is recorded; recomputing it verifies the trail. */
 			hash: components["schemas"]["AuditHash"];
 			/**
 			 * @description Kind of event, with its event-specific detail, who acted, and its
 			 *     rationale.
 			 */
 			kind: components["schemas"]["TabularAuditKind"];
-			/**
-			 * @description The events this one follows, by their hash. Empty for an origin event, one
-			 *     entry for a normal step, several for a fusion. Assigned by `AuditLog`
-			 *     when the event is recorded; read it through `parents`.
-			 *
-			 *     Not publicly settable: the links are the tamper-evident structure, so
-			 *     only `AuditLog::record` / `AuditLog::record_fusion` assign them.
-			 */
+			/** @description The hashes of the events this one follows: none for an origin event, one for a normal step, several for a fusion. Set when the event is recorded. */
 			parents: components["schemas"]["AuditHash"][];
 			/** @description When the event happened (UTC). */
 			timestamp: string;
 		};
 		/**
-		 * @description What kind of `AuditEvent` happened, with its event-specific detail.
+		 * @description What kind of event happened, tagged by `kind`, with its own detail.
 		 *
-		 *     It also carries the rationale for why it happened.
-		 *
-		 *     A thin tagged union: each variant wraps one payload struct (e.g.
-		 *     `Redacted`, `Selected`, `Manual`) that owns that kind's fields, its
-		 *     docs, and how it folds into the audit hash. Match on a variant to reach its
-		 *     payload:
-		 *
-		 *     ```
-		 *     # use elide_core::audit::AuditKind;
-		 *     # use elide_core::modality::text::Text;
-		 *     # fn show(kind: &AuditKind<Text>) {
-		 *     if let AuditKind::Redacted(redaction) = kind {
-		 *         let _ = &redaction.selection;
-		 *     }
-		 *     # }
-		 *     ```
-		 *
-		 *     `#[non_exhaustive]`: new event kinds can be added compatibly. The
-		 *     recognition kinds (`Pattern`, `Model`) carry the matched `Location`;
-		 *     the rest carry their own data.
+		 *     The recognition kinds, `pattern` and `model`, carry the matched location; the others carry their own data. New kinds may be added.
 		 */
 		TabularAuditKind:
 			| {
@@ -18258,43 +17342,20 @@ export interface components {
 					kind: "annotated";
 			  };
 		/**
-		 * @description An `Entity`'s full audit trail, as a tamper-evident DAG of events.
+		 * @description An entity's full audit trail: every event in its life, as a tamper-evident graph.
 		 *
-		 *     It holds every `AuditEvent` in the entity's life.
+		 *     It records each recognizer that found the entity, the fusion that joined them, any confidence calibration, and the redaction that hid it. Nothing is collapsed: every recognizer keeps its own event with its location and score.
 		 *
-		 *     Where Presidio keeps a shallow, optional, per-stage explanation that is
-		 *     stripped by default, an `AuditLog` is always present and records the
-		 *     entity's *entire* life: each recognizer that found it, the fusion
-		 *     that joined them, any confidence calibration, and the redaction that hid it.
-		 *     Nothing is collapsed: every recognizer keeps its own recognition event with
-		 *     its location and score.
-		 *
-		 *     The events form a **directed acyclic graph**, not a flat list. A recognizer
-		 *     records an origin event (no parents); each later step links to the event it
-		 *     follows; and a fusion links to *several* parents at
-		 *     once: the heads of the trails it combines. This is the true shape of a
-		 *     deduplicated entity: two recognizers are siblings, then a fusion joins them.
-		 *     The events are stored in the order they were recorded, which is a
-		 *     topological order of the DAG (a parent is always recorded before its
-		 *     children).
-		 *
-		 *     Two chains ride the DAG's edges:
-		 *
-		 *     - a **confidence chain**, where each event's `confidence` is the entity's
-		 *       effective score after it; the score flowing *in* is its parents'
-		 *       confidence, so `final_confidence` and the full history are recoverable;
-		 *     - a **hash chain**, where each event's `hash` folds its payload together
-		 *       with its parents' hashes, so any edit, reorder, insertion, or deletion of
-		 *       an earlier event breaks every event downstream. `verify` walks the DAG
-		 *       and reports the first break.
+		 *     The events form a directed acyclic graph, stored in the order they were recorded (a parent always before its children). Each event's `confidence` is the entity's score after it, and each event's `hash` covers its payload and its parents' hashes, so altering an event breaks the hash of every event descended from it, and an event whose parents are missing or out of order fails verification.
 		 */
 		TabularAuditLog: components["schemas"]["TabularAuditEvent"][];
 		/**
 		 * @description One change to an analyzed document: an add, a retag, or a suppress.
 		 *
-		 *     `Add` carries no id because the entity does not exist yet; the
-		 *     engine mints one when the edit is applied, so a client cannot
-		 *     collide with a real detection or shadow an existing entity.
+		 *     An `add` carries no id because the entity does not
+		 *     exist yet; the engine mints one when the edit is applied, so a
+		 *     client cannot collide with a real detection or shadow an existing
+		 *     entity.
 		 */
 		TabularEdit:
 			| {
@@ -18303,26 +17364,9 @@ export interface components {
 					/** @description What the reviewer says this is. */
 					label: components["schemas"]["LabelRef"];
 					/**
-					 * @description Where it sits, in the coordinates of the part it joins.
+					 * @description Where it sits, in the coordinates of the part it joins: a span of UTF-8 byte offsets into the decoded text, a bounding box in an image, a time span in audio, a row and column in a table. A DOCX's `word/document.xml` text belongs to the document part itself, not to a nested one.
 					 *
-					 *     Each medium addresses its own way: text a span of UTF-8 byte
-					 *     offsets into the decoded stream, images a bounding box, audio a time
-					 *     span, tabular a row and column. A DOCX's
-					 *     `word/document.xml` text belongs to the document part
-					 *     itself, not to a nested one.
-					 *
-					 *     Text makes that a choice between two shapes. A caller with a
-					 *     decoded offset sends a `Detected` location, which always
-					 *     carries a span; one holding only raw file bytes or a
-					 *     rendered region — a reviewer selecting text in a PDF, say —
-					 *     sends a `Marked` one, which carries no span and is
-					 *     reverse-resolved by the engine. A location carrying neither a
-					 *     span nor an anchor is unrepresentable, so there is no
-					 *     names-nothing case to handle — a zero-length span is still a
-					 *     span, and still reports `is_empty`.
-					 *
-					 *     The other three media have no such choice: their
-					 *     coordinates are the only way in.
+					 *     Text takes one of two shapes, told apart by whether it carries a `span`. A caller with a decoded offset sends a `Detected` location (`kind` `inline`, `source` or `rendered`), which always carries a span. One holding only raw file bytes or a rendered region, such as a reviewer selecting text in a PDF, sends a `Marked` one (`kind` `source` with `refs`, or `rendered` with `page` and `rects`), which carries no span and is resolved by the engine. A zero-length span is still a span.
 					 */
 					location: components["schemas"]["TabularLocation"];
 					/**
@@ -18392,27 +17436,9 @@ export interface components {
 		/**
 		 * @description A detected piece of sensitive information, located in its modality.
 		 *
-		 *     Generic over the `Modality` `M`, which is what makes the model
-		 *     multimodal: a text pipeline yields `Entity<Text>`, an audio pipeline
-		 *     `Entity<Audio>`, and so on. The entity's location is the modality's
-		 *     `Location` type, `M::Location`.
+		 *     Everything an entity says is what its `audit` trail records: its label, location, and confidence, where it matched in the recognized text, its language and coreference cluster, whether detection dropped it or a reviewer suppressed it, and the operator picked and applied. An entity whose fields disagree with its trail is refused when read back.
 		 *
-		 *     # The entity is its trail
-		 *
-		 *     Everything an entity says is what its `audit` trail records, read along
-		 *     the trail's line from its origin to its tip: its label,
-		 *     location, and confidence, where it matched in the recognized text, its
-		 *     language and coreference cluster, whether detection dropped it or a
-		 *     reviewer suppressed it, and the operator picked and applied. The fields are that reading, kept as it
-		 *     changes: an entity changes only by recording an event, and an entity read
-		 *     back whose fields disagree with its trail is refused.
-		 *
-		 *     A recognizer emits an entity started by a single recognition
-		 *     `AuditEvent` (its own finding). When several recognizers find the same
-		 *     thing, a fusion step (in `elide-detection`) combines their entities into
-		 *     one: the survivor's `location` and `confidence` are the *fused*
-		 *     values, and every contributing recognition event, plus a fusion event, is
-		 *     retained in its audit trail.
+		 *     When several recognizers find the same thing, their findings are fused into one entity: its `location` and `confidence` are the fused values, and every contributing recognition event, plus a fusion event, stays in its trail.
 		 */
 		TabularEntity: {
 			audit: components["schemas"]["TabularAuditLog"];
@@ -18429,30 +17455,16 @@ export interface components {
 			coref?: components["schemas"]["EntityCoRef"];
 			/** Format: uuid */
 			id: string;
-			/**
-			 * @description What kind of sensitive information this is (resolved via a
-			 *     `LabelCatalog`).
-			 */
+			/** @description What kind of sensitive information this is, by label id. */
 			label: components["schemas"]["LabelRef"];
-			/**
-			 * @description The language of this entity's surrounding text, when a recognizer
-			 *     resolved one. `None` when unknown or language-agnostic.
-			 */
+			/** @description The language of the entity's surrounding text, when a recognizer resolved one. Absent or `null` when unknown or language-agnostic. */
 			language?: string;
 			/**
 			 * @description Location of the entity within the medium (fused, if it came from more
 			 *     than one detection).
 			 */
 			location: components["schemas"]["TabularLocation"];
-			/**
-			 * @description Byte range of the match in the *recognized text* it was found in (the
-			 *     OCR layout text, the audio transcript, or the text payload itself),
-			 *     the stable key back into that enrichment artifact, where the rich
-			 *     context lives (which OCR block, which speaker) that the geometric
-			 *     location cannot hold. `None` for entities not found via text
-			 *     recognition (e.g. a VLM box). An audit key, not a coordinate:
-			 *     redaction uses the location; an audit uses this with the artifact.
-			 */
+			/** @description Byte range of the match in the recognized text it was found in (the OCR layout text, the audio transcript, or the text itself): the key into that enrichment artifact, which holds context the location cannot (which OCR block, which speaker). Absent or `null` for an entity not found in text, such as a vision model's box. An audit key, not a coordinate: redaction uses the location. */
 			recognized_range?: components["schemas"]["Range_of_uint"];
 		};
 		/**
@@ -18463,14 +17475,14 @@ export interface components {
 		 *     `location`, with its kind in `content`, by the stream that decoded it.
 		 *
 		 *     Distinct from `Pattern`/`Model` because a flagged item is not *matched*
-		 *     out of free content: the format names it, and it is simply present. There
-		 *     is nothing probabilistic to weigh, so the entity carries it as its own event
+		 *     out of free content: the format names it, and it is simply present. There is
+		 *     nothing probabilistic to weigh, so the entity carries it as its own event
 		 *     kind rather than pretending a pattern fired.
 		 */
 		TabularFlagged: {
 			/**
-			 * @description The kind of hidden content the item is, whose
-			 *     `Disposition` flagged it.
+			 * @description The kind of hidden content the item is, whose `Disposition` flagged
+			 *     it.
 			 */
 			content: components["schemas"]["HiddenContentKind"];
 			/** @description The stream that flagged the item, named after its format. */
@@ -18526,16 +17538,15 @@ export interface components {
 		/**
 		 * @description A cell in tabular content by row and column, optionally a byte range in it.
 		 *
-		 *     Identifies a cell by zero-based `row_index` and
-		 *     `column_index`, optionally narrowed to a byte
-		 *     range within the cell text for an entity that spans only part of the
-		 *     cell. `sheet_name` scopes the cell to one sheet of
-		 *     a multi-sheet workbook; `column_name` is a
-		 *     human-readable header carried for provenance.
+		 *     Identifies a cell by zero-based `row_index` and `column_index`,
+		 *     optionally narrowed to a byte range within the cell text for an entity that
+		 *     spans only part of the cell. `sheet_name` scopes the cell to one sheet of
+		 *     a multi-sheet workbook; `column_name` is a human-readable header carried
+		 *     for provenance.
 		 *
-		 *     Overlap and ordering treat the sheet, cell, and byte range as
-		 *     coordinates. The column name is redundant with the column index, so it
-		 *     is carried but excluded from comparison.
+		 *     Overlap and ordering treat the sheet, cell, and byte range as coordinates.
+		 *     The column name is redundant with the column index, so it is carried but
+		 *     excluded from overlap and ordering; equality still compares it.
 		 */
 		TabularLocation: {
 			/**
@@ -18553,8 +17564,8 @@ export interface components {
 			/** @description Sheet name within a multi-sheet workbook, when known. */
 			sheet_name?: string;
 			/**
-			 * @description The byte range of the cell text the entity spans. Unset means the
-			 *     whole cell.
+			 * @description The byte range of the cell text the entity spans. Unset means the whole
+			 *     cell.
 			 */
 			span?: components["schemas"]["Range_of_uint"];
 		};
@@ -18566,17 +17577,13 @@ export interface components {
 		 *     supplied).
 		 */
 		TabularManual: {
-			/**
-			 * @description The reviewer's rationale, when supplied (e.g. a freeform
-			 *     `"false positive"`, or a cited authority). `None` for an unexplained
-			 *     override.
-			 */
+			/** @description The reviewer's rationale, when supplied (a freeform `"false positive"`, or a cited authority). Absent or `null` for an unexplained decision. */
 			attribution?: components["schemas"]["Attribution"];
 			/** @description The reviewer who made the decision. */
 			by: string;
 			/**
-			 * @description Where the decision applies, in modality-native coordinates: the
-			 *     entity's location after a relocation, or the region a verdict covered.
+			 * @description Where the decision applies, in modality-native coordinates: the entity's
+			 *     location after a relocation, or the region a verdict covered.
 			 */
 			location: components["schemas"]["TabularLocation"];
 		} & (
@@ -18613,12 +17620,7 @@ export interface components {
 			location: components["schemas"]["TabularLocation"];
 			/** @description Model metadata (name, version). */
 			model: components["schemas"]["ModelId"];
-			/**
-			 * @description Where the recognizer matched in the text it read (the OCR layout
-			 *     text, the audio transcript, or the text payload itself): the key back
-			 *     into that enrichment artifact. `None` when it did not match text, as a
-			 *     vision model drawing a box does not.
-			 */
+			/** @description Where the recognizer matched in the text it read (the OCR layout text, the audio transcript, or the text itself), the key into that enrichment artifact. Absent or `null` when it did not match text, as a vision model drawing a box does not. */
 			recognized_range?: components["schemas"]["Range_of_uint"];
 			/** @description The recognizer that asked the model. */
 			recognizer: components["schemas"]["ComponentId"];
@@ -18635,12 +17637,7 @@ export interface components {
 			label: components["schemas"]["LabelRef"];
 			/** @description Where the recognizer matched. */
 			location: components["schemas"]["TabularLocation"];
-			/**
-			 * @description Where the recognizer matched in the text it read (the OCR layout
-			 *     text, the audio transcript, or the text payload itself): the key back
-			 *     into that enrichment artifact. `None` when it did not match text, as a
-			 *     vision model drawing a box does not.
-			 */
+			/** @description Where the recognizer matched in the text it read (the OCR layout text, the audio transcript, or the text itself), the key into that enrichment artifact. Absent or `null` when it did not match text, as a vision model drawing a box does not. */
 			recognized_range?: components["schemas"]["Range_of_uint"];
 			/** @description The recognizer that matched. */
 			recognizer: components["schemas"]["ComponentId"];
@@ -18648,18 +17645,9 @@ export interface components {
 			rule: components["schemas"]["PatternRule"];
 		};
 		/**
-		 * @description The redaction *execution*: the entity was hidden as a `Selected` event
-		 *     decided.
+		 * @description The redaction as executed: how much what the operator wrote leaks, and where it wrote.
 		 *
-		 *     It records how much what the operator wrote leaks, and where it wrote.
-		 *
-		 *     It names that selection event by its hash, so which operator ran and why
-		 *     are read from the decision itself, see `AuditLog::applied_selection`. Its
-		 *     own leak profile is the treatment that ran, which can leak less than the
-		 *     decision's when the operator has a fallback. `AuditLog::verify` checks the link names
-		 *     an earlier selection event on the same trail. `location` is where the
-		 *     operator wrote: the entity's location, with a mark resolved to the span it
-		 *     covers.
+		 *     It names the selection event it carried out by that event's hash, so which operator ran and why are read from the selection. Its leak profile is the treatment that ran, which can leak less than the selection's when the operator fell back. `location` is where the operator wrote: the entity's location, with a mark resolved to the span it covers.
 		 */
 		TabularRedacted: {
 			/** @description How much what the operator wrote leaks about the original. */
@@ -18669,17 +17657,12 @@ export interface components {
 			/** @description The hash of the `Selected` event this redaction applied. */
 			selection: components["schemas"]["AuditHash"];
 		};
-		/** @description Operator spec a `redact` tabular rule carries. */
+		/** @description Operator spec a rule's `action` carries for a tabular entity. */
 		TabularRedaction:
 			| {
 					/** @constant */
 					kind: "cell";
-					/**
-					 * @description The text operator to apply, from the full text vocabulary.
-					 *
-					 *     That vocabulary is reused as is: Remove, Keep, Mask,
-					 *     Replace, Hash, Pseudonymize, Encrypt.
-					 */
+					/** @description The text operator to apply: any operator a text rule takes. */
 					spec: components["schemas"]["TextRedaction"];
 			  }
 			| {
@@ -18692,20 +17675,11 @@ export interface components {
 			  };
 		/** @description A context keyword near the entity lifted its confidence. */
 		TabularRefined: {
-			/**
-			 * @description The located `Hint` the keyword fired from, when the match came from an
-			 *     out-of-band hint (a column header, a key) rather than the in-text word
-			 *     window. `None` for an in-text-window match.
-			 */
+			/** @description The located hint the keyword fired from, when the match came from an out-of-band hint (a column header, a key) rather than the words around the entity. Absent or `null` for an in-text match. */
 			hint?: components["schemas"]["TabularHint"];
 			/** @description Keyword that fired the boost. */
 			keyword: string;
-			/**
-			 * @description Where the boosting keyword sits in the medium. For a hint match this
-			 *     mirrors the hint's own location; for an in-text-window match it is the
-			 *     keyword resolved through the modality's `locate`. `None` when the
-			 *     keyword's stream range could not be placed.
-			 */
+			/** @description Where the boosting keyword sits in the medium. For a hint match this is the hint's own location. Absent or `null` when the keyword could not be placed. */
 			location?: components["schemas"]["TabularLocation"];
 			/** @description The recognizer whose context keyword fired. */
 			recognizer: components["schemas"]["ComponentId"];
@@ -18730,7 +17704,8 @@ export interface components {
 		 *     ships. A reviewer who needs that rebuilds the template and
 		 *     diffs.
 		 *
-		 *     `None` on a policy means hand-authored, not "unknown template".
+		 *     A policy without one is hand-authored, not built from an unknown
+		 *     template.
 		 *
 		 *     Both fields are needed: a policy built from v1 of a template
 		 *     can differ materially from one built from v2 (a widened label
@@ -18747,7 +17722,7 @@ export interface components {
 			 */
 			id: string;
 			/**
-			 * @description The template's own semver version, distinct from the crate's
+			 * @description The template's own semver version, distinct from the runtime's
 			 *     release version.
 			 *
 			 *     A shipped template bumps this when its labelset or operator
@@ -18759,19 +17734,18 @@ export interface components {
 		 * @description Fallback operator for a value a declinable primary operator doesn't
 		 *     apply to.
 		 *
-		 *     The declinable primaries are `TextRedaction::Clamp` and
-		 *     `TextRedaction::GeneralizeDate`.
+		 *     The declinable primaries are `clamp` and `generalize_date`.
 		 *
 		 *     The four operators that always apply and produce a deterministic
 		 *     output without needing engine-side infrastructure (no key
 		 *     provider, no vault). Enough to satisfy every regulatory
-		 *     pattern the shipped templates need: `Clamp/GeneralizeDate → Remove` (the safe
-		 *     default), `→ Replace { template }` (an explicit placeholder),
-		 *     or `→ Mask` / `→ Keep` on the rare occasion those fit.
+		 *     pattern the shipped templates need: `remove` (the safe
+		 *     default), `replace` with a template (an explicit placeholder),
+		 *     or `mask` / `keep` on the rare occasion those fit.
 		 *
 		 *     Absent from the primary's spec, elide's baked-in default is
-		 *     `Remove`: a bare `TextRedaction::Clamp` without a `fallback`
-		 *     removes values that aren't numeric.
+		 *     `remove`: a bare `clamp` without a `fallback` removes values
+		 *     that aren't numeric.
 		 */
 		TerminalFallback:
 			| {
@@ -18833,15 +17807,12 @@ export interface components {
 			coref?: components["schemas"]["EntityCoRef"];
 			/** @description The language of the entity's surrounding text. */
 			language?: string;
-			/**
-			 * @description The entity's location in another coordinate space for the same
-			 *     content.
-			 */
+			/** @description The entity's location in another coordinate space for the same content. */
 			location?: components["schemas"]["TextLocation"];
 			/**
 			 * @description The byte range of the match in the text it was recognized in, shifted
-			 *     into another coordinate space for that text: a window's finding
-			 *     placed in the full text.
+			 *     into another coordinate space for that text: a window's finding placed
+			 *     in the full text.
 			 */
 			recognized_range?: components["schemas"]["Range_of_uint"];
 		};
@@ -18855,27 +17826,11 @@ export interface components {
 			modality: "text";
 		};
 		/**
-		 * @description One node of an entity's audit DAG: something that happened to the entity.
+		 * @description One event in an entity's audit trail: something that happened to it.
 		 *
-		 *     It records the effect on confidence and its tamper-evident links.
+		 *     The trail records each recognizer that found the entity, the fusion that joined them, any score calibration, and the redaction that hid it. `kind` carries the event's own detail and why it happened.
 		 *
-		 *     Events are recorded on an entity's `AuditLog`, forming the full audit
-		 *     trail of its life: each recognizer that found it, the fusion that
-		 *     joined them, any score calibration, and the redaction that hid it. The
-		 *     uniform spine (resulting score, when) is the same for every event; the
-		 *     `kind` carries the event-specific detail, who acted (read whatever the
-		 *     kind with `actor`), *and* the explanation of why the event happened.
-		 *
-		 *     Each event links to its `parents` by their `hash`: an origin event (a
-		 *     recognition or a reviewer's inclusion) has no parents, a normal step has
-		 *     one, and a fusion has several. Its own
-		 *     `hash` folds the payload together with the parents' hashes, so altering
-		 *     any event breaks every event downstream of it: `AuditLog::verify` walks
-		 *     the DAG and reports the first break.
-		 *
-		 *     `entity.confidence` always equals the `confidence` of the most recent
-		 *     event. The confidence *flowing in* is not stored: it is the parents'
-		 *     `confidence`, recovered from the DAG.
+		 *     Events form a directed acyclic graph. Each event names the events it follows in `parents` (none for an origin event, several for a fusion), and its `hash` covers its payload and its parents' hashes, so altering an event breaks the hash of every event descended from it. `confidence` is the entity's score after this event; the entity's own confidence is that of its latest event.
 		 */
 		TextAuditEvent: {
 			/**
@@ -18883,55 +17838,22 @@ export interface components {
 			 *     has happened.
 			 */
 			confidence: components["schemas"]["Confidence"];
-			/**
-			 * @description This event's hash, over its payload and its parents' hashes. Assigned by
-			 *     `AuditLog` when the event is recorded; read it through
-			 *     `hash`. Recomputing it is how the DAG is verified.
-			 *
-			 *     Not publicly settable: only `AuditLog` assigns it, so a caller cannot
-			 *     forge a self-consistent event outside the recording path.
-			 */
+			/** @description This event's hash, over its payload and its parents' hashes, in lowercase hex. Set when the event is recorded; recomputing it verifies the trail. */
 			hash: components["schemas"]["AuditHash"];
 			/**
 			 * @description Kind of event, with its event-specific detail, who acted, and its
 			 *     rationale.
 			 */
 			kind: components["schemas"]["TextAuditKind"];
-			/**
-			 * @description The events this one follows, by their hash. Empty for an origin event, one
-			 *     entry for a normal step, several for a fusion. Assigned by `AuditLog`
-			 *     when the event is recorded; read it through `parents`.
-			 *
-			 *     Not publicly settable: the links are the tamper-evident structure, so
-			 *     only `AuditLog::record` / `AuditLog::record_fusion` assign them.
-			 */
+			/** @description The hashes of the events this one follows: none for an origin event, one for a normal step, several for a fusion. Set when the event is recorded. */
 			parents: components["schemas"]["AuditHash"][];
 			/** @description When the event happened (UTC). */
 			timestamp: string;
 		};
 		/**
-		 * @description What kind of `AuditEvent` happened, with its event-specific detail.
+		 * @description What kind of event happened, tagged by `kind`, with its own detail.
 		 *
-		 *     It also carries the rationale for why it happened.
-		 *
-		 *     A thin tagged union: each variant wraps one payload struct (e.g.
-		 *     `Redacted`, `Selected`, `Manual`) that owns that kind's fields, its
-		 *     docs, and how it folds into the audit hash. Match on a variant to reach its
-		 *     payload:
-		 *
-		 *     ```
-		 *     # use elide_core::audit::AuditKind;
-		 *     # use elide_core::modality::text::Text;
-		 *     # fn show(kind: &AuditKind<Text>) {
-		 *     if let AuditKind::Redacted(redaction) = kind {
-		 *         let _ = &redaction.selection;
-		 *     }
-		 *     # }
-		 *     ```
-		 *
-		 *     `#[non_exhaustive]`: new event kinds can be added compatibly. The
-		 *     recognition kinds (`Pattern`, `Model`) carry the matched `Location`;
-		 *     the rest carry their own data.
+		 *     The recognition kinds, `pattern` and `model`, carry the matched location; the others carry their own data. New kinds may be added.
 		 */
 		TextAuditKind:
 			| {
@@ -19005,43 +17927,20 @@ export interface components {
 					kind: "annotated";
 			  };
 		/**
-		 * @description An `Entity`'s full audit trail, as a tamper-evident DAG of events.
+		 * @description An entity's full audit trail: every event in its life, as a tamper-evident graph.
 		 *
-		 *     It holds every `AuditEvent` in the entity's life.
+		 *     It records each recognizer that found the entity, the fusion that joined them, any confidence calibration, and the redaction that hid it. Nothing is collapsed: every recognizer keeps its own event with its location and score.
 		 *
-		 *     Where Presidio keeps a shallow, optional, per-stage explanation that is
-		 *     stripped by default, an `AuditLog` is always present and records the
-		 *     entity's *entire* life: each recognizer that found it, the fusion
-		 *     that joined them, any confidence calibration, and the redaction that hid it.
-		 *     Nothing is collapsed: every recognizer keeps its own recognition event with
-		 *     its location and score.
-		 *
-		 *     The events form a **directed acyclic graph**, not a flat list. A recognizer
-		 *     records an origin event (no parents); each later step links to the event it
-		 *     follows; and a fusion links to *several* parents at
-		 *     once: the heads of the trails it combines. This is the true shape of a
-		 *     deduplicated entity: two recognizers are siblings, then a fusion joins them.
-		 *     The events are stored in the order they were recorded, which is a
-		 *     topological order of the DAG (a parent is always recorded before its
-		 *     children).
-		 *
-		 *     Two chains ride the DAG's edges:
-		 *
-		 *     - a **confidence chain**, where each event's `confidence` is the entity's
-		 *       effective score after it; the score flowing *in* is its parents'
-		 *       confidence, so `final_confidence` and the full history are recoverable;
-		 *     - a **hash chain**, where each event's `hash` folds its payload together
-		 *       with its parents' hashes, so any edit, reorder, insertion, or deletion of
-		 *       an earlier event breaks every event downstream. `verify` walks the DAG
-		 *       and reports the first break.
+		 *     The events form a directed acyclic graph, stored in the order they were recorded (a parent always before its children). Each event's `confidence` is the entity's score after it, and each event's `hash` covers its payload and its parents' hashes, so altering an event breaks the hash of every event descended from it, and an event whose parents are missing or out of order fails verification.
 		 */
 		TextAuditLog: components["schemas"]["TextAuditEvent"][];
 		/**
 		 * @description One change to an analyzed document: an add, a retag, or a suppress.
 		 *
-		 *     `Add` carries no id because the entity does not exist yet; the
-		 *     engine mints one when the edit is applied, so a client cannot
-		 *     collide with a real detection or shadow an existing entity.
+		 *     An `add` carries no id because the entity does not
+		 *     exist yet; the engine mints one when the edit is applied, so a
+		 *     client cannot collide with a real detection or shadow an existing
+		 *     entity.
 		 */
 		TextEdit:
 			| {
@@ -19050,26 +17949,9 @@ export interface components {
 					/** @description What the reviewer says this is. */
 					label: components["schemas"]["LabelRef"];
 					/**
-					 * @description Where it sits, in the coordinates of the part it joins.
+					 * @description Where it sits, in the coordinates of the part it joins: a span of UTF-8 byte offsets into the decoded text, a bounding box in an image, a time span in audio, a row and column in a table. A DOCX's `word/document.xml` text belongs to the document part itself, not to a nested one.
 					 *
-					 *     Each medium addresses its own way: text a span of UTF-8 byte
-					 *     offsets into the decoded stream, images a bounding box, audio a time
-					 *     span, tabular a row and column. A DOCX's
-					 *     `word/document.xml` text belongs to the document part
-					 *     itself, not to a nested one.
-					 *
-					 *     Text makes that a choice between two shapes. A caller with a
-					 *     decoded offset sends a `Detected` location, which always
-					 *     carries a span; one holding only raw file bytes or a
-					 *     rendered region — a reviewer selecting text in a PDF, say —
-					 *     sends a `Marked` one, which carries no span and is
-					 *     reverse-resolved by the engine. A location carrying neither a
-					 *     span nor an anchor is unrepresentable, so there is no
-					 *     names-nothing case to handle — a zero-length span is still a
-					 *     span, and still reports `is_empty`.
-					 *
-					 *     The other three media have no such choice: their
-					 *     coordinates are the only way in.
+					 *     Text takes one of two shapes, told apart by whether it carries a `span`. A caller with a decoded offset sends a `Detected` location (`kind` `inline`, `source` or `rendered`), which always carries a span. One holding only raw file bytes or a rendered region, such as a reviewer selecting text in a PDF, sends a `Marked` one (`kind` `source` with `refs`, or `rendered` with `page` and `rects`), which carries no span and is resolved by the engine. A zero-length span is still a span.
 					 */
 					location: components["schemas"]["TextLocation"];
 					/**
@@ -19139,27 +18021,9 @@ export interface components {
 		/**
 		 * @description A detected piece of sensitive information, located in its modality.
 		 *
-		 *     Generic over the `Modality` `M`, which is what makes the model
-		 *     multimodal: a text pipeline yields `Entity<Text>`, an audio pipeline
-		 *     `Entity<Audio>`, and so on. The entity's location is the modality's
-		 *     `Location` type, `M::Location`.
+		 *     Everything an entity says is what its `audit` trail records: its label, location, and confidence, where it matched in the recognized text, its language and coreference cluster, whether detection dropped it or a reviewer suppressed it, and the operator picked and applied. An entity whose fields disagree with its trail is refused when read back.
 		 *
-		 *     # The entity is its trail
-		 *
-		 *     Everything an entity says is what its `audit` trail records, read along
-		 *     the trail's line from its origin to its tip: its label,
-		 *     location, and confidence, where it matched in the recognized text, its
-		 *     language and coreference cluster, whether detection dropped it or a
-		 *     reviewer suppressed it, and the operator picked and applied. The fields are that reading, kept as it
-		 *     changes: an entity changes only by recording an event, and an entity read
-		 *     back whose fields disagree with its trail is refused.
-		 *
-		 *     A recognizer emits an entity started by a single recognition
-		 *     `AuditEvent` (its own finding). When several recognizers find the same
-		 *     thing, a fusion step (in `elide-detection`) combines their entities into
-		 *     one: the survivor's `location` and `confidence` are the *fused*
-		 *     values, and every contributing recognition event, plus a fusion event, is
-		 *     retained in its audit trail.
+		 *     When several recognizers find the same thing, their findings are fused into one entity: its `location` and `confidence` are the fused values, and every contributing recognition event, plus a fusion event, stays in its trail.
 		 */
 		TextEntity: {
 			audit: components["schemas"]["TextAuditLog"];
@@ -19176,30 +18040,16 @@ export interface components {
 			coref?: components["schemas"]["EntityCoRef"];
 			/** Format: uuid */
 			id: string;
-			/**
-			 * @description What kind of sensitive information this is (resolved via a
-			 *     `LabelCatalog`).
-			 */
+			/** @description What kind of sensitive information this is, by label id. */
 			label: components["schemas"]["LabelRef"];
-			/**
-			 * @description The language of this entity's surrounding text, when a recognizer
-			 *     resolved one. `None` when unknown or language-agnostic.
-			 */
+			/** @description The language of the entity's surrounding text, when a recognizer resolved one. Absent or `null` when unknown or language-agnostic. */
 			language?: string;
 			/**
 			 * @description Location of the entity within the medium (fused, if it came from more
 			 *     than one detection).
 			 */
 			location: components["schemas"]["TextLocation"];
-			/**
-			 * @description Byte range of the match in the *recognized text* it was found in (the
-			 *     OCR layout text, the audio transcript, or the text payload itself),
-			 *     the stable key back into that enrichment artifact, where the rich
-			 *     context lives (which OCR block, which speaker) that the geometric
-			 *     location cannot hold. `None` for entities not found via text
-			 *     recognition (e.g. a VLM box). An audit key, not a coordinate:
-			 *     redaction uses the location; an audit uses this with the artifact.
-			 */
+			/** @description Byte range of the match in the recognized text it was found in (the OCR layout text, the audio transcript, or the text itself): the key into that enrichment artifact, which holds context the location cannot (which OCR block, which speaker). Absent or `null` for an entity not found in text, such as a vision model's box. An audit key, not a coordinate: redaction uses the location. */
 			recognized_range?: components["schemas"]["Range_of_uint"];
 		};
 		/**
@@ -19210,14 +18060,14 @@ export interface components {
 		 *     `location`, with its kind in `content`, by the stream that decoded it.
 		 *
 		 *     Distinct from `Pattern`/`Model` because a flagged item is not *matched*
-		 *     out of free content: the format names it, and it is simply present. There
-		 *     is nothing probabilistic to weigh, so the entity carries it as its own event
+		 *     out of free content: the format names it, and it is simply present. There is
+		 *     nothing probabilistic to weigh, so the entity carries it as its own event
 		 *     kind rather than pretending a pattern fired.
 		 */
 		TextFlagged: {
 			/**
-			 * @description The kind of hidden content the item is, whose
-			 *     `Disposition` flagged it.
+			 * @description The kind of hidden content the item is, whose `Disposition` flagged
+			 *     it.
 			 */
 			content: components["schemas"]["HiddenContentKind"];
 			/** @description The stream that flagged the item, named after its format. */
@@ -19271,25 +18121,11 @@ export interface components {
 			location: components["schemas"]["TextLocation"];
 		};
 		/**
-		 * @description Where an entity sits in text: a byte span and how it maps to the source.
+		 * @description Where an entity sits in text: a byte span, and how it maps to the source.
 		 *
-		 *     Two independent facts, one per level:
+		 *     A location detected over the decoded text always carries a byte span; a marked location, a reviewer's selection on a medium with no decoded text (a PDF region, a container part), has none. Each says, by `kind`, where the text physically lives: the span itself (`inline`, plain text), raw bytes elsewhere (`source`, for OOXML or JSON escapes), or a region of a rendered page (`rendered`, for PDF).
 		 *
-		 *     - **Is there a decoded span?** A `Detected` location was found by a
-		 *       recognizer over the decoded detection text and always carries a byte span;
-		 *       a `Marked` location is a reviewer's selection on a medium with no decoded
-		 *       text (a PDF region, or a specific container part) and has none.
-		 *     - **Where does the text physically live?** Each level's variant says: the span
-		 *       is its own source (plain text, `Detected::Inline`), raw bytes elsewhere
-		 *       (OOXML/JSON escapes, the `Source` variants), or a rendered-page region (PDF,
-		 *       the `Rendered` variants).
-		 *
-		 *     A reviewer marking plain text gives a byte range, so it is a
-		 *     `Detected::Inline`, not a `Marked` — which is why `Marked` has no inline
-		 *     variant, and a location naming nothing is unrepresentable.
-		 *
-		 *     Ordering, overlap, and union are defined on the decoded span (a `Marked`
-		 *     location has none, so it never range-dedups); the physical anchor rides along.
+		 *     Ordering, overlap, and union are defined on the decoded span, so a marked location never merges with another by range.
 		 */
 		TextLocation:
 			| components["schemas"]["Detected"]
@@ -19302,17 +18138,13 @@ export interface components {
 		 *     supplied).
 		 */
 		TextManual: {
-			/**
-			 * @description The reviewer's rationale, when supplied (e.g. a freeform
-			 *     `"false positive"`, or a cited authority). `None` for an unexplained
-			 *     override.
-			 */
+			/** @description The reviewer's rationale, when supplied (a freeform `"false positive"`, or a cited authority). Absent or `null` for an unexplained decision. */
 			attribution?: components["schemas"]["Attribution"];
 			/** @description The reviewer who made the decision. */
 			by: string;
 			/**
-			 * @description Where the decision applies, in modality-native coordinates: the
-			 *     entity's location after a relocation, or the region a verdict covered.
+			 * @description Where the decision applies, in modality-native coordinates: the entity's
+			 *     location after a relocation, or the region a verdict covered.
 			 */
 			location: components["schemas"]["TextLocation"];
 		} & (
@@ -19349,12 +18181,7 @@ export interface components {
 			location: components["schemas"]["TextLocation"];
 			/** @description Model metadata (name, version). */
 			model: components["schemas"]["ModelId"];
-			/**
-			 * @description Where the recognizer matched in the text it read (the OCR layout
-			 *     text, the audio transcript, or the text payload itself): the key back
-			 *     into that enrichment artifact. `None` when it did not match text, as a
-			 *     vision model drawing a box does not.
-			 */
+			/** @description Where the recognizer matched in the text it read (the OCR layout text, the audio transcript, or the text itself), the key into that enrichment artifact. Absent or `null` when it did not match text, as a vision model drawing a box does not. */
 			recognized_range?: components["schemas"]["Range_of_uint"];
 			/** @description The recognizer that asked the model. */
 			recognizer: components["schemas"]["ComponentId"];
@@ -19371,12 +18198,7 @@ export interface components {
 			label: components["schemas"]["LabelRef"];
 			/** @description Where the recognizer matched. */
 			location: components["schemas"]["TextLocation"];
-			/**
-			 * @description Where the recognizer matched in the text it read (the OCR layout
-			 *     text, the audio transcript, or the text payload itself): the key back
-			 *     into that enrichment artifact. `None` when it did not match text, as a
-			 *     vision model drawing a box does not.
-			 */
+			/** @description Where the recognizer matched in the text it read (the OCR layout text, the audio transcript, or the text itself), the key into that enrichment artifact. Absent or `null` when it did not match text, as a vision model drawing a box does not. */
 			recognized_range?: components["schemas"]["Range_of_uint"];
 			/** @description The recognizer that matched. */
 			recognizer: components["schemas"]["ComponentId"];
@@ -19384,18 +18206,9 @@ export interface components {
 			rule: components["schemas"]["PatternRule"];
 		};
 		/**
-		 * @description The redaction *execution*: the entity was hidden as a `Selected` event
-		 *     decided.
+		 * @description The redaction as executed: how much what the operator wrote leaks, and where it wrote.
 		 *
-		 *     It records how much what the operator wrote leaks, and where it wrote.
-		 *
-		 *     It names that selection event by its hash, so which operator ran and why
-		 *     are read from the decision itself, see `AuditLog::applied_selection`. Its
-		 *     own leak profile is the treatment that ran, which can leak less than the
-		 *     decision's when the operator has a fallback. `AuditLog::verify` checks the link names
-		 *     an earlier selection event on the same trail. `location` is where the
-		 *     operator wrote: the entity's location, with a mark resolved to the span it
-		 *     covers.
+		 *     It names the selection event it carried out by that event's hash, so which operator ran and why are read from the selection. Its leak profile is the treatment that ran, which can leak less than the selection's when the operator fell back. `location` is where the operator wrote: the entity's location, with a mark resolved to the span it covers.
 		 */
 		TextRedacted: {
 			/** @description How much what the operator wrote leaks about the original. */
@@ -19405,7 +18218,7 @@ export interface components {
 			/** @description The hash of the `Selected` event this redaction applied. */
 			selection: components["schemas"]["AuditHash"];
 		};
-		/** @description Operator spec a `redact` text rule carries. */
+		/** @description Operator spec a rule's `action` carries for a text entity. */
 		TextRedaction:
 			| {
 					/** @constant */
@@ -19464,10 +18277,10 @@ export interface components {
 					default_language?: components["schemas"]["LanguageTag"];
 					/**
 					 * @description Template for entity labels outside the built-in PII
-					 *     catalogue, which `Fake` can't generate.
+					 *     catalog, which `fake` can't generate.
 					 *
 					 *     Supports the same `{label}` / `{value}` / `{coref}`
-					 *     placeholders as `Replace`. Defaults to `[{label}]`.
+					 *     placeholders as `replace`. Defaults to `[{label}]`.
 					 * @default [{label}]
 					 */
 					fallback_template?: string;
@@ -19517,8 +18330,7 @@ export interface components {
 			| {
 					/**
 					 * Format: double
-					 * @description Threshold at or above which values collapse to
-					 *     `ceiling_bucket`; `None` disables it.
+					 * @description Threshold at or above which values collapse to `ceiling_bucket`. Absent or `null` disables it.
 					 */
 					ceiling?: number;
 					/**
@@ -19526,15 +18338,11 @@ export interface components {
 					 *     it is set, else ignored.
 					 */
 					ceiling_bucket?: components["schemas"]["ClampBucket"];
-					/**
-					 * @description Operator for a value that isn't a finite number; `None`
-					 *     removes it, elide's default.
-					 */
+					/** @description Operator for a value that isn't a finite number. Absent or `null` removes it, elide's default. */
 					fallback?: components["schemas"]["TerminalFallback"];
 					/**
 					 * Format: double
-					 * @description Threshold at or below which values collapse to
-					 *     `floor_bucket`; `None` disables it.
+					 * @description Threshold at or below which values collapse to `floor_bucket`. Absent or `null` disables it.
 					 */
 					floor?: number;
 					/**
@@ -19546,40 +18354,28 @@ export interface components {
 					kind: "clamp";
 			  }
 			| {
-					/**
-					 * @description Operator for a value that isn't a parseable date; `None`
-					 *     removes it, elide's default.
-					 */
+					/** @description Operator for a value that isn't a parseable date. Absent or `null` removes it, elide's default. */
 					fallback?: components["schemas"]["TerminalFallback"];
 					/**
-					 * @description Coarseness of the output, by default `Year`.
+					 * @description Coarseness of the output, by default `year`.
 					 * @default year
 					 */
 					granularity?: components["schemas"]["DateGranularity"];
 					/** @constant */
 					kind: "generalize_date";
 					/**
-					 * @description Which input convention to accept, by default `Iso`.
+					 * @description Which input convention to accept, by default `iso`.
 					 * @default iso
 					 */
 					style?: components["schemas"]["DateStyle"];
 			  };
 		/** @description A context keyword near the entity lifted its confidence. */
 		TextRefined: {
-			/**
-			 * @description The located `Hint` the keyword fired from, when the match came from an
-			 *     out-of-band hint (a column header, a key) rather than the in-text word
-			 *     window. `None` for an in-text-window match.
-			 */
+			/** @description The located hint the keyword fired from, when the match came from an out-of-band hint (a column header, a key) rather than the words around the entity. Absent or `null` for an in-text match. */
 			hint?: components["schemas"]["TextHint"];
 			/** @description Keyword that fired the boost. */
 			keyword: string;
-			/**
-			 * @description Where the boosting keyword sits in the medium. For a hint match this
-			 *     mirrors the hint's own location; for an in-text-window match it is the
-			 *     keyword resolved through the modality's `locate`. `None` when the
-			 *     keyword's stream range could not be placed.
-			 */
+			/** @description Where the boosting keyword sits in the medium. For a hint match this is the hint's own location. Absent or `null` when the keyword could not be placed. */
 			location?: components["schemas"]["TextLocation"];
 			/** @description The recognizer whose context keyword fired. */
 			recognizer: components["schemas"]["ComponentId"];
@@ -19593,21 +18389,7 @@ export interface components {
 			 */
 			modality: "text";
 		};
-		/**
-		 * @description Half-open `[start, end)` stream interval, measured in microseconds.
-		 *
-		 *     The coordinate a time-addressed medium (audio, video) uses to locate a
-		 *     region: a transcribed segment, a redacted span. Microsecond precision
-		 *     is finer than both word-level speech timings and per-sample audio
-		 *     resolution, so a span never loses precision being carried as a
-		 *     `TimeSpan`; the endpoints are non-negative offsets by construction.
-		 *
-		 *     Half-open like a byte range: `[start, end)`, so two intervals that
-		 *     merely touch (`a.end == b.start`) do not `overlap`.
-		 *
-		 *     `from_millis` and `as_millis` bridge the millisecond-based APIs
-		 *     that surround it (audio durations, provider timings reported in ms).
-		 */
+		/** @description A half-open time range in an audio clip, from `start_us` to `end_us` in microseconds. Spans that only touch (one's end is the other's start) do not overlap. */
 		TimeSpan: {
 			/**
 			 * Format: uint64
@@ -19648,28 +18430,18 @@ export interface components {
 		};
 		/** @description Expiration options for API tokens. */
 		TokenExpiration: "never" | "in7Days" | "in30Days" | "in90Days" | "in1Year";
-		/**
-		 * @description An owned token sequence, the `Text` modality's artifact.
-		 *
-		 *     A tokenizing enricher produces it, and a context enhancer reads it.
-		 *
-		 *     Tokens are sorted by `offset.start` (producers should emit them in order;
-		 *     consumer-side code assumes this). A context enhancer borrows the underlying
-		 *     slice via `as_slice` and walks it by count when scoring an
-		 *     entity's neighbourhood. Empty (`Default`) until a tokenizing enricher fills
-		 *     it, the enhancer then tokenizes on demand instead.
-		 */
+		/** @description The tokens of a text, the text modality's artifact: what a tokenizing enricher produced, sorted by start offset. Empty until one runs. */
 		Tokens: components["schemas"]["Token"][];
 		/**
 		 * @description One span of a `Transcription`: the audio it covers and the text heard.
 		 *
 		 *     It may also carry diarization, language, confidence, and per-word timings.
 		 *
-		 *     `speaker_id` is populated only by backends with diarization;
-		 *     `language` by backends that emit per-segment language detection;
-		 *     `confidence` when the backend reports one; `words` when it emits a
-		 *     word-level breakdown (which is what lets a sub-segment range resolve to
-		 *     a tighter span than the whole segment).
+		 *     `speaker_id` is populated only by backends with diarization; `language` by
+		 *     backends that emit per-segment language detection; `confidence` when the
+		 *     backend reports one; `words` when it emits a word-level breakdown (which is
+		 *     what lets a sub-segment range resolve to a tighter span than the whole
+		 *     segment).
 		 */
 		TranscriptSegment: {
 			/** @description Backend confidence in the segment, when reported. */
@@ -19698,25 +18470,11 @@ export interface components {
 			/** @description The word text, as it appears in the segment text. */
 			text: string;
 		};
-		/**
-		 * @description A timestamped transcript of an audio clip, its text keyed by time span.
-		 *
-		 *     An ordered set of `TranscriptSegment`s. The flat
-		 *     `text`, the segments joined, is what a recognizer
-		 *     inspects; `resolve` maps a byte range of that text back
-		 *     to the `TimeSpan` it occupies, using the segments' (and their words')
-		 *     timings. Empty when the backend produced nothing (silence, or a no-op
-		 *     backend).
-		 */
+		/** @description A timestamped transcript of an audio clip: its segments in order, and their text joined. Empty when the backend produced nothing (silence, or a no-op backend). */
 		Transcription: {
 			/** @description Segments in stream order. */
 			segments: components["schemas"]["TranscriptSegment"][];
-			/**
-			 * @description The segments' text joined by `SEGMENT_SEPARATOR`, cached so
-			 *     recognition and byte-range resolution share one flat string. Each
-			 *     segment's text begins at a known offset within it (see
-			 *     `segment_offsets`).
-			 */
+			/** @description The segments' text joined by a space: the text recognizers read. */
 			text: string;
 		};
 		/**
@@ -19743,9 +18501,10 @@ export interface components {
 		 *     multiplies back by whatever size it renders at.
 		 *
 		 *     Stored and serialized as the flat `{ x, y, width, height }` a renderer wants
-		 *     (`x`/`y` the top-left origin, both in fractions). Field values are not clamped
-		 *     to `0.0..=1.0`: the type carries the *intent* of unit-square coordinates, not
-		 *     a hard invariant, and a box may legitimately sit slightly outside the medium.
+		 *     (`x`/`y` the top-left origin, both in fractions). Field values are not
+		 *     clamped to `0.0..=1.0`: the type carries the *intent* of unit-square
+		 *     coordinates, not a hard invariant, and a box may legitimately sit slightly
+		 *     outside the medium.
 		 */
 		UnitBoundingBox: {
 			/**
@@ -19987,8 +18746,8 @@ export interface components {
 			/** @description The finding's label. */
 			label: components["schemas"]["LabelRef"];
 			/**
-			 * @description How much what was written in its place leaks. It can leak less than
-			 *     the selection's profile, when the operator's fallback did not run.
+			 * @description How much what was written in its place leaks. It can leak less than the
+			 *     selection's profile, when the operator's fallback did not run.
 			 */
 			leak_profile: components["schemas"]["LeakProfile"];
 			/**
@@ -19999,8 +18758,8 @@ export interface components {
 			/** @description The part the finding is in. */
 			part: string[];
 			/**
-			 * @description The decision that hid it: the operator, the rule that chose it, and
-			 *     the policy's reason.
+			 * @description The decision that hid it: the operator, the rule that chose it, and the
+			 *     policy's reason.
 			 */
 			selection: components["schemas"]["Selected"];
 		};
