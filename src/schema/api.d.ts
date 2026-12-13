@@ -12448,7 +12448,7 @@ export interface components {
 				| components["schemas"]["TextReportPart"]
 			)[];
 			policy?: components["schemas"]["HiddenContentPolicy"];
-			source: components["schemas"]["AuditHash"];
+			source: components["schemas"]["AuditDigest"];
 			stripped?: components["schemas"]["StrippedItem"][];
 			unanalyzed?: {
 				id: string[];
@@ -12470,7 +12470,7 @@ export interface components {
 				| components["schemas"]["TabularArtifactPart"]
 				| components["schemas"]["TextArtifactPart"]
 			)[];
-			source: components["schemas"]["AuditHash"];
+			source: components["schemas"]["AuditDigest"];
 		};
 		/**
 		 * @description A fully-typed inference connection configuration, across every inference kind.
@@ -12543,14 +12543,14 @@ export interface components {
 			 */
 			confidence: components["schemas"]["Confidence"];
 			/** @description This event's hash, over its payload and its parents' hashes, in lowercase hex. Set when the event is recorded; recomputing it verifies the trail. */
-			hash: components["schemas"]["AuditHash"];
+			hash: components["schemas"]["AuditDigest"];
 			/**
 			 * @description Kind of event, with its event-specific detail, who acted, and its
 			 *     rationale.
 			 */
 			kind: components["schemas"]["AudioAuditKind"];
 			/** @description The hashes of the events this one follows: none for an origin event, one for a normal step, several for a fusion. Set when the event is recorded. */
-			parents: components["schemas"]["AuditHash"][];
+			parents: components["schemas"]["AuditDigest"][];
 			/** @description When the event happened (UTC). */
 			timestamp: string;
 		};
@@ -12924,7 +12924,7 @@ export interface components {
 			/** @description Where the operator wrote. */
 			location: components["schemas"]["AudioLocation"];
 			/** @description The hash of the `Selected` event this redaction applied. */
-			selection: components["schemas"]["AuditHash"];
+			selection: components["schemas"]["AuditDigest"];
 		};
 		/** @description Operator spec a rule's `action` carries for an audio entity. */
 		AudioRedaction:
@@ -13009,7 +13009,7 @@ export interface components {
 					| components["schemas"]["TextReportPart"]
 				)[];
 				policy?: components["schemas"]["HiddenContentPolicy"];
-				source: components["schemas"]["AuditHash"];
+				source: components["schemas"]["AuditDigest"];
 				stripped?: components["schemas"]["StrippedItem"][];
 				unanalyzed?: {
 					id: string[];
@@ -13024,7 +13024,7 @@ export interface components {
 		 *
 		 *     Each event hashes its payload together with its parents' hashes, so altering an event breaks the hash of every event descended from it. The all-zero hash is the link an origin event (one with no parents) chains from.
 		 */
-		AuditHash: string;
+		AuditDigest: string;
 		/**
 		 * @description The sign-in methods this deployment offers, and whether it accepts sign-ups.
 		 *
@@ -13136,11 +13136,8 @@ export interface components {
 		};
 		/** @description The confidence was rescaled by the recognizer's calibration for the label. */
 		Calibrated: {
-			/**
-			 * Format: double
-			 * @description Multiplier applied.
-			 */
-			factor: number;
+			/** @description Multiplier applied. */
+			factor: components["schemas"]["Multiplier"];
 			/** @description The recognizer whose scores were rescaled. */
 			recognizer: components["schemas"]["ComponentId"];
 		};
@@ -13155,7 +13152,7 @@ export interface components {
 			/** @description Each decision a reviewer made about a finding, in the order made. */
 			decisions: components["schemas"]["Decision"][];
 			/** @description The digest of that applied report. */
-			digest: components["schemas"]["AuditHash"];
+			digest: components["schemas"]["AuditDigest"];
 			/** @description Each finding the output leaves visible, with why. */
 			disclosed: components["schemas"]["Disclosed"][];
 			/** @description When its last finding was redacted. Absent or `null` when none was. */
@@ -13431,7 +13428,8 @@ export interface components {
 		 *
 		 *     A `Confidence` at or above the threshold *passes*; below it is filtered
 		 *     out. Kept a separate type from `Confidence` so a cutoff can never be
-		 *     passed where a score is expected, or vice versa.
+		 *     passed where a score is expected, or vice versa. Stored in the same whole
+		 *     millionths as a score, so `passes` compares exactly.
 		 */
 		ConfidenceThreshold: number;
 		/** @description Params of a connection activity (`connection.*`). */
@@ -14723,14 +14721,14 @@ export interface components {
 			 */
 			confidence: components["schemas"]["Confidence"];
 			/** @description This event's hash, over its payload and its parents' hashes, in lowercase hex. Set when the event is recorded; recomputing it verifies the trail. */
-			hash: components["schemas"]["AuditHash"];
+			hash: components["schemas"]["AuditDigest"];
 			/**
 			 * @description Kind of event, with its event-specific detail, who acted, and its
 			 *     rationale.
 			 */
 			kind: components["schemas"]["ImageAuditKind"];
 			/** @description The hashes of the events this one follows: none for an origin event, one for a normal step, several for a fusion. Set when the event is recorded. */
-			parents: components["schemas"]["AuditHash"][];
+			parents: components["schemas"]["AuditDigest"][];
 			/** @description When the event happened (UTC). */
 			timestamp: string;
 		};
@@ -15105,7 +15103,7 @@ export interface components {
 			/** @description Where the operator wrote. */
 			location: components["schemas"]["ImageLocation"];
 			/** @description The hash of the `Selected` event this redaction applied. */
-			selection: components["schemas"]["AuditHash"];
+			selection: components["schemas"]["AuditDigest"];
 		};
 		/** @description Operator spec a rule's `action` carries for an image entity. */
 		ImageRedaction:
@@ -15566,14 +15564,14 @@ export interface components {
 			 */
 			confidence: components["schemas"]["Confidence"];
 			/** @description This event's hash, over its payload and its parents' hashes, in lowercase hex. Set when the event is recorded; recomputing it verifies the trail. */
-			hash: components["schemas"]["AuditHash"];
+			hash: components["schemas"]["AuditDigest"];
 			/**
 			 * @description Kind of event, with its event-specific detail, who acted, and its
 			 *     rationale.
 			 */
 			kind: components["schemas"]["MetadataAuditKind"];
 			/** @description The hashes of the events this one follows: none for an origin event, one for a normal step, several for a fusion. Set when the event is recorded. */
-			parents: components["schemas"]["AuditHash"][];
+			parents: components["schemas"]["AuditDigest"][];
 			/** @description When the event happened (UTC). */
 			timestamp: string;
 		};
@@ -15872,7 +15870,7 @@ export interface components {
 			/** @description Where the operator wrote. */
 			location: components["schemas"]["MetadataLocation"];
 			/** @description The hash of the `Selected` event this redaction applied. */
-			selection: components["schemas"]["AuditHash"];
+			selection: components["schemas"]["AuditDigest"];
 		};
 		/** @description A context keyword near the entity lifted its confidence. */
 		MetadataRefined: {
@@ -15917,6 +15915,21 @@ export interface components {
 			/** @description Model version string, when known. */
 			version?: string;
 		};
+		/**
+		 * Format: double
+		 * @description A confidence multiplier, checked on construction to be finite and
+		 *     non-negative.
+		 *
+		 *     A negative or NaN multiplier has no meaning as a scale, and an infinite one
+		 *     turns a zero score into NaN, so neither can be built. A large finite
+		 *     multiplier is capped at `MAX`: a scaled `Confidence` clamps to
+		 *     `[0, 1]`, and `MAX` already lifts the smallest non-zero score to `1`, so
+		 *     every larger factor scales every score the same.
+		 *
+		 *     Stored in whole millionths, the steps an audit hash covers, so a factor
+		 *     verifies after a trip through any serialized form.
+		 */
+		Multiplier: number;
 		/**
 		 * @description Defines the type of notification event sent to a user.
 		 *
@@ -17254,14 +17267,14 @@ export interface components {
 			 */
 			confidence: components["schemas"]["Confidence"];
 			/** @description This event's hash, over its payload and its parents' hashes, in lowercase hex. Set when the event is recorded; recomputing it verifies the trail. */
-			hash: components["schemas"]["AuditHash"];
+			hash: components["schemas"]["AuditDigest"];
 			/**
 			 * @description Kind of event, with its event-specific detail, who acted, and its
 			 *     rationale.
 			 */
 			kind: components["schemas"]["TabularAuditKind"];
 			/** @description The hashes of the events this one follows: none for an origin event, one for a normal step, several for a fusion. Set when the event is recorded. */
-			parents: components["schemas"]["AuditHash"][];
+			parents: components["schemas"]["AuditDigest"][];
 			/** @description When the event happened (UTC). */
 			timestamp: string;
 		};
@@ -17655,7 +17668,7 @@ export interface components {
 			/** @description Where the operator wrote. */
 			location: components["schemas"]["TabularLocation"];
 			/** @description The hash of the `Selected` event this redaction applied. */
-			selection: components["schemas"]["AuditHash"];
+			selection: components["schemas"]["AuditDigest"];
 		};
 		/** @description Operator spec a rule's `action` carries for a tabular entity. */
 		TabularRedaction:
@@ -17839,14 +17852,14 @@ export interface components {
 			 */
 			confidence: components["schemas"]["Confidence"];
 			/** @description This event's hash, over its payload and its parents' hashes, in lowercase hex. Set when the event is recorded; recomputing it verifies the trail. */
-			hash: components["schemas"]["AuditHash"];
+			hash: components["schemas"]["AuditDigest"];
 			/**
 			 * @description Kind of event, with its event-specific detail, who acted, and its
 			 *     rationale.
 			 */
 			kind: components["schemas"]["TextAuditKind"];
 			/** @description The hashes of the events this one follows: none for an origin event, one for a normal step, several for a fusion. Set when the event is recorded. */
-			parents: components["schemas"]["AuditHash"][];
+			parents: components["schemas"]["AuditDigest"][];
 			/** @description When the event happened (UTC). */
 			timestamp: string;
 		};
@@ -18216,7 +18229,7 @@ export interface components {
 			/** @description Where the operator wrote. */
 			location: components["schemas"]["TextLocation"];
 			/** @description The hash of the `Selected` event this redaction applied. */
-			selection: components["schemas"]["AuditHash"];
+			selection: components["schemas"]["AuditDigest"];
 		};
 		/** @description Operator spec a rule's `action` carries for a text entity. */
 		TextRedaction:
@@ -18500,11 +18513,17 @@ export interface components {
 		 *     divides device coordinates by the medium's dimensions; the consumer
 		 *     multiplies back by whatever size it renders at.
 		 *
-		 *     Stored and serialized as the flat `{ x, y, width, height }` a renderer wants
-		 *     (`x`/`y` the top-left origin, both in fractions). Field values are not
-		 *     clamped to `0.0..=1.0`: the type carries the *intent* of unit-square
-		 *     coordinates, not a hard invariant, and a box may legitimately sit slightly
-		 *     outside the medium.
+		 *     Serialized as the flat `{ x, y, width, height }` a renderer wants (`x`/`y`
+		 *     the top-left origin, both in fractions). Values are not clamped to
+		 *     `0.0..=1.0`: the type carries the *intent* of unit-square coordinates, not
+		 *     a hard invariant, and a box may legitimately sit slightly outside the
+		 *     medium.
+		 *
+		 *     Stored in whole millionths of the medium, the steps an audit hash covers,
+		 *     so a box verifies after a trip through any serialized form. A box made
+		 *     from floats is rounded outward to whole steps, its origin down and its far
+		 *     edges up, so it still covers everything the floats did; a non-finite value
+		 *     reads as `0` or the farthest step on its side.
 		 */
 		UnitBoundingBox: {
 			/**

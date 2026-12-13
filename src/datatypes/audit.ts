@@ -157,10 +157,17 @@ export type Dropped = Schemas["Dropped"];
  * calibration gives its label.
  */
 export type Calibrated = Schemas["Calibrated"];
+/**
+ * A confidence multiplier: finite and non-negative, stored in whole
+ * millionths. A large finite factor is capped so every multiplier at or above
+ * the cap scales a score the same, and a scaled `Confidence` clamps to
+ * `[0, 1]`.
+ */
+export type Multiplier = Schemas["Multiplier"];
 
 // Audit-event digest and the coarse category a label belongs to.
 /** A 32-byte BLAKE3 digest that links and verifies an audit trail's events. */
-export type AuditHash = Schemas["AuditHash"];
+export type AuditDigest = Schemas["AuditDigest"];
 
 /** Half-open `[start, end)` index range. Generated name; a plain uint range. */
 export type RangeOfUint = Schemas["Range_of_uint"];
