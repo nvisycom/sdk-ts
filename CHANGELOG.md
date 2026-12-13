@@ -8,6 +8,18 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- `Multiplier` — a confidence multiplier (finite, non-negative, stored in whole
+  millionths). It is now the type of `Calibrated.factor`, which was previously
+  an inline `number`
+
+### Changed
+
+- **Breaking:** renamed the `AuditHash` datatype to `AuditDigest`, following the
+  same rename upstream (the underlying type is unchanged — a 32-byte BLAKE3
+  digest in lowercase hex). Import `AuditDigest` instead of `AuditHash`
+
 ## [0.68.0] - 2026-12-06
 
 ### Added
