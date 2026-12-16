@@ -5922,6 +5922,7 @@ export interface paths {
 			parameters: {
 				query?: never;
 				header?: {
+					/** @description The `ETag` of a cached copy of this response: when it is still current, the response is `304 Not Modified` without a body. */
 					"if-none-match"?: string;
 				};
 				path: {
@@ -6030,12 +6031,13 @@ export interface paths {
 		};
 		/**
 		 * Get detection entity
-		 * @description Returns one entity of the detection's report, as in the full report: what it is and where, its state, and its audit trail. `id` is the path of the part holding it and `modality` that part's modality. Entities detection dropped are found too. Caches like the entity list: the response carries the report's `ETag`, and a request sending it in `If-None-Match` gets `304 Not Modified` without the body.
+		 * @description Returns one entity of the detection's report, as in the full report: what it is and where, its state, and its audit trail. `id` is the path of the part holding it and `modality` that part's modality. Entities detection dropped are found too. Caches like the entity list, under an `ETag` of its own: a request sending it in `If-None-Match` gets `304 Not Modified` without the body.
 		 */
 		get: {
 			parameters: {
 				query?: never;
 				header?: {
+					/** @description The `ETag` of a cached copy of this response: when it is still current, the response is `304 Not Modified` without a body. */
 					"if-none-match"?: string;
 				};
 				path: {
@@ -9792,7 +9794,7 @@ export interface paths {
 		};
 		/**
 		 * Get redaction certificate
-		 * @description Returns the certificate the redaction was issued with: what it withheld and what it left visible, and why; the files it read and wrote by digest; the policies it ran under; and each reviewer decision behind it. Its `redaction.digest` matches the redaction's applied report. `status` is where it stands now, as its PDF and its verification show it: `superseded` once a review approved another redaction of the document after this one was made, `complete` once a review approved this one, `needs_review` while a review of the document is open or the workspace requires one, and otherwise `needs_review` only if a finding was left visible because no rule matched it. `approval` is the review state `status` follows (`approved`, `pending`, `untracked`, or `superseded`), which tells an approved release from one nothing was left to check. `activity` is everything that happened to the file, as the PDF prints it: the upload and the detection, which the certificate does not record, each reviewer's decisions, the redaction, and each approval of it by a review that reached its quorum with it. `redacted_by`, each decision's `by`, and each activity's `by` are account ids, which `accounts` resolves. Text callers wrote, such as `document.name` and each decision's `reason`, is carried as written and can hold a withheld value: check it before handing the certificate over.
+		 * @description Returns the certificate the redaction was issued with: what it withheld and what it left visible, and why; the files it read and wrote by digest; the policies it ran under; and each reviewer decision behind it. Its `report` names the applied report it was read from by `id` and `digest`, which matches the redaction's applied report. `status` is where it stands now, as its PDF and its verification show it: `superseded` once a review approved another redaction of the document after this one was made, `complete` once a review approved this one, `needs_review` while a review of the document is open or the workspace requires one, and otherwise `needs_review` only if a finding was left visible because no rule matched it (disclosed as `unchosen`). `approval` is the review state `status` follows (`approved`, `pending`, `untracked`, or `superseded`), which tells an approved release from one nothing was left to check. `activity` is everything that happened to the file, as the PDF prints it: the upload and the detection, which the certificate does not record, each reviewer's decisions, the redaction, and each approval of it by a review that reached its quorum with it. `redacted_by`, each decision's `by`, and each activity's `by` are account ids, which `accounts` resolves. Text callers wrote, such as `document.name` and each decision's `reason`, is carried as written and can hold a withheld value: check it before handing the certificate over.
 		 */
 		get: {
 			parameters: {
@@ -12250,32 +12252,6 @@ export interface components {
 			 */
 			unreadCount: number;
 		};
-		/** @description What a reviewer decided about a finding, such as to suppress it. */
-		Action:
-			| {
-					/** @constant */
-					kind: "include";
-			  }
-			| {
-					/** @constant */
-					kind: "suppress";
-			  }
-			| {
-					/** @constant */
-					kind: "confirm";
-			  }
-			| {
-					/** @description The label it had. */
-					from: components["schemas"]["LabelRef"];
-					/** @constant */
-					kind: "relabel";
-					/** @description The label it was given. */
-					to: components["schemas"]["LabelRef"];
-			  }
-			| {
-					/** @constant */
-					kind: "relocate";
-			  };
 		/**
 		 * @description The typed payload of an audit-log activity, tagged by `type` with its params
 		 *     under `data` (the same `{type, data}` envelope the notification payload and
@@ -12548,7 +12524,7 @@ export interface components {
 		/**
 		 * @description A modality analyzed, with the recognizers and enrichers that ran over it.
 		 *
-		 *     A modality with no recognizer had nothing search its parts for the labels in scope; what its format labels as hidden content (a metadata field, a comment under `flag_everything`) is still found, as the policy says.
+		 *     A modality with no recognizer had nothing search its parts for the labels in scope; hidden content the policy flags (a document property, a comment) is still found, as the policy says.
 		 */
 		Analyzed: {
 			/**
@@ -12581,7 +12557,6 @@ export interface components {
 			parts: (
 				| components["schemas"]["AudioReportPart"]
 				| components["schemas"]["ImageReportPart"]
-				| components["schemas"]["MetadataReportPart"]
 				| components["schemas"]["TabularReportPart"]
 				| components["schemas"]["TextReportPart"]
 			)[];
@@ -12916,6 +12891,11 @@ export interface components {
 			 * @description The entity's id, which a reviewer's edits name it by.
 			 */
 			id: string;
+			/**
+			 * @description The kind of hidden content it is, such as `comment` or `revision`,
+			 *     when its format flagged it. Absent for an entity detection found.
+			 */
+			kind?: components["schemas"]["ContentKind"];
 			/** @description What kind of sensitive information this is, by label id. */
 			label: components["schemas"]["LabelRef"];
 			/** @description The language of the entity's surrounding text, when a recognizer resolved one. Absent or `null` when unknown or language-agnostic. */
@@ -12938,9 +12918,10 @@ export interface components {
 		/**
 		 * @description Detail of a flagged item: hidden content made a redaction subject.
 		 *
-		 *     An item of hidden content its format labels (a metadata field, a comment, an
-		 *     author, a tracked deletion) was made a redaction subject of `label` at
-		 *     `location`, with its kind in `content`, by the stream that decoded it.
+		 *     An item of hidden content (a document property, a comment, an author, a
+		 *     tracked deletion) was made a redaction subject of `label` at `location` by
+		 *     the stream that decoded it, with its `kind`, and the `segment` its format
+		 *     names it by when it has one.
 		 *
 		 *     Distinct from `Pattern`/`Model` because a flagged item is not *matched*
 		 *     out of free content: the format names it, and it is simply present. There is
@@ -12948,17 +12929,22 @@ export interface components {
 		 *     kind rather than pretending a pattern fired.
 		 */
 		AudioFlagged: {
-			/**
-			 * @description The kind of hidden content the item is, whose `Disposition` flagged
-			 *     it.
-			 */
-			content: components["schemas"]["HiddenContentKind"];
 			/** @description The stream that flagged the item, named after its format. */
 			flagged_by: components["schemas"]["ComponentId"];
+			/**
+			 * @description The kind of hidden content the item is, whose `ContentDisposition`
+			 *     flagged it.
+			 */
+			kind: components["schemas"]["ContentKind"];
 			/** @description The label the item was flagged as. */
 			label: components["schemas"]["LabelRef"];
 			/** @description The item's location. */
 			location: components["schemas"]["AudioLocation"];
+			/**
+			 * @description The id its format names the segment by (`dc:creator`, `GPSLatitude`),
+			 *     when it has one, so a rule or a reviewer can address it by name.
+			 */
+			segment?: string;
 		};
 		/**
 		 * @description Several detections of the same finding, fused into this one entity.
@@ -13095,7 +13081,7 @@ export interface components {
 		/**
 		 * @description The redaction as executed: how much what the operator wrote leaks, and where it wrote.
 		 *
-		 *     It names the selection event it carried out by that event's hash, so which operator ran and why are read from the selection. Its leak profile is the treatment that ran, which can leak less than the selection's when the operator fell back. `location` is where the operator wrote: the entity's location, with a mark resolved to the span it covers.
+		 *     It names the selection event it carried out by that event's hash, so which operator ran and why are read from the selection. Its leak profile is the treatment that ran, which can leak less than the selection's when the operator has a fallback. `location` is where the operator wrote: the entity's location, with a mark resolved to the span it covers.
 		 */
 		AudioRedacted: {
 			/** @description How much what the operator wrote leaks about the original. */
@@ -13156,6 +13142,7 @@ export interface components {
 		AudioReportPart: {
 			entities: components["schemas"]["AudioEntity"][];
 			id: string[];
+			kind?: components["schemas"]["ContentKind"];
 			/**
 			 * @description discriminator enum property added by openapi-typescript
 			 * @enum {string}
@@ -13301,33 +13288,77 @@ export interface components {
 			recognizer: components["schemas"]["ComponentId"];
 		};
 		/**
-		 * @description What an applied report withheld, what it left visible, and why.
+		 * @description What one anonymize withheld from a document, what it left visible, and why.
 		 *
-		 *     The review behind both is in its `decisions`. It holds none of the values withheld, and no digest of the original they could be confirmed against. It names the report it was read from by `report` id and `digest`, so it can be checked against that report. Its `withheld` and `disclosed` findings are ordered by part, then by where they sit in the part, and its `decisions` by when they were made.
+		 *     It records the files anonymize read and wrote, the applied report it was
+		 *     read from, and the policies it ran under.
 		 *
-		 *     It does not say how far the redaction reached (the labels in scope, what analyzed each modality, the parts nothing analyzed): that stays on the applied report it names.
+		 *     Issued by the engine's anonymize, to be handed to whoever receives the
+		 *     redacted file: a court, a records requester, a regulator. It holds none of
+		 *     the values withheld, and no plain digest of the original they could be
+		 *     confirmed against. Nothing in it quotes the document but the reasons
+		 *     reviewers gave: free text, carried as written, so read them before handing
+		 *     it over.
+		 *
+		 *     Each part can be checked against what it describes: the document's digests
+		 *     against the files, the report's digest against the stored applied report,
+		 *     and each policy's digest against the policy.
 		 */
 		Certificate: {
+			/**
+			 * @description What the caller asserted about the document when it was analyzed.
+			 *
+			 *     It holds the document's languages and jurisdictions, and the request's
+			 *     purpose, audience, and tags.
+			 */
+			context: components["schemas"]["DocumentContext"];
 			/** @description Each decision a reviewer made about a finding, in the order made. */
 			decisions: components["schemas"]["Decision"][];
-			/** @description The digest of that applied report. */
-			digest: components["schemas"]["AuditDigest"];
-			/** @description Each finding the output leaves visible, with why. */
+			/**
+			 * @description Each finding the output leaves visible, with why.
+			 *
+			 *     Ordered as `withheld` is.
+			 */
 			disclosed: components["schemas"]["Disclosed"][];
-			/** @description When its last finding was redacted. Absent or `null` when none was. */
+			/** @description The file anonymize read, and the file it wrote. */
+			document: components["schemas"]["DocumentRecord"];
+			/** @description When the certificate was issued: when anonymize finished. */
+			issued_at: string;
+			/**
+			 * @description The English display name of each label a finding has, by id: `email
+			 *     address` for `email_address`.
+			 *
+			 *     The PDF prints each label by this name, and a label with none prints
+			 *     as its id.
+			 */
+			labels?: {
+				[key: string]: string;
+			};
+			/** @description Every policy anonymize ran under, in the order it was given them. */
+			policies: components["schemas"]["PolicyRecord"][];
+			/** @description When its last finding was redacted, or `None` when none was. */
 			redacted_at?: string;
 			/**
-			 * Format: uuid
-			 * @description The identity of the report the certificate was read from.
+			 * @description Who ran the redaction, as the caller named them when they asked.
+			 *
+			 *     It is an account id, which the PDF's letterhead can print as a display
+			 *     name.
 			 */
-			report: string;
+			redacted_by: string;
+			/** @description The applied report the certificate was read from. */
+			report: components["schemas"]["ReportRecord"];
 			/**
-			 * @description The hidden content stripped from the document, by item. It names no
-			 *     part: a part stripped whole is not in the output, and its name could
-			 *     tell the recipient what it held.
+			 * @description The content stripped from the document, by kind.
+			 *
+			 *     It names no part: a part stripped whole is not in the output, and its
+			 *     name could tell the recipient what it held.
 			 */
 			stripped: components["schemas"]["Stripped"][];
-			/** @description Each finding the output hides, with the operator that hid it. */
+			/**
+			 * @description Each finding the output hides, with the operator that hid it.
+			 *
+			 *     Ordered by part, then by where it sits in the part.
+			 */
 			withheld: components["schemas"]["Withheld"][];
 		};
 		/**
@@ -13345,19 +13376,32 @@ export interface components {
 			| {
 					/**
 					 * Format: uint
-					 * @description How many findings they decided on, each counted once however many
-					 *     decisions they made about it.
+					 * @description How many findings detection or review made they decided on, each
+					 *     counted once however many decisions they made about it.
 					 */
 					findings: number;
+					/**
+					 * Format: uint
+					 * @description How many flagged items of hidden content they decided on, counted
+					 *     as findings are. Absent when none.
+					 */
+					hidden?: number;
 					/** @constant */
 					kind: "reviewed";
 			  }
 			| {
 					/**
 					 * Format: uint
-					 * @description How many findings the redacted file withholds.
+					 * @description How many findings detection or review made the redacted file
+					 *     withholds.
 					 */
 					findings: number;
+					/**
+					 * Format: uint
+					 * @description How many flagged items of hidden content it withholds. Absent when
+					 *     none.
+					 */
+					hidden?: number;
 					/** @constant */
 					kind: "redacted";
 			  }
@@ -13631,6 +13675,37 @@ export interface components {
 			 */
 			objectStores: boolean;
 		};
+		/** @description What happens to content of one kind. `strip` removes it at decode and records it. `scan` keeps it and detects in it like visible content; a labelled item whose label the catalog declares is an entity too. `flag` keeps it and makes every item an entity, whatever the catalog declares. */
+		ContentDisposition: "strip" | "scan" | "flag";
+		/** @description What a piece of content is, named by what it is rather than the format that carries it: EXIF, XMP, a PDF's document information, an ID3 tag, and an HTML `<meta>` field are all `properties`. `body`, `form_field`, `navigation`, and `alt_text` are visible content, always scanned; every other kind is hidden content, whose disposition the caller chooses. */
+		ContentKind:
+			| "body"
+			| "form_field"
+			| "navigation"
+			| "alt_text"
+			| "properties"
+			| "custom_data"
+			| "transport"
+			| "comment"
+			| "revision"
+			| "annotation"
+			| "prior_version"
+			| "undisplayed"
+			| "thumbnail"
+			| "link"
+			| "data_connection"
+			| "script"
+			| "macro"
+			| "action"
+			| "control"
+			| "add_in"
+			| "identifier"
+			| "file_path"
+			| "printer"
+			| "application_data"
+			| "signature"
+			| "credential"
+			| "unreadable";
 		/**
 		 * @description A competing detection of a different label was left *unresolved*.
 		 *
@@ -13742,6 +13817,21 @@ export interface components {
 			 * @description The document to analyze.
 			 */
 			documentId: string;
+			/**
+			 * @description What becomes of the document's hidden content (properties, comments,
+			 *     tracked changes, thumbnails, …): each kind `strip`ped at decode,
+			 *     `scan`ned like the body, or `flag`ged for a reviewer to decide on.
+			 *
+			 *     A kind the policy does not name takes its `default`, which is `strip`
+			 *     when unset, so an absent or empty policy strips all hidden content.
+			 *     Content a format cannot keep, and anything that runs, signs, or holds a
+			 *     credential, is stripped whatever is asked.
+			 * @default {
+			 *       "default": "strip",
+			 *       "kinds": {}
+			 *     }
+			 */
+			hiddenContent?: components["schemas"]["HiddenContentPolicy"];
 			/**
 			 * @description Retention override for the outputs this detection produces. Absent falls
 			 *     back to the workspace retention baseline.
@@ -13903,8 +13993,6 @@ export interface components {
 		};
 		/** @description A reviewer's decision about one finding: what, by whom, and when. */
 		Decision: {
-			/** @description What they decided. */
-			action: components["schemas"]["Action"];
 			/** @description When they decided. */
 			at: string;
 			/** @description The reviewer. */
@@ -13916,7 +14004,32 @@ export interface components {
 			id: string;
 			/** @description Their reason, when they gave one. */
 			reason?: components["schemas"]["Attribution"];
-		};
+		} & (
+			| {
+					/** @constant */
+					kind: "include";
+			  }
+			| {
+					/** @constant */
+					kind: "suppress";
+			  }
+			| {
+					/** @constant */
+					kind: "confirm";
+			  }
+			| {
+					/** @description The label it had. */
+					from: components["schemas"]["LabelRef"];
+					/** @constant */
+					kind: "relabel";
+					/** @description The label it was given. */
+					to: components["schemas"]["LabelRef"];
+			  }
+			| {
+					/** @constant */
+					kind: "relocate";
+			  }
+		);
 		/**
 		 * @description Request to delete several documents in one call.
 		 *
@@ -14124,6 +14237,12 @@ export interface components {
 			 *     together the entries about it.
 			 */
 			id: string;
+			/**
+			 * @description The kind of hidden content the finding is, when its format flagged it.
+			 *     Absent for a finding detection or a reviewer made, wherever it sits: an
+			 *     address found in a kept property has none.
+			 */
+			kind?: components["schemas"]["ContentKind"];
 			/** @description The finding's label. */
 			label: components["schemas"]["LabelRef"];
 			/**
@@ -14136,7 +14255,7 @@ export interface components {
 			/** @description Why it is visible. */
 			why: components["schemas"]["Disclosure"];
 		};
-		/** @description Why a finding is left visible: suppressed, kept, or unmatched. */
+		/** @description Why a finding is left visible: suppressed, kept, or unchosen. */
 		Disclosure:
 			| {
 					/** @constant */
@@ -14150,10 +14269,8 @@ export interface components {
 			  }
 			| {
 					/** @constant */
-					kind: "unmatched";
+					kind: "unchosen";
 			  };
-		/** @description What happens to one kind of hidden content: stripped, scanned, or flagged. */
-		Disposition: "keep_only_essential" | "scan_as_content" | "flag_everything";
 		/** @description Params of a document activity (`document.*`). */
 		DocumentActivityParams: {
 			/**
@@ -14163,49 +14280,6 @@ export interface components {
 			documentId: string;
 			/** @description Display name of the document. */
 			documentName: string;
-		};
-		/**
-		 * @description What one anonymize withheld from a document, and what it ran over.
-		 *
-		 *     It records the files anonymize read and wrote, and the policies it ran
-		 *     under.
-		 *
-		 *     Issued by the engine's anonymize, to be handed to whoever receives the
-		 *     redacted file: a court, a records requester, a regulator. Nothing it is
-		 *     built from holds a value withheld but the reasons reviewers gave: free text,
-		 *     carried as written, so read them before handing it over.
-		 *
-		 *     Each part can be checked against what it describes: the document's digests
-		 *     against the files, each policy's digest against the policy, and the
-		 *     redaction's report digest against the stored applied report.
-		 */
-		DocumentCertificate: {
-			/**
-			 * @description What the caller asserted about the document when it was analyzed.
-			 *
-			 *     It holds the document's languages and jurisdictions, and the request's
-			 *     purpose, audience, and tags.
-			 */
-			context: components["schemas"]["DocumentContext"];
-			/** @description The file anonymize read, and the file it wrote. */
-			document: components["schemas"]["DocumentRecord"];
-			/** @description When the certificate was issued: when anonymize finished. */
-			issued_at: string;
-			/** @description Every policy anonymize ran under, in the order it was given them. */
-			policies: components["schemas"]["PolicyRecord"][];
-			/**
-			 * @description Who ran the redaction, as the caller named them when they asked.
-			 *
-			 *     It is an account id, which the PDF's letterhead can print as a display
-			 *     name.
-			 */
-			redacted_by: string;
-			/**
-			 * @description What was withheld and left visible, and why: elide's certificate.
-			 *
-			 *     It names the applied report it was read from by id and digest.
-			 */
-			redaction: components["schemas"]["Certificate"];
 		};
 		/** @description What a caller asserts about the document being processed. Every field defaults to empty, so a caller asserting nothing leaves it out and lets the recognizers use their own defaults. */
 		DocumentContext: {
@@ -14314,7 +14388,8 @@ export interface components {
 			/**
 			 * @description Decisions about hidden content, by id, whatever their modality.
 			 *
-			 *     Hidden content is metadata fields and collaboration items.
+			 *     Hidden content here is what the request flags: properties, comments,
+			 *     tracked changes, ….
 			 */
 			hidden?: components["schemas"]["HiddenContentEdits"];
 			/** @description Edits to image entities. */
@@ -14594,35 +14669,6 @@ export interface components {
 			/** @description Items to remove that would otherwise be kept. */
 			remove?: components["schemas"]["HiddenChoice"][];
 		};
-		/** @description One item of hidden content, like a comment or an EXIF tag, named by what it is rather than the format that carries it: EXIF, a PDF's document info, an ID3 tag, and an HTML `<meta>` field are all `properties`. Every item belongs to one hidden-content kind. */
-		HiddenContent:
-			| "properties"
-			| "custom_data"
-			| "comment"
-			| "tracked_change"
-			| "annotation"
-			| "thumbnail"
-			| "link"
-			| "data_connection"
-			| "script"
-			| "macro"
-			| "action"
-			| "control"
-			| "add_in"
-			| "editing_session_id"
-			| "document_id"
-			| "file_path"
-			| "printer_settings"
-			| "application_data"
-			| "signature"
-			| "credential"
-			| "prior_revision"
-			| "undisplayed"
-			| "form_field"
-			| "outline"
-			| "alternative_text"
-			| "layer"
-			| "unreadable";
 		/**
 		 * @description A reviewer's decisions about one document's hidden content.
 		 *
@@ -14640,56 +14686,42 @@ export interface components {
 			| {
 					remove_all: components["schemas"]["RemoveAll"];
 			  };
-		/** @description The kind of a hidden-content item. `metadata` and `collaboration` are what a hidden-content policy chooses for; every other kind is always stripped. */
-		HiddenContentKind:
-			| "metadata"
-			| "collaboration"
-			| "preview"
-			| "external_reference"
-			| "active_content"
-			| "fingerprint"
-			| "remnant"
-			| "unextracted"
-			| "embedded_object";
-		/**
-		 * @description What a codec does with the content a reader of the document never sees.
-		 *
-		 *     A document carries two kinds of content. Visible content (body text, pixels,
-		 *     cells, speech) is always kept and redacted through detection. Hidden content
-		 *     is handled at decode, before detection runs, so detection sees exactly what
-		 *     will ship. Only two kinds of hidden content are a choice, because only for
-		 *     these do reasonable callers want different outcomes:
-		 *
-		 *     - `metadata`: document properties, EXIF and XMP, audio tags, HTML `<meta>`
-		 *       fields;
-		 *     - `collaboration`: comments, tracked revisions, annotations.
-		 *
-		 *     Everything else hidden is handled the same way whatever the policy: previews
-		 *     and thumbnails, external references, active content (scripts, macros,
-		 *     add-ins), and editor fingerprints are always stripped; an embedded object is
-		 *     decoded and redacted as content when a codec can read it and stripped when
-		 *     none can; and structure a codec does not recognize rejects the document.
-		 *
-		 *     A format may honour only the stripping choice for a kind it does not model
-		 *     as content: it then strips that kind whatever the policy, and records what
-		 *     it stripped, so asking to scan or flag it is not a guarantee that it is
-		 *     kept. Each such format's documentation says so.
-		 */
+		/** @description What a caller wants done with each kind of hidden content. A hidden kind's disposition is its own entry, else the default (`strip`). Visible content is always scanned, so no entry names it. */
 		HiddenContentPolicy: {
 			/**
-			 * @description What to do with collaboration content.
-			 *
-			 *     `keep_only_essential` produces the final visible document: tracked insertions are accepted, tracked deletions applied, and comments and annotations dropped with their authors. `scan_as_content` keeps them and detects in their text like body text. `flag_everything` also makes each comment, author, and tracked deletion an entity of its own.
-			 * @default keep_only_essential
+			 * @description The disposition of a hidden kind no entry names.
+			 * @default strip
 			 */
-			collaboration?: components["schemas"]["Disposition"];
+			default?: components["schemas"]["ContentDisposition"];
 			/**
-			 * @description What to do with document metadata.
-			 *
-			 *     `keep_only_essential` keeps only the fields the format needs to render correctly (an image's orientation and colour profile, an HTML page's character set). `scan_as_content` keeps the fields the format labels (a location, an author, a device) and strips the rest; each labelled field is an entity when the request's catalog declares its label. `flag_everything` makes every labelled field an entity.
-			 * @default keep_only_essential
+			 * @description Dispositions by hidden kind.
+			 * @default {}
 			 */
-			metadata?: components["schemas"]["Disposition"];
+			kinds?: {
+				action?: components["schemas"]["ContentDisposition"];
+				add_in?: components["schemas"]["ContentDisposition"];
+				annotation?: components["schemas"]["ContentDisposition"];
+				application_data?: components["schemas"]["ContentDisposition"];
+				comment?: components["schemas"]["ContentDisposition"];
+				control?: components["schemas"]["ContentDisposition"];
+				credential?: components["schemas"]["ContentDisposition"];
+				custom_data?: components["schemas"]["ContentDisposition"];
+				data_connection?: components["schemas"]["ContentDisposition"];
+				file_path?: components["schemas"]["ContentDisposition"];
+				identifier?: components["schemas"]["ContentDisposition"];
+				link?: components["schemas"]["ContentDisposition"];
+				macro?: components["schemas"]["ContentDisposition"];
+				printer?: components["schemas"]["ContentDisposition"];
+				prior_version?: components["schemas"]["ContentDisposition"];
+				properties?: components["schemas"]["ContentDisposition"];
+				revision?: components["schemas"]["ContentDisposition"];
+				script?: components["schemas"]["ContentDisposition"];
+				signature?: components["schemas"]["ContentDisposition"];
+				thumbnail?: components["schemas"]["ContentDisposition"];
+				transport?: components["schemas"]["ContentDisposition"];
+				undisplayed?: components["schemas"]["ContentDisposition"];
+				unreadable?: components["schemas"]["ContentDisposition"];
+			};
 		};
 		/**
 		 * @description Which account-identifier labels §164.514(b)(2)(i)(J) covers.
@@ -15044,6 +15076,11 @@ export interface components {
 			 * @description The entity's id, which a reviewer's edits name it by.
 			 */
 			id: string;
+			/**
+			 * @description The kind of hidden content it is, such as `comment` or `revision`,
+			 *     when its format flagged it. Absent for an entity detection found.
+			 */
+			kind?: components["schemas"]["ContentKind"];
 			/** @description What kind of sensitive information this is, by label id. */
 			label: components["schemas"]["LabelRef"];
 			/** @description The language of the entity's surrounding text, when a recognizer resolved one. Absent or `null` when unknown or language-agnostic. */
@@ -15066,9 +15103,10 @@ export interface components {
 		/**
 		 * @description Detail of a flagged item: hidden content made a redaction subject.
 		 *
-		 *     An item of hidden content its format labels (a metadata field, a comment, an
-		 *     author, a tracked deletion) was made a redaction subject of `label` at
-		 *     `location`, with its kind in `content`, by the stream that decoded it.
+		 *     An item of hidden content (a document property, a comment, an author, a
+		 *     tracked deletion) was made a redaction subject of `label` at `location` by
+		 *     the stream that decoded it, with its `kind`, and the `segment` its format
+		 *     names it by when it has one.
 		 *
 		 *     Distinct from `Pattern`/`Model` because a flagged item is not *matched*
 		 *     out of free content: the format names it, and it is simply present. There is
@@ -15076,17 +15114,22 @@ export interface components {
 		 *     kind rather than pretending a pattern fired.
 		 */
 		ImageFlagged: {
-			/**
-			 * @description The kind of hidden content the item is, whose `Disposition` flagged
-			 *     it.
-			 */
-			content: components["schemas"]["HiddenContentKind"];
 			/** @description The stream that flagged the item, named after its format. */
 			flagged_by: components["schemas"]["ComponentId"];
+			/**
+			 * @description The kind of hidden content the item is, whose `ContentDisposition`
+			 *     flagged it.
+			 */
+			kind: components["schemas"]["ContentKind"];
 			/** @description The label the item was flagged as. */
 			label: components["schemas"]["LabelRef"];
 			/** @description The item's location. */
 			location: components["schemas"]["ImageLocation"];
+			/**
+			 * @description The id its format names the segment by (`dc:creator`, `GPSLatitude`),
+			 *     when it has one, so a rule or a reviewer can address it by name.
+			 */
+			segment?: string;
 		};
 		/**
 		 * @description Several detections of the same finding, fused into this one entity.
@@ -15224,7 +15267,7 @@ export interface components {
 		/**
 		 * @description The redaction as executed: how much what the operator wrote leaks, and where it wrote.
 		 *
-		 *     It names the selection event it carried out by that event's hash, so which operator ran and why are read from the selection. Its leak profile is the treatment that ran, which can leak less than the selection's when the operator fell back. `location` is where the operator wrote: the entity's location, with a mark resolved to the span it covers.
+		 *     It names the selection event it carried out by that event's hash, so which operator ran and why are read from the selection. Its leak profile is the treatment that ran, which can leak less than the selection's when the operator has a fallback. `location` is where the operator wrote: the entity's location, with a mark resolved to the span it covers.
 		 */
 		ImageRedacted: {
 			/** @description How much what the operator wrote leaks about the original. */
@@ -15291,6 +15334,7 @@ export interface components {
 		ImageReportPart: {
 			entities: components["schemas"]["ImageEntity"][];
 			id: string[];
+			kind?: components["schemas"]["ContentKind"];
 			/**
 			 * @description discriminator enum property added by openapi-typescript
 			 * @enum {string}
@@ -15638,418 +15682,6 @@ export interface components {
 		};
 		/** @description Fields available for sorting workspace members. */
 		MemberSortField: "name" | "date";
-		/**
-		 * @description Detail of an annotation: what became known about an entity, not a decision.
-		 *
-		 *     Each field that is set gives the entity that value; one left unset keeps
-		 *     what the entity had. An annotation decides nothing about redaction: it
-		 *     places the entity in another coordinate space for the same content (a
-		 *     chunk's finding in its document, a reviewer's mark resolved to the span it
-		 *     covers), shifts where it matched in the text it was recognized in, or
-		 *     describes it (its language, its coreference cluster).
-		 */
-		MetadataAnnotated: {
-			/** @description The coreference cluster the entity is one mention of. */
-			coref?: components["schemas"]["EntityCoRef"];
-			/** @description The language of the entity's surrounding text. */
-			language?: string;
-			/** @description The entity's location in another coordinate space for the same content. */
-			location?: components["schemas"]["MetadataLocation"];
-			/**
-			 * @description The byte range of the match in the text it was recognized in, shifted
-			 *     into another coordinate space for that text: a window's finding placed
-			 *     in the full text.
-			 */
-			recognized_range?: components["schemas"]["Range_of_uint"];
-		};
-		/**
-		 * @description One event in an entity's audit trail: something that happened to it.
-		 *
-		 *     The trail records each recognizer that found the entity, the fusion that joined them, any score calibration, and the redaction that hid it. `kind` carries the event's own detail and why it happened.
-		 *
-		 *     Events form a directed acyclic graph. Each event names the events it follows in `parents` (none for an origin event, several for a fusion), and its `hash` covers its payload and its parents' hashes, so altering an event breaks the hash of every event descended from it. `confidence` is the entity's score after this event; the entity's own confidence is that of its latest event.
-		 */
-		MetadataAuditEvent: {
-			/**
-			 * @description Confidence after this event: the entity's effective confidence once it
-			 *     has happened.
-			 */
-			confidence: components["schemas"]["Confidence"];
-			/** @description This event's hash, over its payload and its parents' hashes, in lowercase hex. Set when the event is recorded; recomputing it verifies the trail. */
-			hash: components["schemas"]["AuditDigest"];
-			/**
-			 * @description Kind of event, with its event-specific detail, who acted, and its
-			 *     rationale.
-			 */
-			kind: components["schemas"]["MetadataAuditKind"];
-			/** @description The hashes of the events this one follows: none for an origin event, one for a normal step, several for a fusion. Set when the event is recorded. */
-			parents: components["schemas"]["AuditDigest"][];
-			/** @description When the event happened (UTC). */
-			timestamp: string;
-		};
-		/**
-		 * @description What kind of event happened, tagged by `kind`, with its own detail.
-		 *
-		 *     The recognition kinds, `pattern` and `model`, carry the matched location; the others carry their own data. New kinds may be added.
-		 */
-		MetadataAuditKind:
-			| {
-					detail: components["schemas"]["MetadataPattern"];
-					/** @constant */
-					kind: "pattern";
-			  }
-			| {
-					detail: components["schemas"]["MetadataModel"];
-					/** @constant */
-					kind: "model";
-			  }
-			| {
-					detail: components["schemas"]["MetadataFlagged"];
-					/** @constant */
-					kind: "flagged";
-			  }
-			| {
-					detail: components["schemas"]["MetadataFused"];
-					/** @constant */
-					kind: "fused";
-			  }
-			| {
-					detail: components["schemas"]["Resolved"];
-					/** @constant */
-					kind: "resolved";
-			  }
-			| {
-					detail: components["schemas"]["Contested"];
-					/** @constant */
-					kind: "contested";
-			  }
-			| {
-					detail: components["schemas"]["Calibrated"];
-					/** @constant */
-					kind: "calibrated";
-			  }
-			| {
-					detail: components["schemas"]["Dropped"];
-					/** @constant */
-					kind: "dropped";
-			  }
-			| {
-					detail: components["schemas"]["MetadataRefined"];
-					/** @constant */
-					kind: "refined";
-			  }
-			| {
-					detail: components["schemas"]["MetadataRedacted"];
-					/** @constant */
-					kind: "redacted";
-			  }
-			| {
-					detail: components["schemas"]["Selected"];
-					/** @constant */
-					kind: "selected";
-			  }
-			| {
-					detail: components["schemas"]["MetadataIncluded"];
-					/** @constant */
-					kind: "included";
-			  }
-			| {
-					detail: components["schemas"]["MetadataManual"];
-					/** @constant */
-					kind: "manual";
-			  }
-			| {
-					detail: components["schemas"]["MetadataAnnotated"];
-					/** @constant */
-					kind: "annotated";
-			  };
-		/**
-		 * @description An entity's full audit trail: every event in its life, as a tamper-evident graph.
-		 *
-		 *     It records each recognizer that found the entity, the fusion that joined them, any confidence calibration, and the redaction that hid it. Nothing is collapsed: every recognizer keeps its own event with its location and score.
-		 *
-		 *     The events form a directed acyclic graph, stored in the order they were recorded (a parent always before its children). Each event's `confidence` is the entity's score after it, and each event's `hash` covers its payload and its parents' hashes, so altering an event breaks the hash of every event descended from it, and an event whose parents are missing or out of order fails verification.
-		 */
-		MetadataAuditLog: components["schemas"]["MetadataAuditEvent"][];
-		/**
-		 * @description A detected piece of sensitive information, located in its modality.
-		 *
-		 *     Everything an entity says is what its `audit` trail records: its label, location, and confidence, where it matched in the recognized text, its language and coreference cluster, whether detection dropped it or a reviewer suppressed it, and the operator picked and applied. An entity whose fields disagree with its trail is refused when read back.
-		 *
-		 *     When several recognizers find the same thing, their findings are fused into one entity: its `location` and `confidence` are the fused values, and every contributing recognition event, plus a fusion event, stays in its trail.
-		 */
-		MetadataEntity: {
-			audit: components["schemas"]["MetadataAuditLog"];
-			/**
-			 * @description Effective confidence in `0.0..=1.0`, the confidence of the trail's
-			 *     latest event.
-			 */
-			confidence: components["schemas"]["Confidence"];
-			/**
-			 * @description Coreference identifier, if a recognizer resolved this entity as one
-			 *     mention of a cluster. Entities sharing an `EntityCoRef` denote the
-			 *     same real-world thing.
-			 */
-			coref?: components["schemas"]["EntityCoRef"];
-			/** Format: uuid */
-			id: string;
-			/** @description What kind of sensitive information this is, by label id. */
-			label: components["schemas"]["LabelRef"];
-			/** @description The language of the entity's surrounding text, when a recognizer resolved one. Absent or `null` when unknown or language-agnostic. */
-			language?: string;
-			/**
-			 * @description Location of the entity within the medium (fused, if it came from more
-			 *     than one detection).
-			 */
-			location: components["schemas"]["MetadataLocation"];
-			/** @description Byte range of the match in the recognized text it was found in (the OCR layout text, the audio transcript, or the text itself): the key into that enrichment artifact, which holds context the location cannot (which OCR block, which speaker). Absent or `null` for an entity not found in text, such as a vision model's box. An audit key, not a coordinate: redaction uses the location. */
-			recognized_range?: components["schemas"]["Range_of_uint"];
-		};
-		MetadataEntityPart: {
-			entity: components["schemas"]["MetadataEntity"];
-			id: string[];
-			/**
-			 * @description discriminator enum property added by openapi-typescript
-			 * @enum {string}
-			 */
-			modality: "metadata";
-		};
-		/** @description One entity without its trail. */
-		MetadataEntitySummary: {
-			/**
-			 * @description Effective confidence in `0.0..=1.0`, the confidence of the trail's
-			 *     latest event.
-			 */
-			confidence: components["schemas"]["Confidence"];
-			/**
-			 * @description Coreference identifier, if a recognizer resolved this entity as one
-			 *     mention of a cluster. Entities sharing an `EntityCoRef` denote the
-			 *     same real-world thing.
-			 */
-			coref?: components["schemas"]["EntityCoRef"];
-			/**
-			 * Format: uuid
-			 * @description The entity's id, which a reviewer's edits name it by.
-			 */
-			id: string;
-			/** @description What kind of sensitive information this is, by label id. */
-			label: components["schemas"]["LabelRef"];
-			/** @description The language of the entity's surrounding text, when a recognizer resolved one. Absent or `null` when unknown or language-agnostic. */
-			language?: string;
-			/**
-			 * @description Location of the entity within the medium (fused, if it came from more
-			 *     than one detection).
-			 */
-			location: components["schemas"]["MetadataLocation"];
-			/**
-			 * @description Where it came from, in the order recorded: one for each origin fused
-			 *     into it.
-			 */
-			origins: components["schemas"]["EntityOrigin"][];
-			/** @description Byte range of the match in the recognized text it was found in (the OCR layout text, the audio transcript, or the text itself): the key into that enrichment artifact, which holds context the location cannot (which OCR block, which speaker). Absent or `null` for an entity not found in text, such as a vision model's box. An audit key, not a coordinate: redaction uses the location. */
-			recognized_range?: components["schemas"]["Range_of_uint"];
-			/** @description Whether a reviewer suppressed it, so redaction leaves it alone. */
-			suppressed: boolean;
-		};
-		/**
-		 * @description Detail of a flagged item: hidden content made a redaction subject.
-		 *
-		 *     An item of hidden content its format labels (a metadata field, a comment, an
-		 *     author, a tracked deletion) was made a redaction subject of `label` at
-		 *     `location`, with its kind in `content`, by the stream that decoded it.
-		 *
-		 *     Distinct from `Pattern`/`Model` because a flagged item is not *matched*
-		 *     out of free content: the format names it, and it is simply present. There is
-		 *     nothing probabilistic to weigh, so the entity carries it as its own event
-		 *     kind rather than pretending a pattern fired.
-		 */
-		MetadataFlagged: {
-			/**
-			 * @description The kind of hidden content the item is, whose `Disposition` flagged
-			 *     it.
-			 */
-			content: components["schemas"]["HiddenContentKind"];
-			/** @description The stream that flagged the item, named after its format. */
-			flagged_by: components["schemas"]["ComponentId"];
-			/** @description The label the item was flagged as. */
-			label: components["schemas"]["LabelRef"];
-			/** @description The item's location. */
-			location: components["schemas"]["MetadataLocation"];
-		};
-		/**
-		 * @description Several detections of the same finding, fused into this one entity.
-		 *
-		 *     It is located at the span that covers them all.
-		 */
-		MetadataFused: {
-			/** @description Where the fused entity sits: the union of the detections' locations. */
-			location: components["schemas"]["MetadataLocation"];
-			/** @description The scoring that pooled their confidences. */
-			strategy: components["schemas"]["ComponentId"];
-		};
-		/**
-		 * @description Located context a recognizer may treat as in-context for a nearby value.
-		 *
-		 *     Out-of-band: the column header of a cell, or the key of a value.
-		 *
-		 *     A hint is *not* a sub-span of the value it informs; it lives elsewhere in
-		 *     the source (a table's column header, a JSON object key, a log field name).
-		 *     It carries only the `location` where that context sits: a recognizer or
-		 *     prompt reads the hint's text back from the source at that location, and a
-		 *     confidence boost records *which* hint lifted a score and *where* it came
-		 *     from — provenance a review consumer can resolve back to the document.
-		 */
-		MetadataHint: {
-			/** @description Where the hint's context sits in the source (the header cell, the key). */
-			location: components["schemas"]["MetadataLocation"];
-		};
-		/**
-		 * @description A reviewer's inclusion: an entity at `location` that detection missed.
-		 *
-		 *     A false negative. It starts the entity's trail, never follows an origin, and
-		 *     the entity is redacted like any detected one.
-		 */
-		MetadataIncluded: {
-			/** @description Why it was included, when the reviewer said. */
-			attribution?: components["schemas"]["Attribution"];
-			/** @description The reviewer who included it. */
-			by: string;
-			/** @description The label the reviewer gave the entity. */
-			label: components["schemas"]["LabelRef"];
-			/** @description Where it sits. */
-			location: components["schemas"]["MetadataLocation"];
-		};
-		/**
-		 * @description A metadata field addressed by its key, optionally narrowed to some bytes.
-		 *
-		 *     The byte range narrows to part of the field's value.
-		 *
-		 *     The owning stream already says *which* scheme the field belongs to, so the
-		 *     location only needs the field's `key` within it (`"GPSLatitude"`,
-		 *     `"modified"`). Without a `span` it is the whole field, what a format's
-		 *     label flags; with one it is that part of the value, what a recognizer found
-		 *     inside a free-text field.
-		 *
-		 *     Overlap and ordering treat the key and the span as coordinates, the way a
-		 *     tabular location treats its cell and span.
-		 */
-		MetadataLocation: {
-			/** @description The field's identifier within its modality (e.g. `"GPSLatitude"`). */
-			key: string;
-			/**
-			 * @description The byte range of the value the entity spans. Unset means the whole
-			 *     field.
-			 */
-			span?: components["schemas"]["Range_of_uint"];
-		};
-		/**
-		 * @description A reviewer's decision to suppress, confirm, relabel, or relocate an entity.
-		 *
-		 *     Its provenance is a person's decision, not a recognizer's, so the trail
-		 *     records who made it, what it set, and *why* (an `Attribution`, when
-		 *     supplied).
-		 */
-		MetadataManual: {
-			/** @description The reviewer's rationale, when supplied (a freeform `"false positive"`, or a cited authority). Absent or `null` for an unexplained decision. */
-			attribution?: components["schemas"]["Attribution"];
-			/** @description The reviewer who made the decision. */
-			by: string;
-			/**
-			 * @description Where the decision applies, in modality-native coordinates: the entity's
-			 *     location after a relocation, or the region a verdict covered.
-			 */
-			location: components["schemas"]["MetadataLocation"];
-		} & (
-			| {
-					/** @constant */
-					intent: "suppress";
-			  }
-			| {
-					/** @constant */
-					intent: "relabel";
-					/** @description The label the entity has from this event on. */
-					label: components["schemas"]["LabelRef"];
-			  }
-			| {
-					/** @constant */
-					intent: "relocate";
-			  }
-			| {
-					/** @constant */
-					intent: "confirm";
-			  }
-		);
-		/**
-		 * @description Detail of a model or NER recognition: what it found, where, and by which
-		 *     model.
-		 *
-		 *     The `recognizer`, asking the model named by `model`, matched `label` at
-		 *     `location`.
-		 */
-		MetadataModel: {
-			/** @description The label the recognizer found. */
-			label: components["schemas"]["LabelRef"];
-			/** @description Where the recognizer matched. */
-			location: components["schemas"]["MetadataLocation"];
-			/** @description Model metadata (name, version). */
-			model: components["schemas"]["ModelId"];
-			/** @description Where the recognizer matched in the text it read (the OCR layout text, the audio transcript, or the text itself), the key into that enrichment artifact. Absent or `null` when it did not match text, as a vision model drawing a box does not. */
-			recognized_range?: components["schemas"]["Range_of_uint"];
-			/** @description The recognizer that asked the model. */
-			recognizer: components["schemas"]["ComponentId"];
-		};
-		/**
-		 * @description Detail of a pattern or dictionary recognition: what, where, and by which
-		 *     rule.
-		 *
-		 *     The `PatternRule` in `rule` of the `recognizer` matched `label` at
-		 *     `location`.
-		 */
-		MetadataPattern: {
-			/** @description The label the recognizer found. */
-			label: components["schemas"]["LabelRef"];
-			/** @description Where the recognizer matched. */
-			location: components["schemas"]["MetadataLocation"];
-			/** @description Where the recognizer matched in the text it read (the OCR layout text, the audio transcript, or the text itself), the key into that enrichment artifact. Absent or `null` when it did not match text, as a vision model drawing a box does not. */
-			recognized_range?: components["schemas"]["Range_of_uint"];
-			/** @description The recognizer that matched. */
-			recognizer: components["schemas"]["ComponentId"];
-			/** @description The rule that matched. */
-			rule: components["schemas"]["PatternRule"];
-		};
-		/**
-		 * @description The redaction as executed: how much what the operator wrote leaks, and where it wrote.
-		 *
-		 *     It names the selection event it carried out by that event's hash, so which operator ran and why are read from the selection. Its leak profile is the treatment that ran, which can leak less than the selection's when the operator fell back. `location` is where the operator wrote: the entity's location, with a mark resolved to the span it covers.
-		 */
-		MetadataRedacted: {
-			/** @description How much what the operator wrote leaks about the original. */
-			leak_profile: components["schemas"]["LeakProfile"];
-			/** @description Where the operator wrote. */
-			location: components["schemas"]["MetadataLocation"];
-			/** @description The hash of the `Selected` event this redaction applied. */
-			selection: components["schemas"]["AuditDigest"];
-		};
-		/** @description A context keyword near the entity lifted its confidence. */
-		MetadataRefined: {
-			/** @description The located hint the keyword fired from, when the match came from an out-of-band hint (a column header, a key) rather than the words around the entity. Absent or `null` for an in-text match. */
-			hint?: components["schemas"]["MetadataHint"];
-			/** @description Keyword that fired the boost. */
-			keyword: string;
-			/** @description Where the boosting keyword sits in the medium. For a hint match this is the hint's own location. Absent or `null` when the keyword could not be placed. */
-			location?: components["schemas"]["MetadataLocation"];
-			/** @description The recognizer whose context keyword fired. */
-			recognizer: components["schemas"]["ComponentId"];
-		};
-		MetadataReportPart: {
-			entities: components["schemas"]["MetadataEntity"][];
-			id: string[];
-			/**
-			 * @description discriminator enum property added by openapi-typescript
-			 * @enum {string}
-			 */
-			modality: "metadata";
-		};
 		/** @description One operator per modality, as a rule's `action` or a policy's `fallback` carries them. At apply time the operator matching the entity's modality runs. A modality a rule leaves out falls to the remaining rules, this policy's and the later policies', then to each policy's fallback in policy order; an entity nothing covers is left visible. */
 		ModalityRedactions: {
 			/** @description Operator for audio-modality entities. */
@@ -16198,7 +15830,6 @@ export interface components {
 		PartEntity:
 			| components["schemas"]["AudioEntityPart"]
 			| components["schemas"]["ImageEntityPart"]
-			| components["schemas"]["MetadataEntityPart"]
 			| components["schemas"]["TabularEntityPart"]
 			| components["schemas"]["TextEntityPart"];
 		/**
@@ -16206,7 +15837,8 @@ export interface components {
 		 *     decoded as.
 		 *
 		 *     Each part's `id` is its path within the document, empty for the document's
-		 *     own content, and its `entities` are in the part's order.
+		 *     own content, its `kind` what content it is, left out for the body, and its
+		 *     `entities` are in the part's order.
 		 */
 		PartSummary:
 			| {
@@ -16214,6 +15846,8 @@ export interface components {
 					entities: components["schemas"]["TextEntitySummary"][];
 					/** @description The part's path within the document. */
 					id: string[];
+					/** @description What content the part is. Absent for the body. */
+					kind?: components["schemas"]["ContentKind"];
 					/** @constant */
 					modality: "text";
 			  }
@@ -16222,6 +15856,8 @@ export interface components {
 					entities: components["schemas"]["TabularEntitySummary"][];
 					/** @description The part's path within the document. */
 					id: string[];
+					/** @description What content the part is. Absent for the body. */
+					kind?: components["schemas"]["ContentKind"];
 					/** @constant */
 					modality: "tabular";
 			  }
@@ -16230,6 +15866,8 @@ export interface components {
 					entities: components["schemas"]["ImageEntitySummary"][];
 					/** @description The part's path within the document. */
 					id: string[];
+					/** @description What content the part is. Absent for the body. */
+					kind?: components["schemas"]["ContentKind"];
 					/** @constant */
 					modality: "image";
 			  }
@@ -16238,16 +15876,10 @@ export interface components {
 					entities: components["schemas"]["AudioEntitySummary"][];
 					/** @description The part's path within the document. */
 					id: string[];
+					/** @description What content the part is. Absent for the body. */
+					kind?: components["schemas"]["ContentKind"];
 					/** @constant */
 					modality: "audio";
-			  }
-			| {
-					/** @description The part's entities. */
-					entities: components["schemas"]["MetadataEntitySummary"][];
-					/** @description The part's path within the document. */
-					id: string[];
-					/** @constant */
-					modality: "metadata";
 			  };
 		/**
 		 * @description The rule behind a `Pattern` match: its name, regex, and validator.
@@ -16760,6 +16392,16 @@ export interface components {
 			/** @description Whether to accept or decline the invitation. */
 			acceptInvite: boolean;
 		};
+		/** @description The applied report a certificate was read from, to check it against. */
+		ReportRecord: {
+			/** @description The report's digest, which the stored report must still have. */
+			digest: components["schemas"]["AuditDigest"];
+			/**
+			 * Format: uuid
+			 * @description The report's id.
+			 */
+			id: string;
+		};
 		/** @description A report's entities without their trails: what each says, whether a reviewer suppressed it, and where it came from. Shaped like the report: its parts in path order, each with its entities. Entities detection dropped are left out. */
 		ReportSummary: {
 			/**
@@ -17235,16 +16877,30 @@ export interface components {
 					/** @description Optional root prefix within the bucket; keys resolve relative to it. */
 					rootPath?: string;
 			  };
+		/**
+		 * @description How many items of one kind of content were stripped.
+		 *
+		 *     It serializes as `{ kind, count }`, as the report's stripped items do but
+		 *     with no part: a part stripped whole is not in the output, and its name could
+		 *     tell the recipient what it held.
+		 */
 		Stripped: {
+			/**
+			 * Format: uint
+			 * @description How many items were stripped, across every part: never none, since a
+			 *     kind nothing was stripped of is not listed.
+			 */
 			count: number;
-			item: components["schemas"]["HiddenContent"];
-			kind: components["schemas"]["HiddenContentKind"];
+			/** @description The kind stripped. */
+			kind: components["schemas"]["ContentKind"];
 		};
+		/** @description Who stripped content: the policy, which asked for it (`policy`), or the format, which could not keep what the policy asked (`format`): the kind, or an item of a kind it keeps. */
+		StrippedBy: "policy" | "format";
 		StrippedItem: {
 			count: number;
 			id: string[];
-			item: components["schemas"]["HiddenContent"];
-			kind: components["schemas"]["HiddenContentKind"];
+			kind: components["schemas"]["ContentKind"];
+			stripped_by: components["schemas"]["StrippedBy"];
 		};
 		/** @description One file format the engine can process. */
 		SupportedFormat: {
@@ -17603,6 +17259,11 @@ export interface components {
 			 * @description The entity's id, which a reviewer's edits name it by.
 			 */
 			id: string;
+			/**
+			 * @description The kind of hidden content it is, such as `comment` or `revision`,
+			 *     when its format flagged it. Absent for an entity detection found.
+			 */
+			kind?: components["schemas"]["ContentKind"];
 			/** @description What kind of sensitive information this is, by label id. */
 			label: components["schemas"]["LabelRef"];
 			/** @description The language of the entity's surrounding text, when a recognizer resolved one. Absent or `null` when unknown or language-agnostic. */
@@ -17625,9 +17286,10 @@ export interface components {
 		/**
 		 * @description Detail of a flagged item: hidden content made a redaction subject.
 		 *
-		 *     An item of hidden content its format labels (a metadata field, a comment, an
-		 *     author, a tracked deletion) was made a redaction subject of `label` at
-		 *     `location`, with its kind in `content`, by the stream that decoded it.
+		 *     An item of hidden content (a document property, a comment, an author, a
+		 *     tracked deletion) was made a redaction subject of `label` at `location` by
+		 *     the stream that decoded it, with its `kind`, and the `segment` its format
+		 *     names it by when it has one.
 		 *
 		 *     Distinct from `Pattern`/`Model` because a flagged item is not *matched*
 		 *     out of free content: the format names it, and it is simply present. There is
@@ -17635,17 +17297,22 @@ export interface components {
 		 *     kind rather than pretending a pattern fired.
 		 */
 		TabularFlagged: {
-			/**
-			 * @description The kind of hidden content the item is, whose `Disposition` flagged
-			 *     it.
-			 */
-			content: components["schemas"]["HiddenContentKind"];
 			/** @description The stream that flagged the item, named after its format. */
 			flagged_by: components["schemas"]["ComponentId"];
+			/**
+			 * @description The kind of hidden content the item is, whose `ContentDisposition`
+			 *     flagged it.
+			 */
+			kind: components["schemas"]["ContentKind"];
 			/** @description The label the item was flagged as. */
 			label: components["schemas"]["LabelRef"];
 			/** @description The item's location. */
 			location: components["schemas"]["TabularLocation"];
+			/**
+			 * @description The id its format names the segment by (`dc:creator`, `GPSLatitude`),
+			 *     when it has one, so a rule or a reviewer can address it by name.
+			 */
+			segment?: string;
 		};
 		/**
 		 * @description Several detections of the same finding, fused into this one entity.
@@ -17802,7 +17469,7 @@ export interface components {
 		/**
 		 * @description The redaction as executed: how much what the operator wrote leaks, and where it wrote.
 		 *
-		 *     It names the selection event it carried out by that event's hash, so which operator ran and why are read from the selection. Its leak profile is the treatment that ran, which can leak less than the selection's when the operator fell back. `location` is where the operator wrote: the entity's location, with a mark resolved to the span it covers.
+		 *     It names the selection event it carried out by that event's hash, so which operator ran and why are read from the selection. Its leak profile is the treatment that ran, which can leak less than the selection's when the operator has a fallback. `location` is where the operator wrote: the entity's location, with a mark resolved to the span it covers.
 		 */
 		TabularRedacted: {
 			/** @description How much what the operator wrote leaks about the original. */
@@ -17842,6 +17509,7 @@ export interface components {
 		TabularReportPart: {
 			entities: components["schemas"]["TabularEntity"][];
 			id: string[];
+			kind?: components["schemas"]["ContentKind"];
 			/**
 			 * @description discriminator enum property added by openapi-typescript
 			 * @enum {string}
@@ -18222,6 +17890,11 @@ export interface components {
 			 * @description The entity's id, which a reviewer's edits name it by.
 			 */
 			id: string;
+			/**
+			 * @description The kind of hidden content it is, such as `comment` or `revision`,
+			 *     when its format flagged it. Absent for an entity detection found.
+			 */
+			kind?: components["schemas"]["ContentKind"];
 			/** @description What kind of sensitive information this is, by label id. */
 			label: components["schemas"]["LabelRef"];
 			/** @description The language of the entity's surrounding text, when a recognizer resolved one. Absent or `null` when unknown or language-agnostic. */
@@ -18244,9 +17917,10 @@ export interface components {
 		/**
 		 * @description Detail of a flagged item: hidden content made a redaction subject.
 		 *
-		 *     An item of hidden content its format labels (a metadata field, a comment, an
-		 *     author, a tracked deletion) was made a redaction subject of `label` at
-		 *     `location`, with its kind in `content`, by the stream that decoded it.
+		 *     An item of hidden content (a document property, a comment, an author, a
+		 *     tracked deletion) was made a redaction subject of `label` at `location` by
+		 *     the stream that decoded it, with its `kind`, and the `segment` its format
+		 *     names it by when it has one.
 		 *
 		 *     Distinct from `Pattern`/`Model` because a flagged item is not *matched*
 		 *     out of free content: the format names it, and it is simply present. There is
@@ -18254,17 +17928,22 @@ export interface components {
 		 *     kind rather than pretending a pattern fired.
 		 */
 		TextFlagged: {
-			/**
-			 * @description The kind of hidden content the item is, whose `Disposition` flagged
-			 *     it.
-			 */
-			content: components["schemas"]["HiddenContentKind"];
 			/** @description The stream that flagged the item, named after its format. */
 			flagged_by: components["schemas"]["ComponentId"];
+			/**
+			 * @description The kind of hidden content the item is, whose `ContentDisposition`
+			 *     flagged it.
+			 */
+			kind: components["schemas"]["ContentKind"];
 			/** @description The label the item was flagged as. */
 			label: components["schemas"]["LabelRef"];
 			/** @description The item's location. */
 			location: components["schemas"]["TextLocation"];
+			/**
+			 * @description The id its format names the segment by (`dc:creator`, `GPSLatitude`),
+			 *     when it has one, so a rule or a reviewer can address it by name.
+			 */
+			segment?: string;
 		};
 		/**
 		 * @description Several detections of the same finding, fused into this one entity.
@@ -18397,7 +18076,7 @@ export interface components {
 		/**
 		 * @description The redaction as executed: how much what the operator wrote leaks, and where it wrote.
 		 *
-		 *     It names the selection event it carried out by that event's hash, so which operator ran and why are read from the selection. Its leak profile is the treatment that ran, which can leak less than the selection's when the operator fell back. `location` is where the operator wrote: the entity's location, with a mark resolved to the span it covers.
+		 *     It names the selection event it carried out by that event's hash, so which operator ran and why are read from the selection. Its leak profile is the treatment that ran, which can leak less than the selection's when the operator has a fallback. `location` is where the operator wrote: the entity's location, with a mark resolved to the span it covers.
 		 */
 		TextRedacted: {
 			/** @description How much what the operator wrote leaks about the original. */
@@ -18572,6 +18251,7 @@ export interface components {
 		TextReportPart: {
 			entities: components["schemas"]["TextEntity"][];
 			id: string[];
+			kind?: components["schemas"]["ContentKind"];
 			/**
 			 * @description discriminator enum property added by openapi-typescript
 			 * @enum {string}
@@ -18938,6 +18618,12 @@ export interface components {
 			 *     together the entries about it.
 			 */
 			id: string;
+			/**
+			 * @description The kind of hidden content the finding is, when its format flagged it.
+			 *     Absent for a finding detection or a reviewer made, wherever it sits: an
+			 *     address found in a kept property has none.
+			 */
+			kind?: components["schemas"]["ContentKind"];
 			/** @description The finding's label. */
 			label: components["schemas"]["LabelRef"];
 			/**
@@ -20319,12 +20005,13 @@ export interface components {
 			approval: components["schemas"]["CertificateApproval"];
 			/**
 			 * @description What the redaction withheld and why: the files it read and wrote by
-			 *     digest, the policies it ran under, and each reviewer decision behind
-			 *     it. `redacted_by` and each decision's `by` are account ids.
+			 *     digest, the report it applied, the policies it ran under, each finding
+			 *     withheld or left visible, the hidden content stripped by class, and
+			 *     each reviewer decision behind it. `redacted_by` and each decision's `by` are account ids.
 			 *     `document.name` and each decision's `reason` are carried as written,
 			 *     so can hold a withheld value.
 			 */
-			certificate: components["schemas"]["DocumentCertificate"];
+			certificate: components["schemas"]["Certificate"];
 			/** @description Who issued it, as its PDF prints it. */
 			issuer: string;
 			/**

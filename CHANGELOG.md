@@ -8,6 +8,36 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.71.0] - 2026-12-16
+
+### Added
+
+- Content datatypes: `ContentKind` (what a piece of content is, as one flat
+  kind) and `ContentDisposition` (what a policy does with it — `strip`, `scan`,
+  or `flag`)
+- Certificate datatypes: `ReportRecord` (the applied report a certificate was
+  read from, by `id` and `digest`), `Stripped` (per-kind stripped counts), and
+  `StrippedBy` (whether the policy or the format stripped content)
+
+### Changed
+
+- **Breaking:** metadata was dropped as a redaction modality upstream
+  (`text`, `image`, `audio`, and `tabular` remain). Removed the whole metadata
+  datatype family (`MetadataEntity`, `MetadataAuditEvent`, `MetadataAuditKind`,
+  `MetadataAuditLog`, `MetadataHint`, `MetadataLocation`, `MetadataModel`,
+  `MetadataPattern`, `MetadataManual`, `MetadataRedacted`, `MetadataAnnotated`,
+  `MetadataFused`, `MetadataIncluded`, `MetadataFlagged`, `MetadataRefined`),
+  along with `MetadataReportPart`, `MetadataEntitySummary`, and
+  `MetadataEntityPart`
+- **Breaking:** the hidden-content model was flattened from category + class to
+  a single kind. Removed `ContentCategory` and `ContentClass` (replaced by
+  `ContentKind`); the `class` field on flagged parts, `StrippedItem`,
+  `Stripped`, and certificate `Withheld` / `Disclosed` is now `kind`
+- **Breaking:** certificates were restructured upstream. Removed the
+  `DocumentCertificate` wrapper (`Certificate` now carries `report`, `stripped`,
+  `context`, and `labels` directly) and the `Action` union on `Decision` (now
+  `at` / `by` / `id` / `reason`)
+
 ## [0.70.0] - 2026-12-14
 
 ### Added
@@ -1644,7 +1674,8 @@ redaction an independent resource. This release renames the SDK to match.
 - Network error handling for timeouts, DNS resolution, and connection issues
 - Configuration validation with detailed error messages
 
-[Unreleased]: https://github.com/nvisycom/sdk-ts/compare/v0.70.0...HEAD
+[Unreleased]: https://github.com/nvisycom/sdk-ts/compare/v0.71.0...HEAD
+[0.71.0]: https://github.com/nvisycom/sdk-ts/compare/v0.70.0...v0.71.0
 [0.70.0]: https://github.com/nvisycom/sdk-ts/compare/v0.69.0...v0.70.0
 [0.69.0]: https://github.com/nvisycom/sdk-ts/compare/v0.68.0...v0.69.0
 [0.68.0]: https://github.com/nvisycom/sdk-ts/compare/v0.67.0...v0.68.0
