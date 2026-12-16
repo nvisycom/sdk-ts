@@ -24,6 +24,11 @@ export type Analyzed = Schemas["Analyzed"];
 export type HiddenContentPolicy = Schemas["HiddenContentPolicy"];
 /** A kind of hidden content a codec stripped, named with how many it removed. */
 export type StrippedItem = Schemas["StrippedItem"];
+/**
+ * Who stripped content: the policy, which asked for it, or the format, which
+ * could not keep what the policy asked.
+ */
+export type StrippedBy = Schemas["StrippedBy"];
 /** What a caller asserts about the document being processed. */
 export type DocumentContext = Schemas["DocumentContext"];
 /**
@@ -39,8 +44,6 @@ export type ImageReportPart = Schemas["ImageReportPart"];
 export type AudioReportPart = Schemas["AudioReportPart"];
 /** One tabular part of a detection report: its entities, tagged `tabular`. */
 export type TabularReportPart = Schemas["TabularReportPart"];
-/** One metadata part of a detection report: its entities, tagged `metadata`. */
-export type MetadataReportPart = Schemas["MetadataReportPart"];
 
 // Report summary: a report's entities without their trails — what each says,
 // whether a reviewer suppressed it, and where it came from.
@@ -79,26 +82,26 @@ export type AudioEntityPart = Schemas["AudioEntityPart"];
 export type TabularEntitySummary = Schemas["TabularEntitySummary"];
 /** One tabular entity with its full trail, tagged `tabular`. */
 export type TabularEntityPart = Schemas["TabularEntityPart"];
-/** One metadata entity of a report summary, without its trail. */
-export type MetadataEntitySummary = Schemas["MetadataEntitySummary"];
-/** One metadata entity with its full trail, tagged `metadata`. */
-export type MetadataEntityPart = Schemas["MetadataEntityPart"];
 
 /** Reviewer edits for one document, one list per modality. */
 export type EditSet = Schemas["EditSet"];
 
 // Hidden content a codec strips (metadata, comments, authorship) and the
 // reviewer decisions over it.
-/** One item of hidden content a codec strips, like a comment or EXIF tag. */
-export type HiddenContent = Schemas["HiddenContent"];
 /**
- * The kind of a `HiddenContent` item, for choosing what to do with it:
- * `Metadata` and `Collaboration` are policy-driven; every other kind is
- * always stripped.
+ * What a piece of content is, named by what it is rather than the format that
+ * carries it: EXIF, XMP, a PDF's document information, an ID3 tag, and an HTML
+ * `<meta>` field are all `properties`. `body`, `form_field`, `navigation`, and
+ * `alt_text` are visible content, always scanned; every other kind is hidden
+ * content, whose disposition the caller chooses.
  */
-export type HiddenContentKind = Schemas["HiddenContentKind"];
-/** What happens to one kind of hidden content: stripped, scanned, or flagged. */
-export type Disposition = Schemas["Disposition"];
+export type ContentKind = Schemas["ContentKind"];
+/**
+ * What happens to content of one kind: `strip` removes it at decode and records
+ * it, `scan` keeps it and detects in it like visible content, and `flag` keeps
+ * it and makes every item an entity.
+ */
+export type ContentDisposition = Schemas["ContentDisposition"];
 /**
  * A reviewer's decisions about one document's hidden content. Empty by
  * default: with no decision, anonymize removes exactly the items analyze
@@ -548,82 +551,3 @@ export type TabularIncluded = Schemas["TabularIncluded"];
 export type TabularFlagged = Schemas["TabularFlagged"];
 /** A context keyword near the entity lifted its confidence. */
 export type TabularRefined = Schemas["TabularRefined"];
-
-// Metadata modality: a document's out-of-band fields (EXIF tags, file
-// timestamps, document properties) surfaced as redaction subjects. Mirrors the
-// other modalities but has no reviewer add/edit/retag events and no operator
-// spec of its own.
-/** Detected piece of sensitive information within some medium. */
-export type MetadataEntity = Schemas["MetadataEntity"];
-/**
- * One node in an entity's audit DAG: a thing that happened, with its effect
- * on confidence and its tamper-evident links.
- */
-export type MetadataAuditEvent = Schemas["MetadataAuditEvent"];
-/**
- * Kind of an `AuditEvent`, carrying its event-specific detail and the
- * rationale for why it happened.
- */
-export type MetadataAuditKind = Schemas["MetadataAuditKind"];
-/**
- * Full audit trail of an `Entity`: every `AuditEvent` in its life, as a
- * tamper-evident DAG.
- */
-export type MetadataAuditLog = Schemas["MetadataAuditLog"];
-/**
- * Located, out-of-band context a recognizer may treat as in-context for a
- * nearby value.
- */
-export type MetadataHint = Schemas["MetadataHint"];
-/**
- * A metadata field addressed by its key, optionally narrowed to some bytes of
- * its value.
- */
-export type MetadataLocation = Schemas["MetadataLocation"];
-/**
- * Detail of a model/NER recognition: a model matched at `location`, with its
- * metadata in `model`.
- */
-export type MetadataModel = Schemas["MetadataModel"];
-/**
- * Detail of a pattern/dictionary recognition: a recognizer matched at
- * `location`, with the pattern metadata in `pattern`.
- */
-export type MetadataPattern = Schemas["MetadataPattern"];
-/**
- * A reviewer's decision about an entity: they suppressed, confirmed,
- * relabelled, or relocated it. Its provenance is a person's decision, not a
- * recognizer's, so the trail records what the decision set, *who* made it (the
- * `by` field), and *why* (an `Attribution`, when supplied).
- */
-export type MetadataManual = Schemas["MetadataManual"];
-/**
- * The redaction *execution*: the entity was hidden by applying the decision a
- * `Selected` event records, at a location. It names that selection event by
- * its hash.
- */
-export type MetadataRedacted = Schemas["MetadataRedacted"];
-/**
- * Detail of an annotation: what became known about an entity besides a
- * decision about it (where it matched, its language, its coreference cluster,
- * a mark resolved to the span it covers).
- */
-export type MetadataAnnotated = Schemas["MetadataAnnotated"];
-/**
- * Several detections of the same finding were fused into this one entity,
- * located at the span that covers them all.
- */
-export type MetadataFused = Schemas["MetadataFused"];
-/**
- * A reviewer's inclusion: an entity detection missed (a false negative). It
- * starts the entity's trail and is redacted like any detected one.
- */
-export type MetadataIncluded = Schemas["MetadataIncluded"];
-/**
- * Detail of a flagged item: hidden content (a metadata field, a comment, an
- * author, a tracked deletion) its format names and that was made a redaction
- * subject at `location`, with its kind in `content`.
- */
-export type MetadataFlagged = Schemas["MetadataFlagged"];
-/** A context keyword near the entity lifted its confidence. */
-export type MetadataRefined = Schemas["MetadataRefined"];

@@ -17,19 +17,17 @@ export type Sha256 = Schemas["Sha256"];
  */
 export type CertificateReference = Schemas["CertificateReference"];
 
-/**
- * The document-scoped certificate: what one anonymize withheld from a document,
- * the files it read and wrote, and the policies it ran under. Its `redaction`
- * holds the `Certificate` the applied report was read from.
- */
-export type DocumentCertificate = Schemas["DocumentCertificate"];
 /** What an applied report withheld, what it left visible, and why. */
 export type Certificate = Schemas["Certificate"];
 
+/** The applied report a certificate was read from, to check it against. */
+export type ReportRecord = Schemas["ReportRecord"];
 /** The file a certificate vouches for: the one anonymize read and the one it wrote. */
 export type DocumentRecord = Schemas["DocumentRecord"];
 /** One policy a certificate was issued under. */
 export type PolicyRecord = Schemas["PolicyRecord"];
+/** How many items of one kind of content were stripped. */
+export type Stripped = Schemas["Stripped"];
 
 /** A finding the output hides, and the operator that hid it. */
 export type Withheld = Schemas["Withheld"];
@@ -40,8 +38,6 @@ export type Disclosure = Schemas["Disclosure"];
 
 /** A reviewer's decision about one finding: what, by whom, and when. */
 export type Decision = Schemas["Decision"];
-/** What a reviewer decided about a finding, such as to suppress it. */
-export type Action = Schemas["Action"];
 
 /** Response type for verifying a certificate by its reference. */
 export type CertificateVerification = Schemas["CertificateVerification"];
