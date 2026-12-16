@@ -9794,7 +9794,7 @@ export interface paths {
 		};
 		/**
 		 * Get redaction certificate
-		 * @description Returns the certificate the redaction was issued with: what it withheld and what it left visible, and why; the files it read and wrote by digest; the policies it ran under; and each reviewer decision behind it. Its `redaction.digest` matches the redaction's applied report. `status` is where it stands now, as its PDF and its verification show it: `superseded` once a review approved another redaction of the document after this one was made, `complete` once a review approved this one, `needs_review` while a review of the document is open or the workspace requires one, and otherwise `needs_review` only if a finding was left visible because no rule matched it. `approval` is the review state `status` follows (`approved`, `pending`, `untracked`, or `superseded`), which tells an approved release from one nothing was left to check. `activity` is everything that happened to the file, as the PDF prints it: the upload and the detection, which the certificate does not record, each reviewer's decisions, the redaction, and each approval of it by a review that reached its quorum with it. `redacted_by`, each decision's `by`, and each activity's `by` are account ids, which `accounts` resolves. Text callers wrote, such as `document.name` and each decision's `reason`, is carried as written and can hold a withheld value: check it before handing the certificate over.
+		 * @description Returns the certificate the redaction was issued with: what it withheld and what it left visible, and why; the files it read and wrote by digest; the policies it ran under; and each reviewer decision behind it. Its `report` names the applied report it was read from by `id` and `digest`, which matches the redaction's applied report. `status` is where it stands now, as its PDF and its verification show it: `superseded` once a review approved another redaction of the document after this one was made, `complete` once a review approved this one, `needs_review` while a review of the document is open or the workspace requires one, and otherwise `needs_review` only if a finding was left visible because no rule matched it (disclosed as `unchosen`). `approval` is the review state `status` follows (`approved`, `pending`, `untracked`, or `superseded`), which tells an approved release from one nothing was left to check. `activity` is everything that happened to the file, as the PDF prints it: the upload and the detection, which the certificate does not record, each reviewer's decisions, the redaction, and each approval of it by a review that reached its quorum with it. `redacted_by`, each decision's `by`, and each activity's `by` are account ids, which `accounts` resolves. Text callers wrote, such as `document.name` and each decision's `reason`, is carried as written and can hold a withheld value: check it before handing the certificate over.
 		 */
 		get: {
 			parameters: {
@@ -15847,7 +15847,7 @@ export interface components {
 					/** @description The part's path within the document. */
 					id: string[];
 					/** @description What content the part is. Absent for the body. */
-					kind: components["schemas"]["ContentKind"];
+					kind?: components["schemas"]["ContentKind"];
 					/** @constant */
 					modality: "text";
 			  }
@@ -15857,7 +15857,7 @@ export interface components {
 					/** @description The part's path within the document. */
 					id: string[];
 					/** @description What content the part is. Absent for the body. */
-					kind: components["schemas"]["ContentKind"];
+					kind?: components["schemas"]["ContentKind"];
 					/** @constant */
 					modality: "tabular";
 			  }
@@ -15867,7 +15867,7 @@ export interface components {
 					/** @description The part's path within the document. */
 					id: string[];
 					/** @description What content the part is. Absent for the body. */
-					kind: components["schemas"]["ContentKind"];
+					kind?: components["schemas"]["ContentKind"];
 					/** @constant */
 					modality: "image";
 			  }
@@ -15877,7 +15877,7 @@ export interface components {
 					/** @description The part's path within the document. */
 					id: string[];
 					/** @description What content the part is. Absent for the body. */
-					kind: components["schemas"]["ContentKind"];
+					kind?: components["schemas"]["ContentKind"];
 					/** @constant */
 					modality: "audio";
 			  };

@@ -33,7 +33,7 @@ export type Stripped = Schemas["Stripped"];
 export type Withheld = Schemas["Withheld"];
 /** A finding the output leaves visible, and why it was not hidden. */
 export type Disclosed = Schemas["Disclosed"];
-/** Why a finding is left visible: suppressed, kept, or unmatched. */
+/** Why a finding is left visible: suppressed, kept, or unchosen. */
 export type Disclosure = Schemas["Disclosure"];
 
 /** A reviewer's decision about one finding: what, by whom, and when. */
