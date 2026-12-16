@@ -93,13 +93,13 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.10",
-		"@types/node": "^26.6.11",
+		"@types/node": "^26.6.12",
 		"@vitest/coverage-v8": "^5.1.2",
 		"@vitest/ui": "^5.0.0",
 		"license-checker-rseidelsohn": "^5.0.1",
 		"openapi-typescript": "^7.13.0",
 		"rimraf": "^6.1.4",
-		"tsdown": "^0.23.8",
+		"tsdown": "^0.23.10",
 		"typescript": "^5.9.3",
 		"vitest": "^5.0.0"
 	},
