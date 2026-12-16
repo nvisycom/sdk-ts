@@ -8,6 +8,20 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.72.0] - 2026-12-16
+
+### Added
+
+- `WorkspaceSettings.hiddenContent`: an optional workspace-level
+  `HiddenContentPolicy`, the default applied to a document's hidden content
+  when a detection sets no policy of its own (unset strips all hidden content)
+
+### Changed
+
+- A detection's `hiddenContent` policy, when absent, now falls back to the
+  workspace's `hiddenContent` setting rather than defaulting to strip-all
+  inline
+
 ## [0.71.0] - 2026-12-16
 
 ### Added
@@ -1674,7 +1688,8 @@ redaction an independent resource. This release renames the SDK to match.
 - Network error handling for timeouts, DNS resolution, and connection issues
 - Configuration validation with detailed error messages
 
-[Unreleased]: https://github.com/nvisycom/sdk-ts/compare/v0.71.0...HEAD
+[Unreleased]: https://github.com/nvisycom/sdk-ts/compare/v0.72.0...HEAD
+[0.72.0]: https://github.com/nvisycom/sdk-ts/compare/v0.71.0...v0.72.0
 [0.71.0]: https://github.com/nvisycom/sdk-ts/compare/v0.70.0...v0.71.0
 [0.70.0]: https://github.com/nvisycom/sdk-ts/compare/v0.69.0...v0.70.0
 [0.69.0]: https://github.com/nvisycom/sdk-ts/compare/v0.68.0...v0.69.0

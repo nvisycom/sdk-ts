@@ -13822,14 +13822,11 @@ export interface components {
 			 *     tracked changes, thumbnails, …): each kind `strip`ped at decode,
 			 *     `scan`ned like the body, or `flag`ged for a reviewer to decide on.
 			 *
-			 *     A kind the policy does not name takes its `default`, which is `strip`
-			 *     when unset, so an absent or empty policy strips all hidden content.
-			 *     Content a format cannot keep, and anything that runs, signs, or holds a
-			 *     credential, is stripped whatever is asked.
-			 * @default {
-			 *       "default": "strip",
-			 *       "kinds": {}
-			 *     }
+			 *     Absent, the workspace's `hiddenContent` setting applies. A policy given
+			 *     replaces it whole: a kind the policy does not name takes its `default`,
+			 *     which is `strip` when unset, so `{}` strips all hidden content. Content a
+			 *     format cannot keep, and anything that runs, signs, or holds a credential,
+			 *     is stripped whatever is asked.
 			 */
 			hiddenContent?: components["schemas"]["HiddenContentPolicy"];
 			/**
@@ -20337,6 +20334,15 @@ export interface components {
 		WorkspaceRole: "owner" | "admin" | "editor" | "reviewer";
 		/** @description Typed workspace settings, the JSON stored in the `workspaces.settings` column. */
 		WorkspaceSettings: {
+			/**
+			 * @description What becomes of a document's hidden content in a detection that sets no
+			 *     policy of its own. Unset, all hidden content is stripped.
+			 * @default {
+			 *       "default": "strip",
+			 *       "kinds": {}
+			 *     }
+			 */
+			hiddenContent?: components["schemas"]["HiddenContentPolicy"];
 			/**
 			 * Format: uint64
 			 * @description A soft per-file upload cap in bytes: an upload larger than this is
