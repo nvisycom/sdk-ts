@@ -7,6 +7,7 @@ import type {
 	DetectionTreePage,
 	EditWorkspaceDetection,
 	ExportQuery,
+	LabelCatalog,
 	PartEntity,
 	RedactWorkspaceDetection,
 	ReportSummary,
@@ -211,6 +212,33 @@ export class Detections {
 			"/workspaces/{workspaceId}/detections/{detectionId}/entities/{entityId}",
 			{
 				params: { path: { workspaceId, detectionId, entityId } },
+			},
+		);
+		return data!;
+	}
+
+	/**
+	 * Get the labels a reviewer may give a finding of the detection.
+	 *
+	 * Returns a {@link LabelCatalog} — every label the detection's policies
+	 * scope, at the versions the detection ran, in the same shape as the label
+	 * capabilities ({@link Capabilities.listLabels}). Editing the detection
+	 * (via {@link editDetection}) with any other label is refused. 409s until
+	 * the detection is analyzed.
+	 *
+	 * @param workspaceId - Workspace id
+	 * @param detectionId - Detection ID
+	 * @returns Promise that resolves with the detection's label catalog
+	 * @throws {ApiError} if the request fails
+	 */
+	async getLabels(
+		workspaceId: string,
+		detectionId: string,
+	): Promise<LabelCatalog> {
+		const { data } = await this.#api.GET(
+			"/workspaces/{workspaceId}/detections/{detectionId}/labels",
+			{
+				params: { path: { workspaceId, detectionId } },
 			},
 		);
 		return data!;

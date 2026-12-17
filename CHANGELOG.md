@@ -8,6 +8,16 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.74.0] - 2026-12-17
+
+### Added
+
+- `Detections.getLabels` (`GET .../detections/{id}/labels`), returning a
+  `LabelCatalog` — the labels a reviewer may give a finding of the detection
+  (every label the detection's policies scope, at the versions it ran, in the
+  same shape as the capabilities label catalog). Answers `409` until the
+  detection is analyzed
+
 ## [0.73.0] - 2026-12-17
 
 ### Added
@@ -1705,7 +1715,8 @@ redaction an independent resource. This release renames the SDK to match.
 - Network error handling for timeouts, DNS resolution, and connection issues
 - Configuration validation with detailed error messages
 
-[Unreleased]: https://github.com/nvisycom/sdk-ts/compare/v0.73.0...HEAD
+[Unreleased]: https://github.com/nvisycom/sdk-ts/compare/v0.74.0...HEAD
+[0.74.0]: https://github.com/nvisycom/sdk-ts/compare/v0.73.0...v0.74.0
 [0.73.0]: https://github.com/nvisycom/sdk-ts/compare/v0.72.0...v0.73.0
 [0.72.0]: https://github.com/nvisycom/sdk-ts/compare/v0.71.0...v0.72.0
 [0.71.0]: https://github.com/nvisycom/sdk-ts/compare/v0.70.0...v0.71.0
