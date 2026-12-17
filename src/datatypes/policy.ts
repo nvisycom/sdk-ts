@@ -65,6 +65,11 @@ export type Predicate = Schemas["Predicate"];
 // Redaction operators, per modality.
 /** Per-modality operator specs carried by a `redact` rule. */
 export type ModalityRedactions = Schemas["ModalityRedactions"];
+/**
+ * A policy's catch-all: one operator for each modality, every one required,
+ * applied to an entity the policy scopes that no rule claimed.
+ */
+export type Fallback = Schemas["Fallback"];
 /** Operator spec a `redact` text rule carries. */
 export type TextRedaction = Schemas["TextRedaction"];
 /** Operator spec a `redact` image rule carries. */
