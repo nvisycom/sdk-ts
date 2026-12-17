@@ -14497,6 +14497,17 @@ export interface components {
 			 */
 			fileIds: string[];
 		};
+		/** @description A policy's catch-all: one operator for each modality, every one required, applied to an entity the policy scopes that no rule claimed. */
+		Fallback: {
+			/** @description Operator for audio-modality entities. */
+			audio: components["schemas"]["AudioRedaction"];
+			/** @description Operator for image-modality entities. */
+			image: components["schemas"]["ImageRedaction"];
+			/** @description Operator for tabular-modality entities. */
+			tabular: components["schemas"]["TabularRedaction"];
+			/** @description Operator for text-modality entities. */
+			text: components["schemas"]["TextRedaction"];
+		};
 		/**
 		 * @description A fully-typed cloud file-service connection configuration: a provider and its
 		 *     settings. Serialized (flat: `{ "provider": ..., "tokens": ..., "root": ... }`)
@@ -15679,7 +15690,7 @@ export interface components {
 		};
 		/** @description Fields available for sorting workspace members. */
 		MemberSortField: "name" | "date";
-		/** @description One operator per modality, as a rule's `action` or a policy's `fallback` carries them. At apply time the operator matching the entity's modality runs. A modality a rule leaves out falls to the remaining rules, this policy's and the later policies', then to each policy's fallback in policy order; an entity nothing covers is left visible. */
+		/** @description One operator per modality, or none, as a rule's `action` carries them. At apply time the operator matching the entity's modality runs. A modality a rule leaves out falls to the remaining rules, this policy's and the later policies', then to the fallback of the first policy scoping the entity's label, which names an operator for every modality. */
 		ModalityRedactions: {
 			/** @description Operator for audio-modality entities. */
 			audio?: components["schemas"]["AudioRedaction"];
@@ -15965,8 +15976,8 @@ export interface components {
 		Policy: {
 			/** @description Optional description for reviewers. */
 			description?: string;
-			/** @description Per-policy catch-all, applied to an entity this policy's scopes detect that no rule claimed. Every policy's rules run before any fallback, so it fires only when no rule in any policy matched. A fallback with an operator for the entity's modality halts the chain; one without, or one absent or `null`, lets the entity fall through to the next policy's fallback. */
-			fallback?: components["schemas"]["ModalityRedactions"];
+			/** @description Per-policy catch-all, applied to an entity this policy scopes that no rule claimed, with an operator for every modality. Every policy's rules run before any fallback, so it fires only when no rule in any policy matched, and the first policy scoping the entity's label decides it. */
+			fallback: components["schemas"]["Fallback"];
 			/**
 			 * Format: uuid
 			 * @description Stable identifier, customer-supplied so re-submissions carry the same
@@ -15985,7 +15996,8 @@ export interface components {
 			/** @description Ordered rules, where the first match wins within this policy. */
 			rules?: components["schemas"]["PolicyRule"][];
 			/**
-			 * @description What this policy detects: one or more named, attributed label sets.
+			 * @description What this policy detects: one or more named, attributed label sets,
+			 *     naming at least one label between them.
 			 *
 			 *     The union of every scope is what this policy acts on. A label no scope
 			 *     names is never detected, so no rule can fire on it and the policy is
@@ -16021,8 +16033,12 @@ export interface components {
 		PolicyDraft: {
 			/** @description Optional description for reviewers. */
 			description?: string;
-			/** @description Per-policy catch-all, fired when no rule matched. */
-			fallback?: components["schemas"]["ModalityRedactions"];
+			/**
+			 * @description What happens to whatever the policy scopes that no rule claimed: one
+			 *     operator for each of text, tabular, image and audio. `remove`, `cell`
+			 *     with `remove`, `cover` and `cover` leave nothing in any modality.
+			 */
+			fallback: components["schemas"]["Fallback"];
 			/** @description Human-readable name. Display-only. */
 			name: string;
 			/** @description Ordered rules. First match wins within this policy. */

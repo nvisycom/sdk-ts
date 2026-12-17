@@ -8,6 +8,23 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.73.0] - 2026-12-17
+
+### Added
+
+- `Fallback` datatype: a policy's catch-all operator set (one operator per
+  modality, all four required), applied to a scoped entity that no rule claimed
+
+### Changed
+
+- **Breaking:** a policy's catch-all is now mandatory and complete. On both
+  `Policy` and `PolicyDraft`, `fallback` became a required field, and its type
+  changed from `ModalityRedactions` (every modality optional) to `Fallback`
+  (`text`, `image`, `audio`, and `tabular` all required). Policy drafts sent to
+  `createPolicy` / `updatePolicy` must now carry a complete `fallback`.
+  `ModalityRedactions` is unchanged and still carried per-rule by `LabelEntry`
+  and `RuleDispatch`
+
 ## [0.72.0] - 2026-12-16
 
 ### Added
@@ -1688,7 +1705,8 @@ redaction an independent resource. This release renames the SDK to match.
 - Network error handling for timeouts, DNS resolution, and connection issues
 - Configuration validation with detailed error messages
 
-[Unreleased]: https://github.com/nvisycom/sdk-ts/compare/v0.72.0...HEAD
+[Unreleased]: https://github.com/nvisycom/sdk-ts/compare/v0.73.0...HEAD
+[0.73.0]: https://github.com/nvisycom/sdk-ts/compare/v0.72.0...v0.73.0
 [0.72.0]: https://github.com/nvisycom/sdk-ts/compare/v0.71.0...v0.72.0
 [0.71.0]: https://github.com/nvisycom/sdk-ts/compare/v0.70.0...v0.71.0
 [0.70.0]: https://github.com/nvisycom/sdk-ts/compare/v0.69.0...v0.70.0
